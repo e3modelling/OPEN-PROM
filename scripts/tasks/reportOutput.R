@@ -74,5 +74,5 @@ plot_name <- if (length(args) > 2) args[3] else "plot.tex"
 reportOutput(runpath = runpath, mif_name = mif_name, plot_name = plot_name,
              Validation_data_for_plots = FALSE, Validation2050 = FALSE,
              emissions = TRUE, htmlReport = FALSE, model = "OPEN-PROM 2.2",
-             project_template = NULL, dashboard = FALSE,
+             project_template = "prom-project-template.csv", dashboard = FALSE,
              stripScenarioTimestamp = FALSE, PngFiles = TRUE)
