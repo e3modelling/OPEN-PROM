@@ -72,8 +72,8 @@ Q09CostVarProdSte(allCy,TSTEAM,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
         (1-V09CaptRateSte(allCy,TSTEAM,YTIME)) * 1e-3 * (imCo2EmiFac(allCy,"STEAMP",EFS,YTIME)) *
         (
           sum(NAP$NAPtoALLSBS(NAP,"STEAMP"),VmCarVal(allCy,NAP,YTIME))
-*' Steam/heat production climate policy cost (US$/tCO2) from 2025, paid only on uncaptured CO2; 0 = off
-          + 0$(ord(YTIME) >= 16)
+*' Steam/heat production climate policy cost (costSteam in main.gms, US$/tCO2) from 2025, paid only on uncaptured CO2
+          + %costSteam%$(ord(YTIME) >= 16)
         )
       )
     ) / SUM(STECH$sameas(STECH,TSTEAM),imPlantEffByType(allCy,STECH,"effHeat","%fBaseY%")) + !!i09EffSteThrm(TSTEAM,YTIME) +

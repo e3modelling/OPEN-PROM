@@ -23,15 +23,16 @@ $ondelim
 $include"./iScaleEndogScrap.csv"
 $offdelim
 ;
-i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and INDDOM(DSBS) and not (sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP"))) = 1*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
-*' Light industry (FD, EN, TX, OI): extra scrapping factor for fossil technologies (fuel with a CO2 emission factor); 1 = off
-i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = 1*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
-*' Heavy industry (IS, NF, CH, BM, PP, OE): extra scrapping factor for unabated fossil technologies (fuel with a CO2 emission factor, not CCS); 1 = off
-i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE")) and not CCSTECH(ITECH) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = 1*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
-*' Buildings (HOU, SE): extra scrapping factor for fossil technologies (fuel with a CO2 emission factor); 1 = off (buildings target passed with 3)
-i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = 1*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
-*' Buildings (HOU, SE): heat-pump capex subsidy from 2025 (0.5 = 50% subsidy; 1 = off) (buildings target passed with 0.5)
-imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and ord(YTIME) >= 16) = 1*imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME);
+*' Industry and buildings: scrapping of non-electric technologies; scrapNonElecInd in main.gms
+i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and INDDOM(DSBS) and not (sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP"))) = %scrapNonElecInd%*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
+*' Light industry (FD, EN, TX, OI): extra scrapping of fossil technologies (fuel with a CO2 emission factor); scrapFossilLightInd in main.gms
+i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = %scrapFossilLightInd%*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
+*' Heavy industry (IS, NF, CH, BM, PP, OE): extra scrapping of unabated fossil technologies (fuel with a CO2 emission factor, not CCS); scrapFossilHeavyInd in main.gms
+i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE")) and not CCSTECH(ITECH) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = %scrapFossilHeavyInd%*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
+*' Buildings (HOU, SE): extra scrapping of fossil technologies (fuel with a CO2 emission factor); scrapFossilBldg in main.gms
+i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = %scrapFossilBldg%*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
+*' Buildings (HOU, SE): heat-pump capex subsidy from 2025; hpSubsidy in main.gms
+imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and ord(YTIME) >= 16) = (1 - %hpSubsidy%)*imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME);
 *---
 table i02CalibUsefulEnergy(allCy,DSBS,YTIME)      "Calibration parameter for useful energy (1)"
 $ondelim

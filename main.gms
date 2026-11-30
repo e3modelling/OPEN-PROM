@@ -243,7 +243,7 @@ $setglobal methanePledge off
 *' *** and by 2040 in all other regions. A region counts as EU/OECD only if all its countries are EU or OECD members
 *' *** (EU28, USA, JPN, CAZ). Mixed regions (e.g. NEU, OAS, LAM, MEA) get 2040. Coal plants with CCS, including
 *' *** retrofits, stay allowed. Coal CHP plants (module 09) follow the same schedule; coal district-heating plants (heat only) are not covered. off = no phase-out.
-$setglobal coalPhaseOut on
+$setglobal coalPhaseOut off
 
 *' *** H2 consumer price subsidy: fraction of the unsubsidised H2F price removed in 2050, ramped linearly from the base year
 *' *** and held after 2050. Applies to every H2F consumer (module 08). Zero disables the subsidy.
@@ -254,12 +254,44 @@ $setglobal h2PriceSubsidy 0
 *' *** technology mix of H2 production, not the amount: production follows H2 demand. off = default values.
 $setglobal h2SupplySensitivity off
 
+*' *** ACHIEVE policy levers. Every default switches the lever off.
+*' *** Climate policy costs (US$2015/tCO2, from 2025, on top of the carbon price; 0 = off):
+*' *** costLightInd on fossil fuels in light industry (FD, EN, TX, OI; module 08),
+*' *** costHeavyInd on uncaptured CO2 in heavy industry (IS, NF, CH, BM, PP, OE; module 02; CCS pays only on its uncaptured part),
+*' *** costSteam on uncaptured CO2 from steam/heat production (module 09).
+$setglobal costLightInd 0
+$setglobal costHeavyInd 0
+$setglobal costSteam 0
+*' *** Premature-scrapping multipliers (1 = off): scrapNonElecInd for non-electric equipment in industry and buildings
+*' *** (all except TELC and heat pumps), scrapNonElecTransp for non-electric vehicles, and extra scrapping of fossil
+*' *** equipment in light industry (scrapFossilLightInd), heavy industry without CCS (scrapFossilHeavyInd) and buildings (scrapFossilBldg).
+$setglobal scrapNonElecInd 1
+$setglobal scrapNonElecTransp 1
+$setglobal scrapFossilLightInd 1
+$setglobal scrapFossilHeavyInd 1
+$setglobal scrapFossilBldg 1
+*' *** Heat-pump capital cost subsidy in buildings (HOU, SE) from 2025, as a fraction of the capex (0.5 = 50%; 0 = off).
+$setglobal hpSubsidy 0
+*' *** Sustainable aviation fuel: multiplier on the biokerosene blend weight in aviation (PA, BAV) from 2030 (1 = off).
+$setglobal safBlend 1
+
 $if not "%methanePledge%" == "on" $if not "%methanePledge%" == "off" $abort "methanePledge must be on or off."
 $if not "%coalPhaseOut%" == "on" $if not "%coalPhaseOut%" == "off" $abort "coalPhaseOut must be on or off."
 $if "%coalPhaseOut%" == "on" $if "%Calibration%" == "MatCalibration" $abort "coalPhaseOut cannot be used during maturity calibration."
 $ifE %h2PriceSubsidy%<0 $abort "h2PriceSubsidy must be a fraction in [0, 1); zero disables the subsidy."
 $ifE %h2PriceSubsidy%>=1 $abort "h2PriceSubsidy must be a fraction in [0, 1); zero disables the subsidy."
 $if not "%h2SupplySensitivity%" == "on" $if not "%h2SupplySensitivity%" == "off" $abort "h2SupplySensitivity must be on or off."
+$ifE %costLightInd%<0 $abort "costLightInd must be non-negative (US$2015/tCO2); zero disables it."
+$ifE %costHeavyInd%<0 $abort "costHeavyInd must be non-negative (US$2015/tCO2); zero disables it."
+$ifE %costSteam%<0 $abort "costSteam must be non-negative (US$2015/tCO2); zero disables it."
+$ifE %scrapNonElecInd%<=0 $abort "scrapNonElecInd must be positive; 1 disables it."
+$ifE %scrapNonElecTransp%<=0 $abort "scrapNonElecTransp must be positive; 1 disables it."
+$ifE %scrapFossilLightInd%<=0 $abort "scrapFossilLightInd must be positive; 1 disables it."
+$ifE %scrapFossilHeavyInd%<=0 $abort "scrapFossilHeavyInd must be positive; 1 disables it."
+$ifE %scrapFossilBldg%<=0 $abort "scrapFossilBldg must be positive; 1 disables it."
+$ifE %hpSubsidy%<0 $abort "hpSubsidy must be a fraction in [0, 1); zero disables it."
+$ifE %hpSubsidy%>=1 $abort "hpSubsidy must be a fraction in [0, 1); zero disables it."
+$ifE %safBlend%<=0 $abort "safBlend must be positive; 1 disables it."
 $if set bmswasPriceAdder $abort "Use biomassReferenceEJ (EJ/yr) instead of bmswasPriceAdder."
 $if set ccsAvailabilityCostAdder $abort "Use ccsStorageReferenceGtCO2 (cumulative GtCO2) instead of ccsAvailabilityCostAdder."
 $ifE %biomassReferenceEJ%<0 $abort "biomassReferenceEJ must be non-negative (EJ/yr); zero disables the tax."
