@@ -163,11 +163,11 @@
       ]
     },
     {
-      "group": "Coal phase-out: unabated coal power at most 5% of its 2023 level (EU/OECD by 2030, World by 2040)",
+      "group": "Coal phase-out: unabated coal power (incl. CHP) at most 5% of its 2023 level (EU/OECD by 2030, World by 2040)",
       "require": "all",
       "targets": [
         {
-          "name": "Unabated coal power, EU + OECD (approx.: EU, GBR, USA, JPN, CAZ, NEU), 2030",
+          "name": "Unabated coal power, EU/OECD as in the model's coalPhaseOut (EU, GBR, USA, JPN, CAZ), 2030",
           "variables": [
             "Secondary Energy|Electricity|Coal|w/o CCS"
           ],
@@ -176,8 +176,7 @@
             "GBR",
             "USA",
             "JPN",
-            "CAZ",
-            "NEU"
+            "CAZ"
           ],
           "op": "<=",
           "value": 0.05,
