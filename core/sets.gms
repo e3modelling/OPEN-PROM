@@ -5,8 +5,8 @@ allCy    "All Countries Used in the Model"
 /
 CWA
 OSA
-HSEA
-OSEA
+HSE
+OSE
 OEA
 CHN
 IND
@@ -18,10 +18,10 @@ THA
 VNM
 JPN
 USA
-EU
+EUR
 OER
 LAM
-MENA
+MEA
 SSA
 CAZ
 CHA
@@ -33,8 +33,8 @@ resCy    "Countries for Research Mode"
 /
 CWA
 OSA
-HSEA
-OSEA
+HSE
+OSE
 OEA
 CHN
 IND
@@ -46,17 +46,17 @@ THA
 VNM
 JPN
 USA
-EU
+EUR
 OER
 LAM
-MENA
+MEA
 SSA
 CAZ
 /
 
 EU28(allCy)    "EU27, UK and EFTA"
 /
-EU
+EUR
 /
 
 fscenario   "Model scenario used: 0 is No carbon price, 1 is NPi_Default, 2 is 1.5C and 3 is 2C"
