@@ -236,18 +236,18 @@ $setglobal ccsStorageReferenceGtCO2 1445
 *' *** Global Methane Pledge: on = CH4 MAC curves are unlocked step by step, from the cheapest
 *' *** in the base year to the full curve in 2030 (the deepest cut the MAC data allow).
 *' *** N2O and F-gases keep the exogenous carbon price. off = CH4 sees the carbon price only.
-$setglobal methanePledge off
+$setglobal methanePledge on
 
 *' *** Coal phase-out (Powering Past Coal Alliance): on = no new unabated coal power plants (ATHCOAL, ATHLGN) from the
 *' *** first model year, and the existing unabated fleet retires linearly to zero by 2030 in the EU and OECD regions
 *' *** and by 2040 in all other regions. A region counts as EU/OECD only if all its countries are EU or OECD members
 *' *** (EU28, USA, JPN, CAZ). Mixed regions (e.g. NEU, OAS, LAM, MEA) get 2040. Coal plants with CCS, including
 *' *** retrofits, stay allowed. Only power generation is covered: coal CHP plants (module 09) are not. off = no phase-out.
-$setglobal coalPhaseOut off
+$setglobal coalPhaseOut on
 
 *' *** H2 consumer price subsidy: fraction of the unsubsidised H2F price removed in 2050, ramped linearly from the base year
 *' *** and held after 2050. Applies to every H2F consumer (module 08). Zero disables the subsidy.
-$setglobal h2PriceSubsidy 0
+$setglobal h2PriceSubsidy 0.2
 
 *' *** H2 supply sensitivity (ACHIEVE): on = from 2030, capital cost -10% for electrolysis with solar (wes) and wind (wew)
 *' *** and -20% for gas reforming with CCS (gss), and their maturity factors doubled (module 05). This changes the

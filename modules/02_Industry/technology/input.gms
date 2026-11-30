@@ -31,7 +31,7 @@ i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS
 *' Buildings (HOU, SE): extra scrapping factor for fossil technologies (fuel with a CO2 emission factor); 1 = off (buildings target passed with 3)
 i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = 1*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
 *' Buildings (HOU, SE): heat-pump capex subsidy from 2025 (0.5 = 50% subsidy; 1 = off) (buildings target passed with 0.5)
-imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and ord(YTIME) >= 16) = 1*imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME);
+imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and ord(YTIME) >= 16) = 0.5*imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME);
 *---
 table i02CalibUsefulEnergy(allCy,DSBS,YTIME)      "Calibration parameter for useful energy (1)"
 $ondelim
