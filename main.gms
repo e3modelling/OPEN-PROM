@@ -252,7 +252,7 @@ $setglobal h2PriceSubsidy 0.2
 *' *** H2 supply sensitivity (ACHIEVE): on = from 2030, capital cost -10% for electrolysis with solar (wes) and wind (wew)
 *' *** and -20% for gas reforming with CCS (gss), and their maturity factors doubled (module 05). This changes the
 *' *** technology mix of H2 production, not the amount: production follows H2 demand. off = default values.
-$setglobal h2SupplySensitivity off
+$setglobal h2SupplySensitivity on
 
 $if not "%methanePledge%" == "on" $if not "%methanePledge%" == "off" $abort "methanePledge must be on or off."
 $if not "%coalPhaseOut%" == "on" $if not "%coalPhaseOut%" == "off" $abort "coalPhaseOut must be on or off."

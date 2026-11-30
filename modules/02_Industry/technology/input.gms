@@ -29,7 +29,7 @@ i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS
 *' Heavy industry (IS, NF, CH, BM, PP, OE): extra scrapping factor for unabated fossil technologies (fuel with a CO2 emission factor, not CCS); 1 = off
 i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE")) and not CCSTECH(ITECH) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = 2*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
 *' Buildings (HOU, SE): extra scrapping factor for fossil technologies (fuel with a CO2 emission factor); 1 = off (buildings target passed with 3)
-i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = 1*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
+i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = 3*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
 *' Buildings (HOU, SE): heat-pump capex subsidy from 2025 (0.5 = 50% subsidy; 1 = off) (buildings target passed with 0.5)
 imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and ord(YTIME) >= 16) = 0.5*imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME);
 *---
