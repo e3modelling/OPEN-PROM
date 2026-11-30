@@ -27,8 +27,8 @@ if (!is.null(DevMode) && DevMode == 0) {
     })
     
     print( paste("Generating research mode data with mrprom ver.", installed.packages()["mrprom","Version"]) )
-    fname <- paste0("rev0",dev,"_d5e782ae_open_prom.tgz") # file name
-    fnameTargets <- paste0("rev0",dev,"_d5e782ae_targets.tgz")
+    fname <- paste0("rev0",dev,"_4e4f1d75_open_prom.tgz") # file name
+    fnameTargets <- paste0("rev0",dev,"_4e4f1d75_targets.tgz")
     # run the fullOPEN-PROM function generating the whole input dataset of OPEN-PROM
     # retrieveData contains a call to fullOPEN-PROM
     
