@@ -21,7 +21,14 @@ Q09ScrapRate(allCy,TSTEAM,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V09ScrapRate(allCy,TSTEAM,YTIME)
         =E=
     1 - (1 - 1 / i09ProdLftSte(TSTEAM)) *
-    V09ScrapRatePremature(allCy,TSTEAM,YTIME);
+    V09ScrapRatePremature(allCy,TSTEAM,YTIME)
+$ifThen.coalPhaseOut %coalPhaseOut% == on
+*' Coal phase-out (coalPhaseOut in main.gms): coal CHP plants (power generation) retire linearly to zero by 2030
+*' in EU/OECD regions and by 2040 elsewhere, as the coal power plants in Q04ScrpRate.
+    * (1 - (1 / max(1, 31 - 10$(EU28(allCy) or sameas(allCy,"USA") or sameas(allCy,"JPN") or sameas(allCy,"CAZ")) - ord(YTIME) + 1))
+           $(sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH")))
+$endIf.coalPhaseOut
+    ;
 
 Q09CapSte(allCy,TSTEAM,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     VmCapSte(allCy,TSTEAM,YTIME)
@@ -114,9 +121,16 @@ Q09GapShareSte(allCy,TSTEAM,YTIME)$(TIME(YTIME)$runCy(allCy)) ..
     V09GapShareSte(allCy,TSTEAM,YTIME)
         =E=
     !!i04MatFacPlaAvailCap(allCy,TSTEAM,YTIME) *
+$ifThen.coalPhaseOut %coalPhaseOut% == on
+*' Coal phase-out (coalPhaseOut in main.gms): no new coal CHP plants.
+    (1 - 1$(sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH"))) *
+$endIf.coalPhaseOut
     V09CostProdSte(allCy,TSTEAM,YTIME-1) ** (-2) /
     SUM(TSTEAM2,
       !!i04MatFacPlaAvailCap(allCy,TSTEAM2,YTIME) *
+$ifThen.coalPhaseOut %coalPhaseOut% == on
+      (1 - 1$(sameas(TSTEAM2,"TSTE1AL") or sameas(TSTEAM2,"TSTE1AH"))) *
+$endIf.coalPhaseOut
       V09CostProdSte(allCy,TSTEAM2,YTIME-1) ** (-2)
     );
 
