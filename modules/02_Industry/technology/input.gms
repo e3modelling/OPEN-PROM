@@ -77,7 +77,9 @@ i02ShareElcHP(runCy,"SE",YTIME) = 0.1;
 *' Climate feedback loop 1 (switch climFeedback): degree-day feedback on buildings demand.
 *' i02ClimDD : HDD/CDD of year t divided by 2023 (RIME, SSP2, population-weighted). Default 1.
 *' i02ShHeat : space-heating share of V02DemSubUsefulSubsec (IEA End-uses and Efficiency Indicators). Default 0.
-*' i02ShCool : cooling share of V02UsefulElecNonSubIndTert (IEA End-uses and Efficiency Indicators). Default 0.
+*' i02ShCool : cooling share of V02UsefulElecNonSubIndTert. The file gives cooling / total electricity
+*'             (comparable across sources); it is divided by imShrNonSubElecInTotElecDem, because
+*'             cooling is part of non-substitutable electricity only. Capped at 1. Default 0.
 *' i02ElDD   : elasticity of the climate-sensitive part of demand to degree days. Default 1.
 *' Defaults are neutral, so climFeedback == on without data reproduces climFeedback == off.
 *' Assumptions: no adaptation, shares fixed at 2023, AC uptake only via existing income/activity elasticities.
@@ -112,9 +114,10 @@ $offdelim
 i02ClimDD(DDTYPE,runCy,YTIME)$i02ClimDDData(DDTYPE,runCy,YTIME) = i02ClimDDData(DDTYPE,runCy,YTIME);
 * Only buildings subsectors (HOU, SE) can be climate-sensitive.
 i02ShHeat(runCy,DOMSE) = i02ClimShData(runCy,DOMSE,"HDD");
-i02ShCool(runCy,DOMSE) = i02ClimShData(runCy,DOMSE,"CDD");
+abort$sum((runCy,DSBS)$(i02ClimShData(runCy,DSBS,"HDD") < 0 or i02ClimShData(runCy,DSBS,"HDD") > 1 or i02ClimShData(runCy,DSBS,"CDD") < 0 or i02ClimShData(runCy,DSBS,"CDD") > 1), 1) "iClimShares.csv: shares must lie in [0,1]";
+* Cooling share of total electricity -> cooling share of non-substitutable electricity.
+i02ShCool(runCy,DOMSE)$imShrNonSubElecInTotElecDem(runCy,DOMSE) = min(1, i02ClimShData(runCy,DOMSE,"CDD") / imShrNonSubElecInTotElecDem(runCy,DOMSE));
 abort$sum((DDTYPE,runCy,YTIME)$(i02ClimDD(DDTYPE,runCy,YTIME) < 0), 1) "iClimDegDays.csv: degree-day ratios must be non-negative";
-abort$sum((runCy,DSBS)$(i02ShHeat(runCy,DSBS) < 0 or i02ShHeat(runCy,DSBS) > 1 or i02ShCool(runCy,DSBS) < 0 or i02ShCool(runCy,DSBS) > 1), 1) "iClimShares.csv: shares must lie in [0,1]";
 $endif.climFB
 * Climate index: only the climate-sensitive share of demand scales with degree days.
 * Forced to 1 outside the projection years, so calibration/historical years are unaffected.

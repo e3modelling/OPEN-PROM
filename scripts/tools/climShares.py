@@ -3,9 +3,10 @@
 Writes, for every OPEN-PROM region and the buildings subsectors HOU and SE:
   HDD column (i02ShHeat): space heating / (space heating + water heating + cooking),
                           all fuels: the climate-sensitive part of substitutable demand;
-  CDD column (i02ShCool): space-cooling electricity / (electricity - electricity for space
-                          heating, water heating and cooking): the cooling part of
-                          non-substitutable electricity.
+  CDD column (i02ShCool): space-cooling electricity / total electricity of the subsector.
+                          OPEN-PROM rescales it in GAMS to the cooling part of
+                          non-substitutable electricity (divides by imShrNonSubElecInTotElecDem),
+                          so it stays consistent if that split is recalibrated.
 Shares are in final energy.
 
 Sources:
@@ -79,8 +80,7 @@ def eurostat_households(year):
     for geo, reg in EU27.items():
         sh, wh, ck = (g(geo, "TOTAL", b) for b in ("_SH", "_WH", "_CK"))
         e_tot, e_sc = g(geo, "E7000", ""), g(geo, "E7000", "_SC")
-        e_heat = sum(g(geo, "E7000", b) for b in ("_SH", "_WH", "_CK"))
-        out[reg] = (share(sh, sh + wh + ck), share(e_sc, e_tot - e_heat))
+        out[reg] = (share(sh, sh + wh + ck), share(e_sc, e_tot))
     return out
 
 
@@ -143,9 +143,7 @@ def jrc_services(cache_dir):
                     rows[code.replace(f".{cc}.", ".CC.", 1)] = float(v) if pd.notna(v) else 0.0
         f = lambda c: rows.get(f"FEC.ktoe.CC.{c}", 0.0)
         sh, wh, ca = f("Ser.Bld.Thermal.SH"), f("Ser.Bld.Thermal.HW"), f("Ser.Bld.Thermal.CA")
-        e_heat = sum(v for c, v in rows.items() if c.endswith(".Elec") and
-                     any(c.startswith(f"FEC.ktoe.CC.Ser.Bld.Thermal.{u}.") for u in ("SH", "HW", "CA")))
-        out[reg] = (share(sh, sh + wh + ca), share(f("Ser.Bld.Thermal.SC.AC.Elec"), f("ES.Ser.Elec") - e_heat))
+        out[reg] = (share(sh, sh + wh + ca), share(f("Ser.Bld.Thermal.SC.AC.Elec"), f("ES.Ser.Elec")))
     return out
 
 
@@ -194,7 +192,7 @@ def main(argv=None):
     with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("* iClimShares.csv - climate feedback loop 1, read into i02ShHeat (HDD) and i02ShCool (CDD)\n")
         fh.write("* HDD: space heating / (space heating + water heating + cooking), all fuels, final energy\n")
-        fh.write("* CDD: space-cooling electricity / electricity without space/water heating and cooking, final energy\n")
+        fh.write("* CDD: space-cooling electricity / total electricity, final energy (rescaled in GAMS to non-substitutable electricity)\n")
         fh.write(f"* EU-27: Eurostat nrg_d_hhq {a.eu_year} (HOU), JRC-IDEES 2021 (SE); others: climShares_manual.csv\n")
         fh.write(f"* Sources per value: {os.path.basename(os.path.splitext(a.out)[0])}_sources.csv. Missing -> 0\n")
         fh.write("dummy,dummy,HDD,CDD\n")   # OPEN-PROM/mrprom layout: one label column per row dimension

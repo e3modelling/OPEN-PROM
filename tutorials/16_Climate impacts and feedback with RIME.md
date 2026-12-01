@@ -183,9 +183,22 @@ with no double counting. The factor is 1 when the lagged index is 0.
 | `DDTYPE` | set `/HDD, CDD/` | |
 | `i02ClimDD(DDTYPE,allCy,YTIME)` | degree-day ratio to 2023 (1) | 1 |
 | `i02ShHeat(allCy,DSBS)` | space-heating share of `V02DemSubUsefulSubsec` (1) | 0 |
-| `i02ShCool(allCy,DSBS)` | cooling share of `V02UsefulElecNonSubIndTert` (1) | 0 |
+| `i02ShCool(allCy,DSBS)` | cooling share of `V02UsefulElecNonSubIndTert` (1), see below | 0 |
 | `i02ElDD(DDTYPE)` | elasticity of demand to degree days (1) | HDD 1, CDD 1 |
 | `i02ClimIdx(allCy,DSBS,DDTYPE,YTIME)` | climate index (1) | 1 |
+
+Cooling is electricity, and in OPEN-PROM it sits only in the non-substitutable part,
+which is a fixed share of total electricity (`imShrNonSubElecInTotElecDem`, currently
+0.5 for `HOU` and `SE` in every region). The input file therefore gives cooling as a
+share of **total** electricity, and the model rescales it:
+
+```
+i02ShCool = min(1, CDD share of total electricity / imShrNonSubElecInTotElecDem)
+```
+
+The climate-sensitive electricity in the model is then exactly the observed cooling
+electricity. The rescaling follows automatically if the non-substitutable split is
+recalibrated.
 
 `i02ClimIdx` is written to `blabla.gdx` with all other symbols, so on and off runs
 can be compared there.
@@ -259,8 +272,10 @@ confidence of every value. Both shares are in final energy:
 
 * **HDD column** (`i02ShHeat`): space heating / (space heating + water heating +
   cooking), all fuels.
-* **CDD column** (`i02ShCool`): space-cooling electricity / (electricity − electricity
-  for space heating, water heating and cooking).
+* **CDD column**: space-cooling electricity / total electricity of the subsector.
+  This is how most sources report it, so values from different sources can be
+  compared directly. In GAMS it is converted into `i02ShCool`, the cooling share of
+  non-substitutable electricity (section 7).
 
 | Regions | HOU | SE |
 |---|---|---|
