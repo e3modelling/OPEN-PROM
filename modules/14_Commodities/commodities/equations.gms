@@ -11,17 +11,28 @@
 *' * Commodities module
 * We need another driver for food crops: 1st generation biofuels.
 
-
+Q14ratioExportsMaterial(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
+    V14ratioExportsMaterial(allCy,MATERIALS,YTIME)
+      =E=
+    V08CostAvgMaterial(allCy,MATERIALS,YTIME-1) ** (-4) /
+    SUM(runCy2,V08CostAvgMaterial(runCy2,MATERIALS,YTIME-1) ** (-4));
+  
 Q14Exp(allCy,MATERIALS,YTIME)$(TIME(YTIME) $runCy(allCy))..
     V14Exp(allCy,MATERIALS,YTIME)
       =E=
-    i14ratioMaterialExports(allCy,MATERIALS,"%fBaseY%") *
+    V14ratioExportsMaterial(allCy,MATERIALS,YTIME) *
     SUM(runCy2,V14Imp(runCy2,MATERIALS,YTIME-1));
 
-Q14Imp(allCy,MATERIALS,YTIME)$(TIME(YTIME) $runCy(allCy))..
+Q14ratioImportsMaterial(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
+    V14ratioImportsMaterial(allCy,MATERIALS,YTIME)
+      =E=
+    exp(10 * V08CostAvgMaterial(allCy,MATERIALS,YTIME-1) / V14CostGlobalAvgMaterial(MATERIALS,YTIME-1) - 10) /
+    (1 + exp(10 * V08CostAvgMaterial(allCy,MATERIALS,YTIME-1) / V14CostGlobalAvgMaterial(MATERIALS,YTIME-1) - 10));
+
+Q14Imp(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
     V14Imp(allCy,MATERIALS,YTIME)
         =E=
-    i14ratioMaterialImports(allCy,MATERIALS,YTIME) * 
+    V14ratioImportsMaterial(allCy,MATERIALS,YTIME) *
     SUM(IND_SERVS,
       V14DemandMaterials(allCy,IND_SERVS,MATERIALS,YTIME)
     );
@@ -61,3 +72,11 @@ $ontext
       V02Capacity(allCy,"IS",IND_SERVS,INDITECH,YTIME) + 1e-6
     );
 $offtext
+
+Q14CostGlobalAvgMaterial(MATERIALS,YTIME)$(TIME(YTIME))..
+    V14CostGlobalAvgMaterial(MATERIALS,YTIME)
+      =E=
+    SUM(runCy2,
+      V08CostAvgMaterial(runCy2,MATERIALS,YTIME-1) * 
+      (V14Exp(runCy2,MATERIALS,YTIME-1) + 1e-6)
+    ) / SUM(runCy2,V14Exp(runCy2,MATERIALS,YTIME-1) + 1e-6);
