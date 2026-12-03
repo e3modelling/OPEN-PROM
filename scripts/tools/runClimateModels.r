@@ -5,9 +5,15 @@
 # emissions.csv of an OPEN-PROM run folder and plots median GSAT against the
 # climate-assessment reference output. See tutorial 13 for the installation.
 #
-# The Python workflow always runs inside WSL (Linux): MAGICC needs Linux
-# libraries. From Windows the script calls `wsl bash`; if R itself runs inside
-# WSL/Linux, bash is called directly.
+# The Python workflow always runs in Linux: MAGICC needs Linux libraries. Two backends
+# (config.json -> paths.climate_backend, or --backend):
+#   wsl    (default) from Windows the script calls `wsl bash`; if R itself runs inside
+#          WSL/Linux, bash is called directly. Installed with installClimateAssessmentToolWSL.sh
+#          and installRimeWSL.sh.
+#   docker everything runs in the image built from scripts/tools/docker/Dockerfile
+#          (paths.climate_docker_image, default openprom-climate). The OPEN-PROM checkout,
+#          the RIME data cache and paths.magicc_path (MAGICC binary, probabilistic file,
+#          infiller database) are mounted; no WSL installation is needed.
 #
 # Usage (from the OPEN-PROM root, or the VS Code task "RUN CLIMATE EMULATOR"):
 #   Rscript scripts/tools/runClimateModels.r --model magicc --runFolder <name>
@@ -49,14 +55,85 @@ suppressPackageStartupMessages({
 `%||%` <- function(a, b) if (is.null(a) || (is.character(a) && length(a) == 1 && !nzchar(a))) b else a
 onWindows <- .Platform$OS.type == "windows"
 
+# Backend settings, set in Main from config.json / --backend.
+BACKEND      <- "wsl"
+DOCKER_IMAGE <- "openprom-climate"
+MAGICC_DIR   <- NULL   # folder with the MAGICC probabilistic file (and, for docker, binary + infiller DB)
+CA_DIR_DOCKER  <- "/opt/climate-assessment"
+RIME_PY_DOCKER <- "/opt/rime/.venv/bin/python"
+INFILLER_DB  <- "1652361598937-ar6_emissions_vetted_infillerdatabase_10.5281-zenodo.6390768.csv"
+
 # ------------------- Paths ----------------------
 
-# "C:/Users/..." -> "/mnt/c/Users/..." (no-op when R already runs in Linux)
+# A path that already lives inside the Docker image: passed through unchanged.
+ctrPath <- function(x) structure(x, class = "ctrPath")
+
+# Host path -> path seen by the Python workflow:
+#   wsl:    "C:/Users/..." -> "/mnt/c/Users/..." (no-op when R already runs in Linux)
+#   docker: path inside the container, via the bind mounts (added on demand)
 toLinuxPath <- function(path) {
+  if (inherits(path, "ctrPath")) return(unclass(path))
+  if (BACKEND == "docker") return(toContainerPath(path))
   path <- normalizePath(path, winslash = "/", mustWork = FALSE)
   if (!onWindows) return(path)
   gsub("^([A-Za-z]):", "/mnt/\\L\\1", path, perl = TRUE)
 }
+
+# ------------------- Docker backend ----------------------
+
+dockerMounts <- new.env()
+dockerMounts$list <- list()
+
+# Bind-mount a host folder at a container path (once per container path).
+addMount <- function(host, ctr, readonly = FALSE) {
+  for (m in dockerMounts$list) if (m$ctr == ctr) return(invisible(ctr))
+  host <- normalizePath(host, winslash = "/", mustWork = FALSE)
+  dockerMounts$list[[length(dockerMounts$list) + 1]] <- list(host = host, ctr = ctr, readonly = readonly)
+  invisible(ctr)
+}
+
+# Host path -> container path. Paths outside every mount get their folder mounted under /ext/<n>
+# (e.g. the region mapping inside the mrprom R library, the temporary run script).
+toContainerPath <- function(path) {
+  p <- normalizePath(path, winslash = "/", mustWork = FALSE)
+  key <- function(x) if (onWindows) tolower(x) else x
+  ms <- dockerMounts$list
+  ms <- ms[order(-nchar(vapply(ms, function(m) m$host, "")))]   # most specific mount first
+  for (m in ms) {
+    if (key(p) == key(m$host)) return(m$ctr)
+    if (startsWith(key(p), paste0(key(m$host), "/"))) return(paste0(m$ctr, substring(p, nchar(m$host) + 1)))
+  }
+  ctr <- paste0("/ext/", length(dockerMounts$list) + 1)
+  if (dir.exists(p)) return(addMount(p, ctr))
+  addMount(dirname(p), ctr)
+  paste0(ctr, "/", basename(p))
+}
+
+checkDocker <- function(image) {
+  if (!nzchar(Sys.which("docker"))) {
+    stop("Docker not found. Install Docker Desktop (tutorial 16, section 1b) or set paths.climate_backend to \"wsl\".")
+  }
+  if (system2("docker", c("info"), stdout = FALSE, stderr = FALSE) != 0) {
+    stop("Docker is installed but not running. Start Docker Desktop and retry.")
+  }
+  if (system2("docker", c("image", "inspect", image), stdout = FALSE, stderr = FALSE) != 0) {
+    stop("Docker image '", image, "' not found. Build it once from the OPEN-PROM root:\n",
+         "  docker build -t ", image, " -f scripts/tools/docker/Dockerfile scripts/tools")
+  }
+}
+
+# Run a bash script (container path) in a fresh container with all mounts.
+runDocker <- function(script) {
+  q <- function(x) shQuote(x, type = if (onWindows) "cmd" else "sh")
+  mounts <- unlist(lapply(dockerMounts$list, function(m) c("--mount", q(paste0(
+    "type=bind,source=", m$host, ",target=", m$ctr, if (m$readonly) ",readonly" else "")))))
+  # Linux hosts: write outputs as the calling user, not root.
+  user <- if (!onWindows) c("--user", paste0(system("id -u", intern = TRUE), ":", system("id -g", intern = TRUE)))
+  env <- if (nzchar(Sys.getenv("MAGICC_WORKER_NUMBER"))) c("-e", paste0("MAGICC_WORKER_NUMBER=", Sys.getenv("MAGICC_WORKER_NUMBER")))
+  system2("docker", c("run", "--rm", user, mounts, env, DOCKER_IMAGE, "bash", q(script)))
+}
+
+backendLabel <- function() if (BACKEND == "docker") "in Docker" else "in WSL"
 
 # Single-quote for bash, so spaces and non-ASCII characters in paths are safe.
 bashQuote <- function(x) paste0("'", gsub("'", "'\\\\''", x), "'")
@@ -80,32 +157,46 @@ latestRunWithEmissions <- function() {
 
 # ------------------- Model configuration ----------------------
 
+# File inside climate-assessment; stays a container path when caDir is one (docker backend).
+caPath <- function(caDir, ...) {
+  p <- file.path(unclass(caDir), ...)
+  if (inherits(caDir, "ctrPath")) ctrPath(p) else p
+}
+
 getModelConfig <- function(model, caDir) {
+  magiccDir <- MAGICC_DIR %||% file.path(caDir, "magicc-files")
   switch(model,
     ciceroscm = list(
       version      = "v2019vCH4",
-      probFile     = file.path(caDir, "data", "cicero", "subset_cscm_configfile.json"),
-      expectedFile = file.path(caDir, "tests", "test-data", "expected-output-wg3", "two_ips_climate_cicero.xlsx"),
+      probFile     = caPath(caDir, "data", "cicero", "subset_cscm_configfile.json"),
+      expectedFile = caPath(caDir, "tests", "test-data", "expected-output-wg3", "two_ips_climate_cicero.xlsx"),
       extraArgs    = c("--scenario-batch-size", "20")
     ),
     magicc = list(
       version      = "v7.5.3",
-      probFile     = file.path(caDir, "magicc-files", "0fd0f62-derived-metrics-id-f023edb-drawnset.json"),
-      expectedFile = file.path(caDir, "tests", "test-data", "expected-output-wg3", "two_ips_climate_magicc.xlsx"),
+      probFile     = file.path(magiccDir, "0fd0f62-derived-metrics-id-f023edb-drawnset.json"),
+      expectedFile = caPath(caDir, "tests", "test-data", "expected-output-wg3", "two_ips_climate_magicc.xlsx"),
       extraArgs    = character(0)
     ),
     stop("Unsupported --model '", model, "'. Use magicc or ciceroscm.")
   )
 }
 
-# ------------------- Run the Python workflow in WSL ----------------------
+# ------------------- Run the Python workflow (WSL or Docker) ----------------------
 
 runAssessment <- function(model, caDir, emissionsFile, outputDir) {
   cfg <- getModelConfig(model, caDir)
-  for (f in c(cfg$probFile, emissionsFile)) if (!file.exists(f)) stop("Missing file: ", f)
+  for (f in list(cfg$probFile, emissionsFile)) {
+    if (!inherits(f, "ctrPath") && !file.exists(f)) stop("Missing file: ", f)
+  }
 
-  infillingDb <- file.path(caDir, "data",
-    "1652361598937-ar6_emissions_vetted_infillerdatabase_10.5281-zenodo.6390768.csv")
+  # Docker: the infiller database is taken from paths.magicc_path if it is there,
+  # otherwise from the climate-assessment clone in the image.
+  infillingDb <- if (BACKEND == "docker" && !is.null(MAGICC_DIR) && file.exists(file.path(MAGICC_DIR, INFILLER_DB))) {
+    file.path(MAGICC_DIR, INFILLER_DB)
+  } else {
+    caPath(caDir, "data", INFILLER_DB)
+  }
 
   args <- c(
     toLinuxPath(emissionsFile), toLinuxPath(outputDir),
@@ -117,14 +208,14 @@ runAssessment <- function(model, caDir, emissionsFile, outputDir) {
     cfg$extraArgs
   )
 
-  cat("Running", toupper(model), "assessment in WSL...\n")
+  cat("Running", toupper(model), "assessment", backendLabel(), "...\n")
   # cd into climate-assessment so its .env (MAGICC executable, workers) is picked up.
   runPython(caDir, ".venv/bin/python", "scripts/run_workflow.py", args, "climate-assessment workflow")
 }
 
-# Run a Python script inside WSL (or bash directly when R runs in Linux). The command
-# goes through a temporary bash script: avoids Windows -> WSL quoting problems; binary
-# mode keeps the LF line endings bash requires.
+# Run a Python script inside WSL (or bash directly when R runs in Linux), or in the Docker
+# image. The command goes through a temporary bash script: avoids Windows -> Linux quoting
+# problems; binary mode keeps the LF line endings bash requires.
 runPython <- function(workDir, python, script, args, what) {
   lines <- c(
     "set -e",
@@ -135,7 +226,9 @@ runPython <- function(workDir, python, script, args, what) {
   con <- file(shFile, open = "wb")
   writeLines(enc2utf8(lines), con, sep = "\n", useBytes = TRUE)
   close(con)
-  status <- if (onWindows) {
+  status <- if (BACKEND == "docker") {
+    runDocker(toLinuxPath(shFile))
+  } else if (onWindows) {
     system2("wsl", c("bash", shQuote(toLinuxPath(shFile))))
   } else {
     system2("bash", shQuote(shFile))
@@ -156,16 +249,20 @@ findRegionMapping <- function(fb) {
 
 # RIME environment and data cache (shared by the feedback and the impacts steps).
 rimeEnv <- function(cfg) {
-  rimePath <- normalizePath(cfg$paths$rime_path %||% file.path("..", "rime"), winslash = "/", mustWork = FALSE)
-  if (!dir.exists(rimePath)) stop("RIME not found at ", rimePath, ". Run scripts/tools/installRimeWSL.sh (tutorial 16).")
   dataDir <- normalizePath(cfg$paths$rime_data_path %||% file.path("..", "rime-data"), winslash = "/", mustWork = FALSE)
   dir.create(dataDir, recursive = TRUE, showWarnings = FALSE)
+  if (BACKEND == "docker") {
+    addMount(dataDir, "/rime-data")
+    return(list(python = RIME_PY_DOCKER, dataDir = dataDir, root = getwd()))
+  }
+  rimePath <- normalizePath(cfg$paths$rime_path %||% file.path("..", "rime"), winslash = "/", mustWork = FALSE)
+  if (!dir.exists(rimePath)) stop("RIME not found at ", rimePath, ". Run scripts/tools/installRimeWSL.sh (tutorial 16).")
   list(python = paste0(toLinuxPath(rimePath), "/.venv/bin/python"), dataDir = dataDir, root = getwd())
 }
 
 # RIME maps for a set of indicators: median GSAT -> rime_maps_<indicator>.nc
 runRimeMaps <- function(env, gsatFile, outputDir, indicators, ssp) {
-  cat("RIME maps (", paste(indicators, collapse = ", "), ", ", ssp, ") in WSL...\n", sep = "")
+  cat("RIME maps (", paste(indicators, collapse = ", "), ", ", ssp, ") ", backendLabel(), "...\n", sep = "")
   runPython(env$root, env$python, toLinuxPath("scripts/tools/rimeMaps.py"), c(
     "--gsat", toLinuxPath(gsatFile), "--indicators", indicators, "--ssp", ssp,
     "--impact-dir", toLinuxPath(env$dataDir), "--out-dir", toLinuxPath(outputDir)), "RIME map step")
@@ -329,7 +426,9 @@ opt <- parse_args(OptionParser(option_list = list(
   make_option("--indicators", type = "character", default = NULL,
               help = "impacts: comma-separated RIME indicators, or 'all' (default: config.json climate_impacts.indicators)"),
   make_option("--tables", type = "character", default = NULL,
-              help = "impacts: also country tables, true/false (default: config.json climate_impacts.tables)")
+              help = "impacts: also country tables, true/false (default: config.json climate_impacts.tables)"),
+  make_option("--backend", type = "character", default = NULL,
+              help = "wsl or docker (default: config.json paths.climate_backend, otherwise wsl)")
 )))
 if (!opt$steps %in% c("all", "emulator", "rime", "impacts", "report")) {
   stop("--steps must be all, emulator, rime, impacts or report")
@@ -344,7 +443,24 @@ ALL_INDICATORS <- c("sdd_c", "sdd_c_18p3", "sdd_c_20p0", "sdd_c_24p0",
                     "lc", "pm2p5_2030", "pm2p5_2050")
 
 cfg <- if (file.exists("config.json")) fromJSON("config.json") else list()
-caDir <- findClimateAssessment(cfg)
+
+BACKEND <- tolower(opt$backend %||% cfg$paths$climate_backend %||% "wsl")
+if (!BACKEND %in% c("wsl", "docker")) stop("--backend / paths.climate_backend must be wsl or docker")
+if (BACKEND == "docker") {
+  DOCKER_IMAGE <- cfg$paths$climate_docker_image %||% DOCKER_IMAGE
+  checkDocker(DOCKER_IMAGE)
+  addMount(getwd(), "/openprom")
+  # MAGICC is licensed per user: binary, probabilistic file and infiller database come from the host.
+  MAGICC_DIR <- normalizePath(cfg$paths$magicc_path %||% file.path("..", "magicc"), winslash = "/", mustWork = FALSE)
+  if (dir.exists(MAGICC_DIR)) {
+    addMount(MAGICC_DIR, "/inputs", readonly = TRUE)
+  } else if (opt$model == "magicc" && opt$steps %in% c("all", "emulator", "impacts")) {
+    stop("MAGICC folder not found at ", MAGICC_DIR, ". Set paths.magicc_path in config.json (tutorial 16, section 1b).")
+  }
+  caDir <- ctrPath(CA_DIR_DOCKER)
+} else {
+  caDir <- findClimateAssessment(cfg)
+}
 
 if (is.null(opt$emissions)) {
   runFolder <- opt$runFolder %||% "latest"
@@ -361,7 +477,8 @@ output <- normalizePath(opt$output %||% file.path(runDir, paste0("EmissionsOutpu
 dir.create(output, recursive = TRUE, showWarnings = FALSE)
 
 cat("Model:    ", opt$model, "\nEmissions:", emissions, "\nOutput:   ", output,
-    "\nclimate-assessment:", caDir, "\n")
+    "\nBackend:  ", BACKEND, if (BACKEND == "docker") paste0("(image ", DOCKER_IMAGE, ")"),
+    "\nclimate-assessment:", unclass(caDir), "\n")
 
 outputFile <- file.path(output, paste0(tools::file_path_sans_ext(basename(emissions)), "_alloutput.xlsx"))
 

@@ -5,7 +5,10 @@
     "gams_path": "path/to/gams/folder/including/trailing/slash/",
     "climate_assessment_path": "../climate-assessment",
     "rime_path": "../rime",
-    "rime_data_path": "../rime-data"
+    "rime_data_path": "../rime-data",
+    "climate_backend": "wsl",
+    "magicc_path": "../magicc",
+    "climate_docker_image": "openprom-climate"
   },
   "climate_feedback": {
     "ssp": "SSP2",
