@@ -13,8 +13,9 @@ Sources:
   * EU-27, HOU: Eurostat nrg_d_hhq (households by end use and fuel), API, --eu-year.
   * EU-27, SE:  JRC-IDEES 2021 (services by end use, latest year 2021), CC BY 4.0; only the
                 tertiary workbook is read from each country zip (HTTP range requests).
-  * Other regions: scripts/tools/climShares_manual.csv (value, year, source, confidence per row);
-                a row there also overrides the EU data for that region.
+  * Other regions: optional --manual CSV (columns region, sector, heat_share, cool_share, year,
+                source, confidence); a row there also overrides the EU data for that region.
+                Not tracked in the repository; skipped if absent.
 Regions without data get 0 (no climate effect) and are listed in the output.
 
 Run:  python scripts/tools/climShares.py --regionmapping <regionmappingOPDEV5.csv> --out data/iClimShares.csv
@@ -167,7 +168,11 @@ def main(argv=None):
     for reg, (h, c) in jrc_services(a.cache_dir).items():
         rows[(reg, "SE")] = (h, c)
         src.append((reg, "SE", h, c, JRC_YEAR, "JRC-IDEES 2021 tertiary", "high"))
-    man = pd.read_csv(a.manual)
+    if a.manual and os.path.exists(a.manual):
+        man = pd.read_csv(a.manual)
+    else:
+        print(f"[info] no manual shares file ({a.manual}); only EU-27 data are used")
+        man = pd.DataFrame(columns=["region", "sector", "heat_share", "cool_share", "year", "source", "confidence"])
     for r in man.itertuples():
         h = None if pd.isna(r.heat_share) else float(r.heat_share)
         c = None if pd.isna(r.cool_share) else float(r.cool_share)
@@ -193,7 +198,7 @@ def main(argv=None):
         fh.write("* iClimShares.csv - climate feedback loop 1, read into i02ShHeat (HDD) and i02ShCool (CDD)\n")
         fh.write("* HDD: space heating / (space heating + water heating + cooking), all fuels, final energy\n")
         fh.write("* CDD: space-cooling electricity / total electricity, final energy (rescaled in GAMS to non-substitutable electricity)\n")
-        fh.write(f"* EU-27: Eurostat nrg_d_hhq {a.eu_year} (HOU), JRC-IDEES 2021 (SE); others: climShares_manual.csv\n")
+        fh.write(f"* EU-27: Eurostat nrg_d_hhq {a.eu_year} (HOU), JRC-IDEES 2021 (SE); others: {os.path.basename(a.manual) if a.manual and os.path.exists(a.manual) else 'none'}\n")
         fh.write(f"* Sources per value: {os.path.basename(os.path.splitext(a.out)[0])}_sources.csv. Missing -> 0\n")
         fh.write("dummy,dummy,HDD,CDD\n")   # OPEN-PROM/mrprom layout: one label column per row dimension
         fh.writelines(f"{k},{h:g},{c:g}\n" for k, h, c in out)

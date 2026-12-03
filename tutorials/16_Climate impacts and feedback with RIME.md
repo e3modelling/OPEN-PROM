@@ -206,9 +206,10 @@ can be compared there.
 ## 8. Input files
 
 Both are read only when `climFeedback == on`. Lookup order (first match wins):
-`./<file>`, then `./data/<file>`, then the neutral template in
-`modules/02_Industry/technology/templates/`. The file actually used is written to
-the GAMS log.
+`./<file>`, then `./data/<file>`. No data files are tracked in OPEN-PROM; they are
+to be produced by mrprom. If a file is not found, its parameters keep neutral values
+(degree-day ratios 1, shares 0), so `climFeedback == on` without data reproduces
+`off`. The file used, or its absence, is written to the GAMS log.
 
 * `iClimDegDays.csv`: header `dummy,dummy,<years>`, rows `HDD,<region>,…` and
   `CDD,<region>,…`; ratio of degree days to 2023 (section 9). Missing or zero
@@ -280,9 +281,10 @@ confidence of every value. Both shares are in final energy:
 | Regions | HOU | SE |
 |---|---|---|
 | EU-27 | Eurostat `nrg_d_hhq` (API, `--eu-year`, default 2023) | JRC-IDEES 2021, tertiary workbook, read directly from the country zips (CC BY 4.0) |
-| others | `scripts/tools/climShares_manual.csv`: one row per value, with source and confidence | same |
+| others | optional `--manual <csv>` (not tracked in the repository): one row per value, with columns `region, sector, heat_share, cool_share, year, source, confidence` | same |
 
-A row in the manual file also overrides the EU data. Regions without data are
+A row in the manual file also overrides the EU data. Without `--manual`, only EU-27
+values are written. Regions without data are
 written as 0, meaning no climate effect, and the script lists them. Nine non-EU
 regions (GBR, JPN, CAZ, LAM, OAS, SSA, MEA, NEU, REF) have no sourced values yet;
 `scripts/tools/climShares_IEA_prompt.md` is a prompt for filling them from the IEA
