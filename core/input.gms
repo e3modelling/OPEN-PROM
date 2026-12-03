@@ -187,8 +187,8 @@ imFuelPrice(runCy,SBS,"H2F",YTIME) = 1.5 * imFuelPrice(runCy,"OI","ELC",YTIME);
 imFuelPrice(runCy,SBS,"STE",YTIME) = imFuelPrice(runCy,"OI","ELC",YTIME);
 imFuelPrice(runCy,"ICT",EFS,YTIME)$SECtoEF("ICT",EFS) = imFuelPrice(runCy,"SE",EFS,YTIME);
 imFuelPrice(runCy,SBS,"BFG",YTIME)$(not sameas("IS",SBS)) = 0.9 * imFuelPrice(runCy,SBS,'HCL',YTIME);
-imFuelPrice(runCy,SBS,"COG",YTIME)$(not sameas("IS",SBS)) = 0.9 * imFuelPrice(runCy,SBS,'HCL',YTIME);
-imFuelPrice(runCy,SBS,"COKE",YTIME)$(not sameas("IS",SBS)) = 0.9 * imFuelPrice(runCy,SBS,'HCL',YTIME);
+imFuelPrice(runCy,SBS,"COG",YTIME) = 0.6;
+imFuelPrice(runCy,SBS,"COKE",YTIME) = 0.6;
 *---
 table imPriceFuelsIntBase(WEF,YTIME)	              "International Fuel Prices USED IN BASELINE SCENARIO ($2015/toe)"
 $ondelim
@@ -374,7 +374,7 @@ OI.THEATPUMP 1.21884 2.66781         20  1.68
 OI.TH2F      2.43133 68.3668 41.1163 25  0.85
 ;
 *---
-imDataIndTechnology("IS",INDITECH,"LFT")$(sameas("BOF",INDITECH) or sameas("EAF",INDITECH)) = 30;
+imDataIndTechnology("IS",INDITECH,"LFT")$SECTTECH("IS",INDITECH)= 30;
 *---
 * Coverting EUR05 to US2015
 imDataIndTechnology(INDSE,TECH,"IC") = imDataIndTechnology(INDSE,TECH,"IC") * 1.3;
@@ -808,7 +808,7 @@ imCapCostTechMin(allCy,INDSE,TECH,YTIME) = 0.5;
 imFixOMCostTech(runCy,INDSE,TECH,YTIME) = imDataIndTechnology(INDSE,TECH,"FC");
 imVarCostTech(runCy,INDSE,TECH,YTIME) = imDataIndTechnology(INDSE,TECH,"VC");
 imUsfEneConvSubTech(runCy,INDSE,TECH,YTIME)  = imDataIndTechnology(INDSE,TECH,"USC");
-imUsfEneConvSubTech(runCy,"IS",INDITECH,YTIME)$(sameas("BOF",INDITECH) or sameas("EAF",INDITECH)) = 1; !!FIX ME: define efficiencies
+imUsfEneConvSubTech(runCy,"IS",INDITECH,YTIME) = 1; !!FIX ME: define efficiencies
 *imUsfEneConvSubTech(runCy,INDSE,"THCL",YTIME)$AN(YTIME)  = imDataIndTechnology(INDSE,"THCL","USC") + 0.005 * (ord(YTIME)-14);
 *imUsfEneConvSubTech(runCy,INDSE,"THCLCCS",YTIME)$AN(YTIME)  = imDataIndTechnology(INDSE,"THCLCCS","USC") + 0.005 * (ord(YTIME)-14);
 *---

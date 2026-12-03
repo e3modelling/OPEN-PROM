@@ -98,8 +98,8 @@ Q08PriceFinal(allCy,DSBS,EFS,YTIME)$(TIME(YTIME) and runCy(allCy) and SECtoEF(DS
       =E=
     (VmPriceFinal(allCy,DSBS,EFS,YTIME-1) *
     (VmCostAvgProd(allCy,EFS,YTIME) / VmCostAvgProd(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) *
-    (1 + ((V08PricePrimary(allCy,EFS,YTIME) / V08PricePrimary(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) - 1)$PRIM_PRICES(EFS)))$(not (sameas("BFG",EFS) or sameas("COG",EFS) or sameas("COKE",EFS))) +
-    0.9*VmPriceFinal(allCy,DSBS,'HCL',YTIME-1)$(sameas("BFG",EFS) or sameas("COG",EFS) or sameas("COKE",EFS)) !!this is an assumption to define a BFG price based on HCL price as it is used in other subsectors
+    (1 + ((V08PricePrimary(allCy,EFS,YTIME) / V08PricePrimary(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) - 1)$PRIM_PRICES(EFS)))$(not sameas("BFG",EFS)) +
+    0.9*VmPriceFinal(allCy,DSBS,'HCL',YTIME-1)$(sameas("BFG",EFS)) !!this is an assumption to define a BFG price based on HCL price as it is used in other subsectors
     ;
 
 Q08PriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME)$(SECtoEF(SBS,EFS) $(not sameas("CRO",EFS))
@@ -221,20 +221,22 @@ Q08CostAvgProd(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
       ) / SUM((SSBS,EFS2)$(SECtoEFPROD(SSBS,EFS) and SECtoEF(SSBS,EFS2)), V03OutTotTransf(allCy,SSBS,EFS2,YTIME) + 1e-3)
     )$(sameas("GSL",EFS) or sameas("GDO",EFS)) +
     (
+      (i02IndCosts("COKEOV",'Capex',YTIME) + i02IndCosts("COKEOV",'Fix',YTIME) + i02IndCosts("COKEOV",'Opex',YTIME)) / 0.83 + !! FIXME: Estimation for t output/toe of output for coke ovens
+      SUM(EFS2, 
+        (i03ratioTransfInputIS_TRANSF(allCy,"COKEOVS",EFS2,"%fBaseY%") + i03ratioOwnEnergyIS_TRANSF(allCy,"COKEOVS",EFS2,"%fBaseY%")) * VmPriceFinal(allCy,"IS",EFS2,YTIME) +
+        i03ratioOwnEnergyIS_TRANSF(allCy,"COKEOVS",EFS2,"%fBaseY%") * VmPriceCarbon(allCy,"IS",EFS2,YTIME)
+      )
+    )$(sameas("COKE",EFS) or sameas("COG",EFS)) +
+    (
       VmCostAvgProd(allCy,EFS,YTIME-1) *
       (1 + (V08SupplyCurves(allCy,"BMSWAS",YTIME) / V08SupplyCurves(allCy,"BMSWAS",YTIME) - 1)$BIOFUELS(EFS)) *
       (1 - 0.008$BIOFUELS(EFS))
-    )$(not (sameas(EFS,"STE") or sameas(EFS,"H2F") or sameas(EFS,"ELC") or sameas("GSL",EFS) or sameas("GDO",EFS)));
+    )$(not (sameas(EFS,"STE") or sameas(EFS,"H2F") or sameas(EFS,"ELC") or sameas("GSL",EFS) or sameas("GDO",EFS) or sameas("COKE",EFS) or sameas("COG",EFS)));
 
 Q08CostAvgMaterial(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy)$ENDGMATERIALS(MATERIALS))..
     V08CostAvgMaterial(allCy,MATERIALS,YTIME)
       =E=
-    SUM((IS_TRANSF,IS_TRANSF_TECH)$(IS_TRANSF_OUT_MATERIAL(IS_TRANSF,MATERIALS) and IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH)),
-      V03CostTotal(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME) * (V03Cap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME) + 1e-6)
-    ) /
-    SUM((IS_TRANSF,IS_TRANSF_TECH)$(IS_TRANSF_OUT_MATERIAL(IS_TRANSF,MATERIALS) and IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH) and not sameas("COKEOVS",IS_TRANSF)),
-      V03Cap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME) + 1e-6
-    );
+    1;
 
 Q08PriceMaterials(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
     VmPriceMaterials(allCy,MATERIALS,YTIME)

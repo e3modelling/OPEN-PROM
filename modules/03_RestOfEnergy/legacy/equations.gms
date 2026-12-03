@@ -199,83 +199,6 @@ Q03FinalEnergy(allCy,DSBS,EFS,YTIME)$(TIME(YTIME)$runCy(allCy)$SECtoEF(DSBS,EFS)
 
 * ====================== Supplementary transformation sectors (IS) =============================
 
-Q03DemTot(allCy,IS_TRANSF,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
-    V03DemTot(allCy,IS_TRANSF,YTIME)
-        =E=
-    SUM(MATERIALS$IS_TRANSF_OUT_MATERIAL(IS_TRANSF,MATERIALS),
-      V14DemandMaterials(allCy,"PRIM_STEEL",MATERIALS,YTIME) -
-      V14NetTradeMaterials(allCy,MATERIALS,YTIME)
-    );
-
-Q03CostCapital(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)$(time(YTIME)$runCy(allCy)$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH))..
-  V03CostCapital(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)
-    =E=
-  i02IndCosts(IS_TRANSF_TECH,'Capex',YTIME) * imCGI(allCy,YTIME) +
-  i02IndCosts(IS_TRANSF_TECH,'Fix',YTIME);
-
-Q03CostVariable(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)$(time(YTIME)$runCy(allCy)$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH))..
-  V03CostVariable(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)
-    =E=
-  sum(EF$IS_TRANSF_TECHtoEF(IS_TRANSF_TECH,EF), 
-    (i02ratioTransfInputIS(allCy,IS_TRANSF,IS_TRANSF_TECH,EF,YTIME) + i02ratioOwnEnergyTransfIS(allCy,IS_TRANSF,IS_TRANSF_TECH,EF,YTIME)) *
-    (
-      VmPriceFinal(allCy,"IS",EF,YTIME) +
-      imCaptRateCO2(IS_TRANSF_TECH) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 * (imCo2EmiFac(allCy,"PG",EF,YTIME) + 4.17$sameas("BMSWAS", EF)) +
-      (1-imCaptRateCO2(IS_TRANSF_TECH)) * 1e-3 * imCo2EmiFac(allCy,"PG",EF,YTIME) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME))
-    )
-  ) + 
-  i02IndCosts(IS_TRANSF_TECH,'Opex',YTIME) +
-  SUM(MATERIALS,
-    i02ratioMaterialCons("PRIM_STEEL",IS_TRANSF_TECH,MATERIALS) *
-    VmPriceMaterials(allCy,MATERIALS,YTIME)
-  );
-
-Q03CostTotal(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)$(time(YTIME)$runCy(allCy)$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH))..
-  V03CostTotal(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)
-    =E=
-  V03CostCapital(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME) +
-  V03CostVariable(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME);
-$ontext
-FIX ME:
-  -SUM(EFS$IS_TRANSF_OUT(IS_TRANSF,EFS),
-    V03OutputByproductEF(allCy,IS_TRANSF,EFS,YTIME) *
-    VmPriceFinal(allCy,"IS",EFS,YTIME)
-  ) / (V03Cap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME) + 1e-2);
-$offtext
-
-Q03DemGap(allCy,IS_TRANSF,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
-  V03DemGap(allCy,IS_TRANSF,YTIME)
-    =E=
-  ( 
-    V03DemTot(allCy,IS_TRANSF,YTIME) -
-    sum(IS_TRANSF_TECH$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH),
-      (1-V03ScrpRate(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)) *
-      V03Cap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME-1)
-    ) +
-  SQRT(SQR(
-    V03DemTot(allCy,IS_TRANSF,YTIME) -
-    sum(IS_TRANSF_TECH$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH),
-      (1-V03ScrpRate(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)) *
-      V03Cap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME-1)
-    )
-  ))
-  ) / 2 + 1e-3;
-
-Q03Cap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)$(TIME(YTIME)$runCy(allCy)$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH))..
-    V03Cap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)
-        =E=
-    (1-V03ScrpRate(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)) * V03Cap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME-1) +
-    V03ShareGap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME) * V03DemGap(allCy,IS_TRANSF,YTIME);
-
-Q03ShareGap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)$(TIME(YTIME)$runCy(allCy)$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH)) ..
-    V03ShareGap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)
-        =E=
-    !!i04MatFacPlaAvailCap(allCy,TSTEAM,YTIME) *
-    V03CostTotal(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME-1) ** (-3) /
-    SUM(IS_TRANSF_TECH2$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH2),
-      !!i04MatFacPlaAvailCap(allCy,TSTEAM2,YTIME) *
-      V03CostTotal(allCy,IS_TRANSF,IS_TRANSF_TECH2,YTIME-1) ** (-3)
-    );
 
 * fix me: Output should be related to v03activity. And should be coupled with autoproducers.
 Q03OutputByproductEF(allCy,IS_TRANSF,EFS,YTIME)$(TIME(YTIME)$runCy(allCy)$IS_TRANSF_OUT(IS_TRANSF,EFS)) ..
@@ -286,33 +209,11 @@ Q03OutputByproductEF(allCy,IS_TRANSF,EFS,YTIME)$(TIME(YTIME)$runCy(allCy)$IS_TRA
 Q03ISTransfInEF(allCy,IS_TRANSF,EFS,YTIME)$(TIME(YTIME) and runCy(allCy))..
   V03ISTransfInEF(allCy,IS_TRANSF,EFS,YTIME)
       =E=
-  SUM(IS_TRANSF_TECH$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH),
-    i02ratioTransfInputIS(allCy,IS_TRANSF,IS_TRANSF_TECH,EFS,YTIME) *
-    V03Cap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)
-  );
+  i03ratioTransfInputIS_TRANSF(allCy,IS_TRANSF,EFS,"%fBaseY%") *
+  SUM(EFS2,V03OutputByproductEF(allCy,IS_TRANSF,EFS2,YTIME));
 
 Q03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)$(TIME(YTIME) and runCy(allCy))..
   V03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)
     =E=
-  SUM(IS_TRANSF_TECH$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH),
-    i02ratioOwnEnergyTransfIS(allCy,IS_TRANSF,IS_TRANSF_TECH,EFS,YTIME) *
-    V03Cap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)
-  );
-
-Q03ScrpRate(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)$(TIME(YTIME)$runCy(allCy)$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH))..
-  V03ScrpRate(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)
-      =E=
-  1 - (1 - 1 / 25) *
-  (1-V03ScrpRatePrem(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME));
-
-Q03ScrpRatePrem(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)$(TIME(YTIME)$runCy(allCy)$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH))..
-  V03ScrpRatePrem(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)
-    =E=
-  1 - V03CostVariable(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME-1) ** (-2) /
-  (
-    V03CostVariable(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME-1) ** (-2) +
-    0.05 *
-    sum(IS_TRANSF_TECH2$(not sameas(IS_TRANSF_TECH2,IS_TRANSF_TECH) and IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH2)),
-      V03CostTotal(allCy,IS_TRANSF,IS_TRANSF_TECH2,YTIME-1) ** (-2)
-    )
-  );
+  i03ratioOwnEnergyIS_TRANSF(allCy,IS_TRANSF,EFS,"%fBaseY%") *
+  SUM(EFS2,V03OutputByproductEF(allCy,IS_TRANSF,EFS2,YTIME));

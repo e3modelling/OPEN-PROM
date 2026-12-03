@@ -119,3 +119,15 @@ i03InputEffSupply(runCy,SSBS,EFS,YTIME)$DATAY(YTIME) =
   (SUM((runCyL,EFS2),i03OutTotTransfProcess(runCyL,SSBS,EFS2,YTIME)) + 1e-6)
 )$(not SUM(EFS2, i03OutTotTransfProcess(runCy,SSBS,EFS2,YTIME)));
 *---
+i03ratioTransfInputIS_TRANSF(runCy,IS_TRANSF,EFS,YTIME)$DATAY(YTIME) = 
+(
+  -i02ISTransfInEF(runCy,IS_TRANSF,EFS,YTIME) /
+  SUM(EFS2,i02ISTransfOutEF(runCy,IS_TRANSF,EFS2,YTIME))
+)$SUM(EFS2,i02ISTransfOutEF(runCy,IS_TRANSF,EFS2,YTIME));
+*---
+i03ratioOwnEnergyIS_TRANSF(runCy,IS_TRANSF,EFS,YTIME)$DATAY(YTIME) = 
+(
+  i02OwnEnergyTransf(runCy,IS_TRANSF,EFS,YTIME) /
+  SUM(EFS2,i02ISTransfOutEF(runCy,IS_TRANSF,EFS2,YTIME))
+)$SUM(EFS2,i02ISTransfOutEF(runCy,IS_TRANSF,EFS2,YTIME));
+i03ratioOwnEnergyIS_TRANSF("FRA","COKEOVS",EFS,"%fBaseY%") = i03ratioOwnEnergyIS_TRANSF("FRA","COKEOVS",EFS,"2017");

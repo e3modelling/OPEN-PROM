@@ -14,7 +14,7 @@
 Q02Activity(allCy,INDDOM,IND_SERVS,YTIME)$(TIME(YTIME) and runCy(allCy) and INDDOMtoSERVS(INDDOM,IND_SERVS))..
   V02Activity(allCy,INDDOM,IND_SERVS,YTIME)
     =E=
-  imActv(YTIME,allCy,INDDOM)
+  imActv(YTIME,allCy,INDDOM)$(not (sameas("PIGIRON",IND_SERVS) or sameas("SPNGIRN",IND_SERVS)));
 $ontext
   (
     1 + (
@@ -32,12 +32,15 @@ $ontext
 $offtext
 ;
 
-Q02EnergyService(allCy,INDDOM,IND_SERVS,YTIME)$(TIME(YTIME) and runCy(allCy))..
+Q02EnergyService(allCy,INDDOM,IND_SERVS,YTIME)$(TIME(YTIME) and runCy(allCy) and INDDOMtoSERVS(INDDOM,IND_SERVS))..
   V02EnergyService(allCy,INDDOM,IND_SERVS,YTIME)
       =E=
   (1+i02CalibUsefulEnergy(allCy,INDDOM,YTIME)) *
   V02EnergyService(allCy,INDDOM,IND_SERVS,YTIME-1) *
-  V02Activity(allCy,INDDOM,IND_SERVS,YTIME);
+  V02Activity(allCy,INDDOM,IND_SERVS,YTIME) +
+  SUM((IND_SERVS2,MATERIALS)$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS),
+    V14DemandMaterials(allCy,IND_SERVS2,MATERIALS,YTIME)
+  )$(sameas("PIGIRON",IND_SERVS) or sameas("SPNGIRN",IND_SERVS));
 
 Q02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(TIME(YTIME) and runCy(allCy) and INDDOMtoSERVS(INDDOM,IND_SERVS) and SERVStoTECH(IND_SERVS,INDITECH))..
   V02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
@@ -79,7 +82,7 @@ Q02CostVariable(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(TIME(YTIME) and INDDOMto
     (
       VmPriceFinal(allCy,INDDOM,EFS,YTIME) +
       imCO2CaptRateIndustry(allCy,INDITECH,YTIME) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 * imCo2EmiFac(allCy,INDDOM,EFS,YTIME) +
-      (1-imCO2CaptRateIndustry(allCy,INDITECH,YTIME)) * 1e-3 * VmPriceCarbon(allCy,INDDOM,EFS,YTIME) * imCo2EmiFac(allCy,INDDOM,EFS,YTIME)
+      (1-imCO2CaptRateIndustry(allCy,INDITECH,YTIME)) * VmPriceCarbon(allCy,INDDOM,EFS,YTIME) * imCo2EmiFac(allCy,INDDOM,EFS,YTIME)
     )
   ) / imUsfEneConvSubTech(allCy,INDDOM,INDITECH,YTIME) +
   imVarCostTech(allCy,INDDOM,INDITECH,YTIME) +
@@ -103,10 +106,10 @@ Q02ScrpRate(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(TIME(YTIME) and runCy(allCy)
 Q02ShareTech(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(TIME(YTIME) and runCy(allCy) and INDDOMtoSERVS(INDDOM,IND_SERVS) and SERVStoTECH(IND_SERVS,INDITECH))..
     V02ShareTech(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
       =E=
-    imMatrFactor(allCy,INDDOM,INDITECH,YTIME) *
+    !!imMatrFactor(allCy,INDDOM,INDITECH,YTIME) *
     V02CostTotal(allCy,INDDOM,IND_SERVS,INDITECH,YTIME-1) ** (-3) /
     SUM(INDITECH2$(INDDOMtoSERVS(INDDOM,IND_SERVS) and SERVStoTECH(IND_SERVS,INDITECH2)),
-      imMatrFactor(allCy,INDDOM,INDITECH2,YTIME) *
+      !!imMatrFactor(allCy,INDDOM,INDITECH2,YTIME) *
       V02CostTotal(allCy,INDDOM,IND_SERVS,INDITECH2,YTIME-1) ** (-3)
     );
 

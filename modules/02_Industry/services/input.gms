@@ -1,11 +1,26 @@
 *' @title Industry Inputs
 *' @code
 *---
+parameter i02ratioMaterialCons(IND_SERVS,TECH,MATERIALS)      "Material consumption: (ton/ton of steel)"/ !!From EU-CHINA BRIGDE DATA
+PRIM_STEEL.EAF.SPNGIRN 0.99
+PRIM_STEEL.EAF.SCRAP 0.19
+SEC_STEEL.EAF.SCRAP 1.10
+PRIM_STEEL.BOF.PIGIRON 0.9
+PRIM_STEEL.BOF.SCRAP 0.19
+PRIM_STEEL.BOF.IRONORE 0.01
+PIGIRON.BF.IRONORE 1.5891
+SPNGIRN.CONVDRI.IRONORE 1.38
+SPNGIRN.CONVDRICCS.IRONORE 1.38
+SPNGIRN.GREENDRI.IRONORE 1.38
+/;
+*---
 table i02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)	      ""	
 $ondelim
 $include"./iProductionIS.csv"
 $offdelim
 ;
+i02Capacity(allCy,"IS","PIGIRON","BF",YTIME) = i02ratioMaterialCons("PRIM_STEEL","BOF","PIGIRON") * i02Capacity(allCy,"IS","PRIM_STEEL","BOF",YTIME);
+i02Capacity(allCy,"IS","SPNGIRN","CONVDRI",YTIME) = i02ratioMaterialCons("PRIM_STEEL","EAF","SPNGIRN") * i02Capacity(allCy,"IS","PRIM_STEEL","EAF",YTIME);
 *---
 table i02IndCosts(TECH,*,YTIME)	      "Costs for industry technologies (Capex, Opex, OM) in billion $2015/ Million tonnes of steel"	
 $ondelim
@@ -30,7 +45,6 @@ $ondelim
 $include"./IDataFuelConsPerService.csv"
 $offdelim
 ;
-* FIXME: EAF for PRIM_STEEL includes DRI-EAF Energy consumption. Needs disaggregation (mrprom)
 *---
 table i02SFC(allCy,INDDOM,IND_SERVS,INDITECH,EF,YTIME)	      "Specific fuel consumption of industry technologies (mtoe/mtoe or mtoe/Million tonnes of steel)"	
 $ondelim
@@ -121,24 +135,6 @@ $offdelim
 ;
 $ENDIF.calib
 *---
-parameter i02ratioMaterialCons(IND_SERVS,TECH,MATERIALS)      "Material consumption: (ton/ton of steel)"/ !!From EU-CHINA BRIGDE DATA
-PRIM_STEEL.EAF.SPNGIRN 0.99
-PRIM_STEEL.EAF.SCRAP 0.19
-SEC_STEEL.EAF.SCRAP 1.10
-PRIM_STEEL.BOF.PIGIRON 0.9
-PRIM_STEEL.BOF.SCRAP 0.19
-PRIM_STEEL.BOF.IRONORE 0.01
-PRIM_STEEL.BF.IRONORE 1.5891
-PRIM_STEEL.CONVDRI.IRONORE 1.38
-PRIM_STEEL.CONVDRICCS.IRONORE 1.38
-PRIM_STEEL.GREENDRI.IRONORE 1.38
-/;
-
-parameter i02ratioFuelConsPerMaterial(IS_TRANSF,MATERIALS,EFS)      "Fuel consumption per output material: (Mtoe/Mton of material)"/ !!From EU-CHINA BRIGDE DATA
-DRI.SPNGIRN.NGS 0.199
-DRI.SPNGIRN.ELC 0.005
-/;
-*---
 imTotFinEneDemSubBaseYr(runCy,DSBS,YTIME)  = sum(EF$SECtoEF(DSBS,EF),imFuelCons(runCy,DSBS,EF,YTIME));
 *---
 imCO2CaptRateIndustry(runCy,CCSITECH,YTIME) = 0.9;
@@ -206,9 +202,9 @@ i02ratioOwnEnergyTransfIS(runCy,IS_TRANSF,IS_TRANSF_TECH,EFS,YTIME)$DATAY(YTIME)
   SUM(runCy2,i02OwnEnergyTransf(runCy2,IS_TRANSF,EFS,YTIME)) /
   SUM(runCy2,i03DataCap(runCy2,IS_TRANSF,IS_TRANSF_TECH,YTIME))
 )$(not i03DataCap(runCy,IS_TRANSF,IS_TRANSF_TECH,YTIME) and (SUM(runCy2,i03DataCap(runCy2,IS_TRANSF,IS_TRANSF_TECH,YTIME)) > 0)) +
-(
+0*(
   6.6 * 0.02388 * i05H2Production("INOUT_ELC","weg",YTIME)
-)$(sameas("GREENDRI",IS_TRANSF_TECH) and sameas("DRI",IS_TRANSF) and sameas("ELC",EFS));
+);!!$(sameas("GREENDRI",IS_TRANSF_TECH) and sameas("DRI",IS_TRANSF) and sameas("ELC",EFS));
 
 * Handle the case where there is capacity but no historical fuel
 i02ratioOwnEnergyTransfIS(runCy,IS_TRANSF,IS_TRANSF_TECH,EFS,YTIME)$(DATAY(YTIME) and (i03DataCap(runCy,IS_TRANSF,IS_TRANSF_TECH,YTIME) > 0) and (SUM(EFS2,i02OwnEnergyTransf(runCy,IS_TRANSF,EFS2,YTIME)) = 0)) =
@@ -216,7 +212,8 @@ SUM(runCy2,i02OwnEnergyTransf(runCy2,IS_TRANSF,EFS,YTIME)) /
 SUM(runCy2,i03DataCap(runCy2,IS_TRANSF,IS_TRANSF_TECH,YTIME));
 
 * Add extra consumption for CCS 
-i02ratioOwnEnergyTransfIS(runCy,"DRI","CONVDRICCS",EFS,YTIME) = i02ratioOwnEnergyTransfIS(runCy,"DRI","CONVDRI",EFS,YTIME) + 0.00573$sameas("ELC",EFS);
+i02SFC(runCy,"IS","SPNGIRN", "CONVDRICCS",EFS,YTIME) = i02SFC(runCy,"IS","SPNGIRN", "CONVDRI",EFS,YTIME) + 0.00573$sameas("ELC",EFS);
+i02SFC(runCy,"IS","SPNGIRN", "GREENDRI",EFS,YTIME) = (6.6 * 0.02388 * i05H2Production("INOUT_ELC","weg",YTIME))$sameas("ELC",EFS);
 
 * Efficiency improvements
 i02ratioOwnEnergyTransfIS(runCy,IS_TRANSF,IS_TRANSF_TECH,EFS,YTIME)$(ord(YTIME) < 42 and not DATAY(YTIME)) = 
@@ -233,29 +230,40 @@ i02InputMaterials(runCy,IND_SERVS,MATERIALS,YTIME) =
 SUM(INDITECH,
   i02ratioMaterialCons(IND_SERVS,INDITECH,MATERIALS) *
   i02Capacity(runCy,"IS",IND_SERVS,INDITECH,YTIME)
-) +
-SUM((IS_TRANSF,IS_TRANSF_TECH)$IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH),
-  i02ratioMaterialCons(IND_SERVS,IS_TRANSF_TECH,MATERIALS) *
-  i03DataCap(runCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)
 );
 *---
-i03DataCostVariable(runCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)$(DATAY(YTIME) and IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH)) =
-sum(EF$IS_TRANSF_TECHtoEF(IS_TRANSF_TECH,EF), 
-  (i02ratioTransfInputIS(runCy,IS_TRANSF,IS_TRANSF_TECH,EF,"%fBaseY%") + i02ratioOwnEnergyTransfIS(runCy,IS_TRANSF,IS_TRANSF_TECH,EF,"%fBaseY%")) *
+i02DataCostVariable(runCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(DATAY(YTIME) and (sameas("SPNGIRN", IND_SERVS) or sameas("PIGIRON", IND_SERVS)) and INDDOMtoSERVS(INDDOM,IND_SERVS) and SERVStoTECH(IND_SERVS,INDITECH)) = 
+SUM(EFS$INDITECHTOEF(INDITECH,EFS),
+  i02SFC(runCy,INDDOM,IND_SERVS,INDITECH,EFS,YTIME) *
   (
-    imFuelPrice(runCy,"IS",EF,YTIME) +
-    !!imCaptRateCO2(IS_TRANSF_TECH) * i06ElastCO2Seq(runCy,"seq_min") * 1e-3 * (imCo2EmiFac(runCy,"PG",EF,YTIME) + 4.17$sameas("BMSWAS", EF)) +
-    (1-imCaptRateCO2(IS_TRANSF_TECH)) * 1e-3 * imCo2EmiFac(runCy,"PG",EF,YTIME) * iCarbValYrExog(runCy,YTIME)
+    imFuelPrice(runCy,INDDOM,EFS,YTIME) +
+    !!imCO2CaptRateIndustry(allCy,INDITECH,YTIME) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 * imCo2EmiFac(allCy,INDDOM,EFS,YTIME) +
+    (1-imCO2CaptRateIndustry(runCy,INDITECH,YTIME)) * 1e-3 * iCarbValYrExog(runCy,YTIME) * imCo2EmiFac(runCy,INDDOM,EFS,YTIME)
   )
-) +
-i02IndCosts(IS_TRANSF_TECH,'Opex',YTIME) +
+) / imUsfEneConvSubTech(runCy,INDDOM,INDITECH,YTIME) +
+imVarCostTech(runCy,INDDOM,INDITECH,YTIME) +
 SUM(MATERIALS,
-  i02ratioMaterialCons("PRIM_STEEL",IS_TRANSF_TECH,MATERIALS) *
+  i02ratioMaterialCons(IND_SERVS,INDITECH,MATERIALS) *
   iPriceMaterial(runCy,MATERIALS)
 );
 *---
-iPriceMaterial(runCy,"SPNGIRN") = i02IndCosts("CONVDRI",'Capex',"%fBaseY%") * imCGI(runCy,"%fBaseY%") + i02IndCosts("CONVDRI",'Fix',"%fBaseY%") + i03DataCostVariable(runCy,"DRI","CONVDRI","%fBaseY%");
-iPriceMaterial(runCy,"PIGIRON") = i02IndCosts("BF",'Capex',"%fBaseY%") * imCGI(runCy,"%fBaseY%") + i02IndCosts("BF",'Fix',"%fBaseY%") + i03DataCostVariable(runCy,"BLASTFUR","BF","%fBaseY%");
+iPriceMaterial(runCy,"SPNGIRN") = i02IndCosts("CONVDRI",'Capex',"%fBaseY%") * imCGI(runCy,"%fBaseY%") + i02IndCosts("CONVDRI",'Fix',"%fBaseY%") + i02DataCostVariable(runCy,"IS","SPNGIRN","CONVDRI","%fBaseY%");
+iPriceMaterial(runCy,"PIGIRON") = i02IndCosts("BF",'Capex',"%fBaseY%") * imCGI(runCy,"%fBaseY%") + i02IndCosts("BF",'Fix',"%fBaseY%") + i02DataCostVariable(runCy,"IS","PIGIRON","BF","%fBaseY%");
+*---
+i02DataCostVariable(runCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(DATAY(YTIME) and INDDOMtoSERVS(INDDOM,IND_SERVS) and SERVStoTECH(IND_SERVS,INDITECH)) = 
+SUM(EFS$INDITECHTOEF(INDITECH,EFS),
+  i02SFC(runCy,INDDOM,IND_SERVS,INDITECH,EFS,YTIME) *
+  (
+    imFuelPrice(runCy,INDDOM,EFS,YTIME) +
+    !!imCO2CaptRateIndustry(allCy,INDITECH,YTIME) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 * imCo2EmiFac(allCy,INDDOM,EFS,YTIME) +
+    (1-imCO2CaptRateIndustry(runCy,INDITECH,YTIME)) * 1e-3  * iCarbValYrExog(runCy,YTIME) * imCo2EmiFac(runCy,INDDOM,EFS,YTIME)
+  )
+) / imUsfEneConvSubTech(runCy,INDDOM,INDITECH,YTIME) +
+imVarCostTech(runCy,INDDOM,INDITECH,YTIME) +
+SUM(MATERIALS,
+  i02ratioMaterialCons(IND_SERVS,INDITECH,MATERIALS) *
+  iPriceMaterial(runCy,MATERIALS)
+);
 *---
 i02EnergyPremium("SPNGIRN","ELC") = 0.01027;
 *---
@@ -264,18 +272,7 @@ i02DataCostTotal(runCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(DATAY(YTIME) and INDDOM
   imCapCostTech(runCy,INDDOM,INDITECH,YTIME) * imCGI(runCy,YTIME) +
   imFixOMCostTech(runCy,INDDOM,INDITECH,YTIME)
 ) / imUsfEneConvSubTech(runCy,INDDOM,INDITECH,YTIME) +
-SUM(EFS$INDITECHTOEF(INDITECH,EFS),
-  (
-    imFuelPrice(runCy,INDDOM,EFS,YTIME) +
-    !!imCO2CaptRateIndustry(runCy,INDITECH,YTIME) * VmCstCO2SeqCsts.L(runCy,YTIME) * 1e-3 * imCo2EmiFac(runCy,INDDOM,EFS,YTIME) +
-    (1-imCO2CaptRateIndustry(runCy,INDITECH,YTIME)) * 1e-3 * iCarbValYrExog(runCy,YTIME) * imCo2EmiFac(runCy,INDDOM,EFS,YTIME)
-  ) * i02SFC(runCy,INDDOM,IND_SERVS,INDITECH,EFS,"%fBaseY%")
-) / imUsfEneConvSubTech(runCy,INDDOM,INDITECH,YTIME) +
-imVarCostTech(runCy,INDDOM,INDITECH,YTIME) +
-SUM(MATERIALS,
-  i02ratioMaterialCons(IND_SERVS,INDITECH,MATERIALS) *
-  iPriceMaterial(runCy,MATERIALS)
-);
+i02DataCostVariable(runCy,INDDOM,IND_SERVS,INDITECH,YTIME);
 *---
 i14CostAvgCommodities(runCy,COMMODITIES,YTIME)$DATAY(YTIME) = 
 SUM((IND_SERVS,INDITECH)$(SERVStoTECH(IND_SERVS,INDITECH)$COMMStoINDSERVS(COMMODITIES,IND_SERVS)$SERVStoTECH(IND_SERVS,INDITECH)),

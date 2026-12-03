@@ -67,20 +67,29 @@ VmCostAvgProdH2.L(runCy,YTIME)$sameas("H2F",EFS) +
   ) / SUM((SSBS,EFS2)$(SECtoEFPROD(SSBS,EFS) and SECtoEF(SSBS,EFS2)), V03OutTotTransf.L(runCy,SSBS,EFS2,YTIME) + 1e-3)
 )$(sameas("GSL",EFS) or sameas("GDO",EFS)) +
 (
+  (i02IndCosts("COKEOV",'Capex',YTIME) + i02IndCosts("COKEOV",'Fix',YTIME) + i02IndCosts("COKEOV",'Opex',YTIME)) / 0.83 + !! FIXME: Estimation for t output/toe of output for coke ovens
+  SUM(EFS2, 
+    (i03ratioTransfInputIS_TRANSF(runCy,"COKEOVS",EFS2,"%fBaseY%") + i03ratioOwnEnergyIS_TRANSF(runCy,"COKEOVS",EFS2,"%fBaseY%")) * VmPriceFinal.L(runCy,"IS",EFS2,YTIME) +
+    i03ratioOwnEnergyIS_TRANSF(runCy,"COKEOVS",EFS2,"%fBaseY%") * VmPriceCarbon.L(runCy,"IS",EFS2,YTIME)
+  )
+)$(sameas("COKE",EFS) or sameas("COG",EFS)) +
+(
   1
-)$(not (sameas("ELC",EFS) or sameas("H2F",EFS) or sameas("STE",EFS) or sameas("GSL",EFS) or sameas("GDO",EFS)));
+)$(not (sameas("ELC",EFS) or sameas("H2F",EFS) or sameas("STE",EFS) or sameas("GSL",EFS) or sameas("GDO",EFS) or sameas("COKE",EFS) or sameas("COG",EFS)));
 
 *ASSUMPTION: BFG,COKE,COG prices to 90% of HCL price 
-VmCostAvgProd.FX(runCy,EFS,YTIME)$(DATAY(YTIME) and (sameas("BFG",EFS) or sameas("COG",EFS) or sameas("COKE",EFS))) = 0.9 * VmCostAvgProd.L(runCy,'HCL',YTIME);
+VmCostAvgProd.FX(runCy,EFS,YTIME)$(DATAY(YTIME) and sameas("BFG",EFS)) = 0.9 * VmCostAvgProd.L(runCy,'HCL',YTIME);
 *---
 V08CostAvgMaterial.LO(runCy,MATERIALS,YTIME) = 0;
 V08CostAvgMaterial.L(runCy,MATERIALS,YTIME) = 1;
-V08CostAvgMaterial.FX(runCy,MATERIALS,YTIME)$(DATAY(YTIME) and ENDGMATERIALS(MATERIALS)) = 
+V08CostAvgMaterial.FX(runCy,MATERIALS,YTIME)$(DATAY(YTIME) and ENDGMATERIALS(MATERIALS)) = 1;
+$ontext
 SUM((IS_TRANSF,IS_TRANSF_TECH)$(IS_TRANSF_OUT_MATERIAL(IS_TRANSF,MATERIALS) and IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH)),
   V03CostTotal.L(runCy,IS_TRANSF,IS_TRANSF_TECH,YTIME) * (V03Cap.L(runCy,IS_TRANSF,IS_TRANSF_TECH,YTIME) + 1e-6)
 ) /
 SUM((IS_TRANSF,IS_TRANSF_TECH)$(IS_TRANSF_OUT_MATERIAL(IS_TRANSF,MATERIALS) and IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH) and not sameas("COKEOVS",IS_TRANSF)),
   V03Cap.L(runCy,IS_TRANSF,IS_TRANSF_TECH,YTIME) + 1e-6
 );
+$offtext
 V08CostAvgMaterial.FX(runCy,MATERIALS,YTIME)$(not ENDGMATERIALS(MATERIALS)) = 1;
 *---

@@ -29,7 +29,7 @@ SUM(EFS$INDITECHTOEF(INDITECH,EFS),
   (
     VmPriceFinal.L(runCy,INDDOM,EFS,YTIME) +
     imCO2CaptRateIndustry(runCy,INDITECH,YTIME) * VmCstCO2SeqCsts.L(runCy,YTIME) * 1e-3 * imCo2EmiFac(runCy,INDDOM,EFS,YTIME) +
-    (1-imCO2CaptRateIndustry(runCy,INDITECH,YTIME)) * 1e-3 * VmPriceCarbon.L(runCy,INDDOM,EFS,YTIME) * imCo2EmiFac(runCy,INDDOM,EFS,YTIME)
+    (1-imCO2CaptRateIndustry(runCy,INDITECH,YTIME)) * VmPriceCarbon.L(runCy,INDDOM,EFS,YTIME) * imCo2EmiFac(runCy,INDDOM,EFS,YTIME)
   ) * i02SFC(runCy,INDDOM,IND_SERVS,INDITECH,EFS,"%fBaseY%")
 ) / imUsfEneConvSubTech(runCy,INDDOM,INDITECH,YTIME) +
 imVarCostTech(runCy,INDDOM,INDITECH,YTIME) +

@@ -2,6 +2,12 @@
 *' @code
 
 *' Parameters
+table i12MaterialsTrade(allCy,MATERIALS,YTIME)	      ""
+$ondelim
+$include"./iMaterialsTrade.csv"
+$offdelim
+;
+*---
 i14ratioMaterialImports("DEU",MATERIALS,YTIME)$sameas("IRONORE",MATERIALS) = 0.1;
 *---
 i14ratioMaterialExports("CHA",MATERIALS,YTIME) = 1;
