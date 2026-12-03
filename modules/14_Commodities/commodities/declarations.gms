@@ -1,8 +1,9 @@
 *' @title Agriculture module Declarations
 *' @code
 parameter
-i14ratioMaterialImports(allCy,MATERIALS,YTIME)
-i14ratioMaterialExports(allCy,MATERIALS,YTIME)
+i14DataSigmoidTrade(allCy,IMPEXP,MATERIALS,SIGPARAMS)
+i14DataRateExports(allCy,MATERIALS,YTIME)
+i14CalibrateExports(allCy,MATERIALS)
 ;
 
 Equations 

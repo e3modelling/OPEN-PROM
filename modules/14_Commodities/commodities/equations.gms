@@ -14,8 +14,12 @@
 Q14ratioExportsMaterial(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
     V14ratioExportsMaterial(allCy,MATERIALS,YTIME)
       =E=
-    V08CostAvgMaterial(allCy,MATERIALS,YTIME-1) ** (-4) /
-    SUM(runCy2,V08CostAvgMaterial(runCy2,MATERIALS,YTIME-1) ** (-4));
+    i14CalibrateExports(allCy,MATERIALS) * 
+    V14CostAvgCommodities(allCy,MATERIALS,YTIME-1) ** (-4) /
+    SUM(runCy2,
+      i14CalibrateExports(runCy2,MATERIALS) *
+      V14CostAvgCommodities(runCy2,MATERIALS,YTIME-1) ** (-4)
+    );
   
 Q14Exp(allCy,MATERIALS,YTIME)$(TIME(YTIME) $runCy(allCy))..
     V14Exp(allCy,MATERIALS,YTIME)
@@ -26,15 +30,14 @@ Q14Exp(allCy,MATERIALS,YTIME)$(TIME(YTIME) $runCy(allCy))..
 Q14ratioImportsMaterial(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
     V14ratioImportsMaterial(allCy,MATERIALS,YTIME)
       =E=
-    exp(10 * V08CostAvgMaterial(allCy,MATERIALS,YTIME-1) / V14CostGlobalAvgMaterial(MATERIALS,YTIME-1) - 10) /
-    (1 + exp(10 * V08CostAvgMaterial(allCy,MATERIALS,YTIME-1) / V14CostGlobalAvgMaterial(MATERIALS,YTIME-1) - 10));
+    1 / (1 + exp(-i14DataSigmoidTrade(allCy,"IMPORTS",MATERIALS,"a") * (V14CostAvgCommodities(allCy,MATERIALS,YTIME-1) / V14CostGlobalAvgMaterial(MATERIALS,YTIME-1) - i14DataSigmoidTrade(allCy,"IMPORTS",MATERIALS,"b"))));
 
 Q14Imp(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
     V14Imp(allCy,MATERIALS,YTIME)
         =E=
     V14ratioImportsMaterial(allCy,MATERIALS,YTIME) *
-    SUM(IND_SERVS,
-      V14DemandMaterials(allCy,IND_SERVS,MATERIALS,YTIME)
+    SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS),
+      V02Activity(allCy,"IS",IND_SERVS,YTIME)
     );
 
 Q14NetTradeMaterials(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
@@ -54,10 +57,10 @@ Q14InputMaterials(allCy,IND_SERVS,MATERIALS,YTIME)$(TIME(YTIME) and runCy(allCy)
 Q14CostAvgCommodities(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy)$ENDGMATERIALS(MATERIALS))..
     V14CostAvgCommodities(allCy,MATERIALS,YTIME)
       =E=
-    SUM((IND_SERVS,INDITECH)$(SERVStoTECH(IND_SERVS,INDITECH)$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS)$SERVStoTECH(IND_SERVS,INDITECH)),
+    SUM((IND_SERVS,INDITECH)$(SERVStoTECH(IND_SERVS,INDITECH)$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS)),
       V02CostTotal(allCy,"IS",IND_SERVS,INDITECH,YTIME) * (V02Capacity(allCy,"IS",IND_SERVS,INDITECH,YTIME) + 1e-6)
     ) /
-    SUM((IND_SERVS,INDITECH)$(SERVStoTECH(IND_SERVS,INDITECH)$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS)$SERVStoTECH(IND_SERVS,INDITECH)),
+    SUM((IND_SERVS,INDITECH)$(SERVStoTECH(IND_SERVS,INDITECH)$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS)),
       V02Capacity(allCy,"IS",IND_SERVS,INDITECH,YTIME) + 1e-6
     );
 
@@ -65,6 +68,6 @@ Q14CostGlobalAvgMaterial(MATERIALS,YTIME)$(TIME(YTIME))..
     V14CostGlobalAvgMaterial(MATERIALS,YTIME)
       =E=
     SUM(runCy2,
-      V08CostAvgMaterial(runCy2,MATERIALS,YTIME-1) * 
+      V14CostAvgCommodities(runCy2,MATERIALS,YTIME-1) * 
       (V14Exp(runCy2,MATERIALS,YTIME-1) + 1e-6)
     ) / SUM(runCy2,V14Exp(runCy2,MATERIALS,YTIME-1) + 1e-6);

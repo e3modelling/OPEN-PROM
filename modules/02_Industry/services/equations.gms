@@ -10,37 +10,25 @@
 *' The type of "demand" is computed based on its past value, the ratio of the current and past activity indicators (with the corresponding elasticity), 
 *' and the ratio of lagged energy costs (with the corresponding elasticities). This type of equation captures both short term and long term reactions to energy costs. 
 
-!!FIXME: INDDOM does not contain NENSE. Should be added as separate equations, coupled to the corresponding energy service.
+
 Q02Activity(allCy,INDDOM,IND_SERVS,YTIME)$(TIME(YTIME) and runCy(allCy) and INDDOMtoSERVS(INDDOM,IND_SERVS))..
   V02Activity(allCy,INDDOM,IND_SERVS,YTIME)
     =E=
-  imActv(YTIME,allCy,INDDOM)$(not (sameas("PIGIRON",IND_SERVS) or sameas("SPNGIRN",IND_SERVS)));
-$ontext
-  (
-    1 + (
-      SUM(COMMODITIES$COMMStoINDSERVS(COMMODITIES,IND_SERVS),
-        i02CalibSteelShares(allCy,INDDOM,IND_SERVS,YTIME) * 
-        V14CostAvgCommodities(allCy,COMMODITIES,YTIME-1) ** (-1)
-      ) /
-      SUM((COMMODITIES,IND_SERVS2)$(COMMStoINDSERVS(COMMODITIES,IND_SERVS2) and INDDOMtoSERVS(INDDOM,IND_SERVS2)),
-        i02CalibSteelShares(allCy,INDDOM,IND_SERVS2,YTIME) * 
-        V14CostAvgCommodities(allCy,COMMODITIES,YTIME-1) ** (-1)
-      ) -
-      1
-    )$sameas("IS",INDDOM)
-  )
-$offtext
-;
+  (1+i02CalibUsefulEnergy(allCy,INDDOM,YTIME)) *
+  V02Activity(allCy,INDDOM,IND_SERVS,YTIME-1) *
+  imActv(YTIME,allCy,INDDOM)$(not (sameas("PIGIRON",IND_SERVS) or sameas("SPNGIRN",IND_SERVS))) +
+  SUM((IND_SERVS2,MATERIALS,INDITECH)$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS),
+    i02ratioMaterialCons(IND_SERVS2,INDITECH,MATERIALS) *
+    V02Capacity(allCy,"IS",IND_SERVS2,INDITECH,YTIME)
+  )$(sameas("PIGIRON",IND_SERVS) or sameas("SPNGIRN",IND_SERVS));
 
 Q02EnergyService(allCy,INDDOM,IND_SERVS,YTIME)$(TIME(YTIME) and runCy(allCy) and INDDOMtoSERVS(INDDOM,IND_SERVS))..
   V02EnergyService(allCy,INDDOM,IND_SERVS,YTIME)
       =E=
-  (1+i02CalibUsefulEnergy(allCy,INDDOM,YTIME)) *
-  V02EnergyService(allCy,INDDOM,IND_SERVS,YTIME-1) *
-  V02Activity(allCy,INDDOM,IND_SERVS,YTIME) +
-  SUM((IND_SERVS2,MATERIALS)$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS),
-    V14DemandMaterials(allCy,IND_SERVS2,MATERIALS,YTIME)
-  )$(sameas("PIGIRON",IND_SERVS) or sameas("SPNGIRN",IND_SERVS));
+  V02Activity(allCy,INDDOM,IND_SERVS,YTIME) -
+  SUM(MATERIALS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS),
+    V14NetTradeMaterials(allCy,MATERIALS,YTIME)
+  );
 
 Q02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(TIME(YTIME) and runCy(allCy) and INDDOMtoSERVS(INDDOM,IND_SERVS) and SERVStoTECH(IND_SERVS,INDITECH))..
   V02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)

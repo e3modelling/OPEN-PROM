@@ -2,24 +2,38 @@
 *' @code
 
 *'                *VARIABLE INITIALISATION*
+V14ratioExportsMaterial.LO(runCy,MATERIALS,YTIME) = 0;
+V14ratioExportsMaterial.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = 
+(
+  i12MaterialsTrade(runCy,"Export",MATERIALS,YTIME) / 
+  SUM(allCy, i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME))
+)$SUM(allCy, i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME));
+*---
 V14Exp.LO(runCy,MATERIALS,YTIME) = 0;
-V14Exp.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = 10$sameas("CHA",runCy);
+V14Exp.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = i12MaterialsTrade(runCy,"Export",MATERIALS,YTIME);
+*---
+V14ratioImportsMaterial.LO(runCy,MATERIALS,YTIME) = 0;
+V14ratioImportsMaterial.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = 
+(
+  i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME) / 
+  SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,YTIME))
+)$SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,YTIME));
 *---
 V14Imp.LO(runCy,MATERIALS,YTIME) = 0;
-V14Imp.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = 0;
+V14Imp.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME);
 *---
-V14NetTradeMaterials.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = 0;
+V14NetTradeMaterials.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME) - i12MaterialsTrade(runCy,"Export",MATERIALS,YTIME);
 *---
 V14DemandMaterials.LO(runCy,IND_SERVS,MATERIALS,YTIME) = 0;
 V14DemandMaterials.FX(runCy,IND_SERVS,MATERIALS,YTIME)$DATAY(YTIME) = i02InputMaterials(runCy,IND_SERVS,MATERIALS,YTIME);
 *---
 V14CostAvgCommodities.LO(runCy,MATERIALS,YTIME) = 0;
 V14CostAvgCommodities.L(runCy,MATERIALS,YTIME) = 1;
-V14CostAvgCommodities.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = 1;!!i14CostAvgCommodities(runCy,COMMODITIES,YTIME);
+V14CostAvgCommodities.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = i14CostAvgCommodities(runCy,MATERIALS,YTIME);
 *---
-*V14CostGlobalAvgMaterial.LO(MATERIALS,YTIME) = 0;
+V14CostGlobalAvgMaterial.LO(MATERIALS,YTIME) = 0;
 V14CostGlobalAvgMaterial.FX(MATERIALS,YTIME)$DATAY(YTIME) = 
 SUM(runCy2,
-  V08CostAvgMaterial.L(runCy2,MATERIALS,YTIME) * 
+  V14CostAvgCommodities.L(runCy2,MATERIALS,YTIME) * 
   (V14Exp.L(runCy2,MATERIALS,YTIME) + 1e-6)
 ) / SUM(runCy2,V14Exp.L(runCy2,MATERIALS,YTIME) + 1e-6);

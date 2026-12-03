@@ -2,20 +2,29 @@
 *' @code
 
 *' Parameters
-table i12MaterialsTrade(allCy,MATERIALS,YTIME)	      ""
-$ondelim
-$include"./iMaterialsTrade.csv"
-$offdelim
-;
-*---
-i14ratioMaterialImports("DEU",MATERIALS,YTIME)$sameas("IRONORE",MATERIALS) = 0.1;
-*---
-i14ratioMaterialExports("CHA",MATERIALS,YTIME) = 1;
 *---
 i02SFC(runCy,"IS",IND_SERVS,INDITECH,EF,YTIME) = 
 i02SFC(runCy,"IS",IND_SERVS,INDITECH,EF,YTIME) + 
 SUM(MATERIALS,
   i02ratioMaterialCons(IND_SERVS,INDITECH,MATERIALS) * 
-  i02EnergyPremium(MATERIALS,EF) * 
-  i14ratioMaterialImports(runCy,MATERIALS,YTIME)
+  i02EnergyPremium(MATERIALS,EF) 
+  !!i14ratioMaterialImports(runCy,MATERIALS,YTIME)
 );
+*---
+i14DataSigmoidTrade(runCy,"IMPORTS",MATERIALS,"b") = 1.5;
+i14DataSigmoidTrade(runCy,"IMPORTS",MATERIALS,"a")$ENDGMATERIALS(MATERIALS) = 
+1 / (i14CostAvgCommodities(runCy,MATERIALS,"%fBaseY%") / i14CostGlobalAvgMaterial(MATERIALS,"%fBaseY%") - i14DataSigmoidTrade(runCy,"IMPORTS",MATERIALS,"b")) *
+log(
+  (i12MaterialsTrade(runCy,"Import",MATERIALS,"%fBaseY%") + 1e-3) / SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,"%fBaseY%")) /
+  (1 - (i12MaterialsTrade(runCy,"Import",MATERIALS,"%fBaseY%") + 1e-3) / SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,"%fBaseY%")))
+)$(
+  SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,"%fBaseY%")) > 1e-3
+);
+*---
+i14DataRateExports(runCy,MATERIALS,YTIME)$DATAY(YTIME) = 
+(
+  i12MaterialsTrade(runCy,"Export",MATERIALS,YTIME) / 
+  SUM(runCy2, i12MaterialsTrade(runCy2,"Export",MATERIALS,YTIME))
+)$SUM(runCy2, i12MaterialsTrade(runCy2,"Export",MATERIALS,YTIME));
+*---
+i14CalibrateExports(runCy,MATERIALS) = i14DataRateExports(runCy,MATERIALS,"%fBaseY%") * i14CostAvgCommodities(runCy,MATERIALS,"%fBaseY%") ** 4 + 1e-6;

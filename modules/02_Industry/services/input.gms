@@ -1,7 +1,7 @@
 *' @title Industry Inputs
 *' @code
 *---
-parameter i02ratioMaterialCons(IND_SERVS,TECH,MATERIALS)      "Material consumption: (ton/ton of steel)"/ !!From EU-CHINA BRIGDE DATA
+parameter i02ratioMaterialCons(IND_SERVS,TECH,MATERIALS)      "Material consumption: (ton/ton of steel)"/
 PRIM_STEEL.EAF.SPNGIRN 0.99
 PRIM_STEEL.EAF.SCRAP 0.19
 SEC_STEEL.EAF.SCRAP 1.10
@@ -13,6 +13,16 @@ SPNGIRN.CONVDRI.IRONORE 1.38
 SPNGIRN.CONVDRICCS.IRONORE 1.38
 SPNGIRN.GREENDRI.IRONORE 1.38
 /;
+*---
+table i12MaterialsTrade(allCy,*,MATERIALS,YTIME)	      ""
+$ondelim
+$include"./iMaterialsTrade.csv"
+$offdelim
+;
+i12MaterialsTrade(allCy,"Import",MATERIALS,YTIME) = i12MaterialsTrade(allCy,"Import",MATERIALS,YTIME) / 4;
+i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME) = i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME) / 4;
+i12MaterialsTrade(allCy,"Import",MATERIALS,YTIME)$(not sameas("DEU",allCy) and not sameas("USA",allCy)) = 0;
+i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME)$(not sameas("DEU",allCy) and not sameas("USA",allCy)) = 0;
 *---
 table i02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)	      ""	
 $ondelim
@@ -139,7 +149,13 @@ imTotFinEneDemSubBaseYr(runCy,DSBS,YTIME)  = sum(EF$SECtoEF(DSBS,EF),imFuelCons(
 *---
 imCO2CaptRateIndustry(runCy,CCSITECH,YTIME) = 0.9;
 *---
-i02DataEnergyService(runCy,INDDOM,IND_SERVS,YTIME)$(INDDOMtoSERVS(INDDOM,IND_SERVS)) = SUM(INDITECH,i02Capacity(runCy,INDDOM,IND_SERVS,INDITECH,YTIME));
+i02Activity(runCy,INDDOM,IND_SERVS,YTIME)$INDDOMtoSERVS(INDDOM,IND_SERVS) = 
+SUM(INDITECH,i02Capacity(runCy,INDDOM,IND_SERVS,INDITECH,YTIME)) +
+SUM(MATERIALS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS),
+  i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME) - 
+  i12MaterialsTrade(runCy,"Export",MATERIALS,YTIME)
+)$sameas("IS",INDDOM);
+*i02Activity(runCy,INDDOM,IND_SERVS,YTIME)$(i02Activity(runCy,INDDOM,IND_SERVS,YTIME) < 0) = 0;
 *---
 imCapCostTech(runCy,"IS",INDITECH,YTIME) = i02IndCosts(INDITECH,'Capex',YTIME); 
 *---
@@ -229,6 +245,7 @@ i02ratioTransfInputIS(runCy,IS_TRANSF,IS_TRANSF_TECH,EFS,YTIME)$(ord(YTIME) >= 4
 i02InputMaterials(runCy,IND_SERVS,MATERIALS,YTIME) = 
 SUM(INDITECH,
   i02ratioMaterialCons(IND_SERVS,INDITECH,MATERIALS) *
+  i02Capacity(runCy,"IS",IND_SERVS,INDITECH,YTIME) + 
   i02Capacity(runCy,"IS",IND_SERVS,INDITECH,YTIME)
 );
 *---
@@ -274,16 +291,27 @@ i02DataCostTotal(runCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(DATAY(YTIME) and INDDOM
 ) / imUsfEneConvSubTech(runCy,INDDOM,INDITECH,YTIME) +
 i02DataCostVariable(runCy,INDDOM,IND_SERVS,INDITECH,YTIME);
 *---
-i14CostAvgCommodities(runCy,COMMODITIES,YTIME)$DATAY(YTIME) = 
-SUM((IND_SERVS,INDITECH)$(SERVStoTECH(IND_SERVS,INDITECH)$COMMStoINDSERVS(COMMODITIES,IND_SERVS)$SERVStoTECH(IND_SERVS,INDITECH)),
-  i02DataCostTotal(runCy,"IS",IND_SERVS,INDITECH,YTIME) * (i02Capacity(runCy,"IS",IND_SERVS,INDITECH,YTIME) + 1e-6)
-) /
-SUM((IND_SERVS,INDITECH)$(SERVStoTECH(IND_SERVS,INDITECH)$COMMStoINDSERVS(COMMODITIES,IND_SERVS)$SERVStoTECH(IND_SERVS,INDITECH)),
-  i02Capacity(runCy,"IS",IND_SERVS,INDITECH,YTIME) + 1e-6
+i14CostAvgCommodities(runCy,MATERIALS,YTIME)$(DATAY(YTIME) and ENDGMATERIALS(MATERIALS)) = 
+(
+  SUM((IND_SERVS,INDITECH)$(SERVStoTECH(IND_SERVS,INDITECH)$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS)),
+    i02DataCostTotal(runCy,"IS",IND_SERVS,INDITECH,YTIME) * (i02Capacity(runCy,"IS",IND_SERVS,INDITECH,YTIME) + 1e-6)
+  ) /
+  SUM((IND_SERVS,INDITECH)$(SERVStoTECH(IND_SERVS,INDITECH)$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS)),
+    i02Capacity(runCy,"IS",IND_SERVS,INDITECH,YTIME) + 1e-6
+  )
 );
+i14CostAvgCommodities(runCy,MATERIALS,YTIME)$(DATAY(YTIME) and not ENDGMATERIALS(MATERIALS)) = 1;
 *---
+i14CostGlobalAvgMaterial(MATERIALS,YTIME)$DATAY(YTIME) = 
+SUM(runCy2,
+  i14CostAvgCommodities(runCy2,MATERIALS,YTIME) * 
+  (i12MaterialsTrade(runCy2,"Export",MATERIALS,YTIME) + 1e-6)
+) / SUM(runCy2,i12MaterialsTrade(runCy2,"Export",MATERIALS,YTIME) + 1e-6)
+*---
+$ontext
 i02CalibSteelShares(runCy,"IS",IND_SERVS,YTIME)$(DATAY(YTIME) and INDDOMtoSERVS("IS",IND_SERVS)) = 
 (i02DataEnergyService(runCy,"IS",IND_SERVS,YTIME) + 1e-6) / SUM(IND_SERVS2$INDDOMtoSERVS("IS",IND_SERVS2),i02DataEnergyService(runCy,"IS",IND_SERVS2,YTIME) + 1e-6) *
 SUM(COMMODITIES$COMMStoINDSERVS(COMMODITIES,IND_SERVS),i14CostAvgCommodities(runCy,COMMODITIES,YTIME) ** (1));
 i02CalibSteelShares(runCy,"IS",IND_SERVS,YTIME)$(not DATAY(YTIME)) = i02CalibSteelShares(runCy,"IS",IND_SERVS,"%fBaseY%");
 *---
+$offtext
