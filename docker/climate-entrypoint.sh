@@ -1,5 +1,5 @@
 #!/bin/bash
-# Entrypoint of the openprom-climate image: sets the MAGICC environment that
+# Entrypoint of the open-prom-climate image (docker/Dockerfile.climate): sets the MAGICC environment that
 # climate-assessment otherwise reads from its .env file, then runs the command.
 set -e
 

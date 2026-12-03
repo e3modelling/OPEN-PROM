@@ -1,0 +1,4 @@
+# Build context for Dockerfile.climate is the repository root: send only what the image copies.
+*
+!scripts/tools/rime-requirements.txt
+!docker/climate-entrypoint.sh

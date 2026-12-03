@@ -8,7 +8,7 @@
     "rime_data_path": "../rime-data",
     "climate_backend": "wsl",
     "magicc_path": "../magicc",
-    "climate_docker_image": "openprom-climate"
+    "climate_docker_image": "open-prom-climate:local"
   },
   "climate_feedback": {
     "ssp": "SSP2",

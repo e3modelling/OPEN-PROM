@@ -49,9 +49,9 @@ Desktop sets up its own Linux backend; there is no Ubuntu or Python to install.
 
 1. **Build the image** once, from the OPEN-PROM root (about 10–15 minutes):
    ```
-   docker build -t openprom-climate -f scripts/tools/docker/Dockerfile scripts/tools
+   docker build -t open-prom-climate:local -f docker/Dockerfile.climate .
    ```
-   Rebuild after a change to `scripts/tools/docker/` or `rime-requirements.txt`.
+   Rebuild after a change to `docker/Dockerfile.climate`, `docker/climate-entrypoint.sh` or `scripts/tools/rime-requirements.txt`.
    To pin climate-assessment, add `--build-arg CA_REF=<commit or tag>`.
 2. **MAGICC files.** MAGICC7 is licensed per user, so it is not part of the image.
    Download from [magicc.org](https://magicc.org/download/magicc7) and put in one
@@ -340,7 +340,7 @@ Regions without data are written as 0, meaning no climate effect, and the script
 "paths": { "climate_assessment_path": "../climate-assessment",
            "rime_path": "../rime", "rime_data_path": "../rime-data",
            "climate_backend": "wsl", "magicc_path": "../magicc",
-           "climate_docker_image": "openprom-climate" },
+           "climate_docker_image": "open-prom-climate:local" },
 "climate_impacts": { "indicators": ["sdd_c_24p0", "tr20", "hwd_95_10", "wsi"],
                      "weighting": "auto", "tables": false },
 "climate_feedback": { "ssp": "SSP2", "cdd_indicator": "sdd_c_24p0", "hdd_indicator": null,

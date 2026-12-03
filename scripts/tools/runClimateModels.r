@@ -10,8 +10,8 @@
 #   wsl    (default) from Windows the script calls `wsl bash`; if R itself runs inside
 #          WSL/Linux, bash is called directly. Installed with installClimateAssessmentToolWSL.sh
 #          and installRimeWSL.sh.
-#   docker everything runs in the image built from scripts/tools/docker/Dockerfile
-#          (paths.climate_docker_image, default openprom-climate). The OPEN-PROM checkout,
+#   docker everything runs in the image built from docker/Dockerfile.climate
+#          (paths.climate_docker_image, default open-prom-climate:local). The OPEN-PROM checkout,
 #          the RIME data cache and paths.magicc_path (MAGICC binary, probabilistic file,
 #          infiller database) are mounted; no WSL installation is needed.
 #
@@ -57,7 +57,7 @@ onWindows <- .Platform$OS.type == "windows"
 
 # Backend settings, set in Main from config.json / --backend.
 BACKEND      <- "wsl"
-DOCKER_IMAGE <- "openprom-climate"
+DOCKER_IMAGE <- "open-prom-climate:local"
 MAGICC_DIR   <- NULL   # folder with the MAGICC probabilistic file (and, for docker, binary + infiller DB)
 CA_DIR_DOCKER  <- "/opt/climate-assessment"
 RIME_PY_DOCKER <- "/opt/rime/.venv/bin/python"
@@ -118,7 +118,7 @@ checkDocker <- function(image) {
   }
   if (system2("docker", c("image", "inspect", image), stdout = FALSE, stderr = FALSE) != 0) {
     stop("Docker image '", image, "' not found. Build it once from the OPEN-PROM root:\n",
-         "  docker build -t ", image, " -f scripts/tools/docker/Dockerfile scripts/tools")
+         "  docker build -t ", image, " -f docker/Dockerfile.climate .")
   }
 }
 

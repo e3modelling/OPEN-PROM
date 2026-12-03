@@ -2,9 +2,11 @@
 # Replaces the WSL installation (installClimateAssessmentToolWSL.sh, installRimeWSL.sh):
 # only Docker is needed. Build once, from the OPEN-PROM root:
 #
-#   docker build -t openprom-climate -f scripts/tools/docker/Dockerfile scripts/tools
+#   docker build -t open-prom-climate:local -f docker/Dockerfile.climate .
 #
-# Then set "climate_backend": "docker" in config.json -> paths (tutorial 16, section 1b).
+# The build context is the repository root; Dockerfile.climate.dockerignore sends only the
+# two files copied below. Then set "climate_backend": "docker" in config.json -> paths
+# (tutorial 16, section 1b).
 #
 # Contents:
 #   /opt/climate-assessment  IIASA climate-assessment, Python 3.11 venv in .venv
@@ -48,7 +50,7 @@ RUN git clone https://github.com/iiasa/climate-assessment.git /opt/climate-asses
       --editable /opt/climate-assessment "xarray<2023.12.0"
 
 # RIME at the pinned commit with the pinned packages, as in installRimeWSL.sh
-COPY rime-requirements.txt /tmp/rime-requirements.txt
+COPY scripts/tools/rime-requirements.txt /tmp/rime-requirements.txt
 RUN git clone https://github.com/iiasa/rime.git /opt/rime \
  && git -C /opt/rime checkout --quiet "$RIME_COMMIT" \
  && uv venv --python 3.10 /opt/rime/.venv \
@@ -58,7 +60,7 @@ RUN git clone https://github.com/iiasa/rime.git /opt/rime \
  && /opt/rime/.venv/bin/python -W ignore -c \
       "import rime, pyam, regionmask, geopandas; from rime.core import RasterArray, GMTPathway; print('RIME environment OK')"
 
-COPY docker/entrypoint.sh /usr/local/bin/openprom-climate-entrypoint
+COPY docker/climate-entrypoint.sh /usr/local/bin/openprom-climate-entrypoint
 RUN sed -i 's/\r$//' /usr/local/bin/openprom-climate-entrypoint \
  && chmod +x /usr/local/bin/openprom-climate-entrypoint \
  && chmod -R a+rwX /opt/climate-assessment /opt/rime
