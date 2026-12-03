@@ -499,3 +499,22 @@ Inside the Windows container, OPEN-PROM uses:
 The Windows image installs R and Rtools from pinned installer URLs and installs the same R package set as the Linux image. It downloads the pinned IAMC common-definitions archive into `C:\iamc\common-definitions`.
 
 The Windows image is expected to be larger and less portable than the Linux image. Prefer the Linux container unless Windows GAMS execution is required.
+
+## Climate toolchain image (MAGICC + RIME)
+
+`Dockerfile.climate` builds a separate image for the climate scripts of
+`scripts/tools/runClimateModels.r` (climate-assessment/MAGICC and RIME). It replaces the
+WSL installation for those scripts and does not contain R, GAMS or OPEN-PROM itself:
+R runs on the host and starts one container per step.
+
+- `Dockerfile.climate`, `Dockerfile.climate.dockerignore`, `climate-entrypoint.sh`
+
+Build from the repository root:
+
+```sh
+docker build -t open-prom-climate:local -f docker/Dockerfile.climate .
+```
+
+Then set `"climate_backend": "docker"` and `"magicc_path"` in `config.json -> paths`.
+MAGICC is licensed per user and is not included in the image. Setup, MAGICC files and
+usage: `tutorials/16_Climate impacts and feedback with RIME.md`, section 1b.

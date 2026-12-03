@@ -40,6 +40,45 @@ bash scripts/tools/installRimeWSL.sh                    # RIME
 The OPEN-PROM region mapping (`regionmappingOPDEV5.csv`) is taken from mrprom
 automatically.
 
+## 1b. Alternative: install once with Docker (no WSL setup)
+
+Instead of section 1, the whole Python side (climate-assessment, RIME, both Python
+versions) can run in one Docker image. You only need R and
+[Docker Desktop](https://www.docker.com/products/docker-desktop/). On Windows, Docker
+Desktop sets up its own Linux backend; there is no Ubuntu or Python to install.
+
+1. **Build the image** once, from the OPEN-PROM root (about 10–15 minutes):
+   ```
+   docker build -t open-prom-climate:local -f docker/Dockerfile.climate .
+   ```
+   Rebuild after a change to `docker/Dockerfile.climate`, `docker/climate-entrypoint.sh` or `scripts/tools/rime-requirements.txt`.
+   To pin climate-assessment, add `--build-arg CA_REF=<commit or tag>`.
+2. **MAGICC files.** MAGICC7 is licensed per user, so it is not part of the image.
+   Download from [magicc.org](https://magicc.org/download/magicc7) and put in one
+   folder (default `../magicc`, next to OPEN-PROM):
+   * the MAGICC7 Linux binary package (any subfolder; the first `*/bin/magicc` found is used);
+   * `0fd0f62-derived-metrics-id-f023edb-drawnset.json` (probabilistic parameters);
+   * optionally the AR6 infiller database
+     (`1652361598937-ar6_emissions_vetted_infillerdatabase_10.5281-zenodo.6390768.csv`);
+     otherwise the copy in the climate-assessment clone is used.
+
+   Alternative for E3Modelling users: the MAGICC files are available internally in
+   the PROMETHEUS model folder; copy them from there into `../magicc` instead of
+   downloading them.
+
+   CICERO-SCM (`--model ciceroscm`) needs none of these.
+3. **`config.json` → `paths`:**
+   ```json
+   "climate_backend": "docker",
+   "magicc_path": "../magicc"
+   ```
+   or pass `--backend docker` to a single run.
+
+Commands, options and outputs are the same as with WSL (section 2). At each step the
+OPEN-PROM folder, the RIME data cache (`rime_data_path`) and the MAGICC folder are
+mounted into a fresh container. MAGICC uses all CPU cores of the container; set the
+environment variable `MAGICC_WORKER_NUMBER` to limit it. Docker Desktop must be running.
+
 ## 2. Run
 
 VS Code task **RUN CLIMATE EMULATOR**: pick `magicc`, the run folder, the step
@@ -299,7 +338,9 @@ Regions without data are written as 0, meaning no climate effect, and the script
 
 ```json
 "paths": { "climate_assessment_path": "../climate-assessment",
-           "rime_path": "../rime", "rime_data_path": "../rime-data" },
+           "rime_path": "../rime", "rime_data_path": "../rime-data",
+           "climate_backend": "wsl", "magicc_path": "../magicc",
+           "climate_docker_image": "open-prom-climate:local" },
 "climate_impacts": { "indicators": ["sdd_c_24p0", "tr20", "hwd_95_10", "wsi"],
                      "weighting": "auto", "tables": false },
 "climate_feedback": { "ssp": "SSP2", "cdd_indicator": "sdd_c_24p0", "hdd_indicator": null,
@@ -309,6 +350,10 @@ Regions without data are written as 0, meaning no climate effect, and the script
 
 `climate_feedback.pop_grid` (the population file) and `regionmapping` (another
 mapping than mrprom's) apply to both impacts and the feedback.
+
+`climate_backend` is `wsl` (section 1) or `docker` (section 1b). `climate_assessment_path`
+and `rime_path` are used only with `wsl`; `magicc_path` and `climate_docker_image` only
+with `docker`. `rime_data_path` is used by both.
 
 ## 13. Data and sources
 
