@@ -281,14 +281,8 @@ confidence of every value. Both shares are in final energy:
 | Regions | HOU | SE |
 |---|---|---|
 | EU-27 | Eurostat `nrg_d_hhq` (API, `--eu-year`, default 2023) | JRC-IDEES 2021, tertiary workbook, read directly from the country zips (CC BY 4.0) |
-| others | optional `--manual <csv>` (not tracked in the repository): one row per value, with columns `region, sector, heat_share, cool_share, year, source, confidence` | same |
 
-A row in the manual file also overrides the EU data. Without `--manual`, only EU-27
-values are written. Regions without data are
-written as 0, meaning no climate effect, and the script lists them. Nine non-EU
-regions (GBR, JPN, CAZ, LAM, OAS, SSA, MEA, NEU, REF) have no sourced values yet;
-`scripts/tools/climShares_IEA_prompt.md` is a prompt for filling them from the IEA
-Energy End-uses and Efficiency Indicators.
+Regions without data are written as 0, meaning no climate effect, and the script lists them. Nine non-EU regions (GBR, JPN, CAZ, LAM, OAS, SSA, MEA, NEU, REF) have no sourced values yet.
 
 ## 11. Feedback assumptions
 
