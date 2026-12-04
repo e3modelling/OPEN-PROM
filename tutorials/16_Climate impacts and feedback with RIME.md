@@ -87,6 +87,10 @@ OPEN-PROM folder, the RIME data cache (`rime_data_path`) and the MAGICC folder a
 mounted into a fresh container. MAGICC uses all CPU cores of the container; set the
 environment variable `MAGICC_WORKER_NUMBER` to limit it. Docker Desktop must be running.
 
+If downloads fail inside the container with `CERTIFICATE_VERIFY_FAILED` (typical on a
+company network that inspects HTTPS), add the company root certificate to
+`docker/certs/` and rebuild; see `docker/certs/README.md`.
+
 ## 2. Run
 
 VS Code task **RUN CLIMATE EMULATOR**: pick `magicc`, the run folder, the step

@@ -39,6 +39,16 @@ RUN apt-get update \
       git ca-certificates build-essential libgfortran5 libgomp1 \
  && rm -rf /var/lib/apt/lists/*
 
+# Root certificates. Extra ones (e.g. a company proxy that inspects HTTPS) go as *.crt
+# (PEM) files in docker/certs/ before building; see docker/certs/README.md. The uv-managed
+# Python does not always find Debian's store on its own, so SSL_CERT_FILE points to it.
+COPY docker/certs/ /usr/local/share/ca-certificates/extra/
+RUN find /usr/local/share/ca-certificates/extra -type f ! -name '*.crt' -delete \
+ && update-ca-certificates
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
+    REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt \
+    CURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+
 # uv installs both Python versions (3.10 for RIME, 3.11 for climate-assessment).
 COPY --from=ghcr.io/astral-sh/uv:0.5.11 /uv /usr/local/bin/uv
 

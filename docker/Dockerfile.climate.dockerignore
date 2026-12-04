@@ -2,3 +2,5 @@
 *
 !scripts/tools/rime-requirements.txt
 !docker/climate-entrypoint.sh
+!docker/certs/
+!docker/certs/*
