@@ -56,17 +56,25 @@ Desktop sets up its own Linux backend; there is no Ubuntu or Python to install.
 2. **MAGICC files.** MAGICC7 is licensed per user, so it is not part of the image.
    Download from [magicc.org](https://magicc.org/download/magicc7) and put in one
    folder (default `../magicc`, next to OPEN-PROM):
-   * the MAGICC7 Linux binary package (any subfolder; the first `*/bin/magicc` found is used);
+   * the complete MAGICC7 Linux binary package, preserving its directory structure:
+     `bin/magicc` and sibling `run/` with `MAGCFG_DEFAULTALL.CFG`,
+     `MAGCFG_USER.CFG` and `MAGCFG_NMLYEARS.CFG`. The executable alone is not enough;
+     the first `*/bin/magicc` found is used.
    * `0fd0f62-derived-metrics-id-f023edb-drawnset.json` (probabilistic parameters);
-   * optionally the AR6 infiller database
-     (`1652361598937-ar6_emissions_vetted_infillerdatabase_10.5281-zenodo.6390768.csv`);
-     otherwise the copy in the climate-assessment clone is used.
+   * for MAGICC, the AR6 infiller database
+     (`1652361598937-ar6_emissions_vetted_infillerdatabase_10.5281-zenodo.6390768.csv`).
+     Download it from the AR6 Scenario Explorer under **Downloads** and put it directly
+     in this folder. It is not included in the climate-assessment clone or Docker image.
+
+   The Docker runner mounts this folder read-only, then copies MAGICC's `bin/` and
+   `run/` directories into temporary writable container storage. Generated run files
+   are discarded when the container exits.
 
    Alternative for E3Modelling users: the MAGICC files are available internally in
    the PROMETHEUS model folder; copy them from there into `../magicc` instead of
    downloading them.
 
-   CICERO-SCM (`--model ciceroscm`) needs none of these.
+   CICERO-SCM (`--model ciceroscm`) needs neither the MAGICC files nor the AR6 infiller database.
 3. **`config.json` → `paths`:**
    ```json
    "climate_backend": "docker",

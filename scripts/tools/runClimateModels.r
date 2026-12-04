@@ -190,12 +190,31 @@ runAssessment <- function(model, caDir, emissionsFile, outputDir) {
     if (!inherits(f, "ctrPath") && !file.exists(f)) stop("Missing file: ", f)
   }
 
-  # Docker: the infiller database is taken from paths.magicc_path if it is there,
-  # otherwise from the climate-assessment clone in the image.
-  infillingDb <- if (BACKEND == "docker" && !is.null(MAGICC_DIR) && file.exists(file.path(MAGICC_DIR, INFILLER_DB))) {
-    file.path(MAGICC_DIR, INFILLER_DB)
+  if (BACKEND == "docker" && model == "magicc") {
+    requiredMagiccFiles <- file.path(MAGICC_DIR, "run", c(
+      "MAGCFG_DEFAULTALL.CFG", "MAGCFG_USER.CFG", "MAGCFG_NMLYEARS.CFG"
+    ))
+    missingMagiccFiles <- requiredMagiccFiles[!file.exists(requiredMagiccFiles)]
+    if (length(missingMagiccFiles)) {
+      stop("MAGICC runtime files are missing from ", file.path(MAGICC_DIR, "run"), ":\n  ",
+           paste(basename(missingMagiccFiles), collapse = "\n  "),
+           "\nInstall/extract the complete MAGICC7 Linux binary package in paths.magicc_path; ",
+           "the run/ configuration files must be alongside bin/.")
+    }
+  }
+
+  infillingDb <- if (BACKEND == "docker") {
+    candidate <- file.path(MAGICC_DIR, INFILLER_DB)
+    if (file.exists(candidate)) candidate else NULL
   } else {
-    caPath(caDir, "data", INFILLER_DB)
+    candidate <- caPath(caDir, "data", INFILLER_DB)
+    if (file.exists(candidate)) candidate else NULL
+  }
+  if (model == "magicc" && is.null(infillingDb)) {
+    dbDir <- if (BACKEND == "docker") MAGICC_DIR else file.path(unclass(caDir), "data")
+    stop("MAGICC requires the AR6 infiller database. Download it from ",
+         "https://data.ene.iiasa.ac.at/ar6/ and place '", INFILLER_DB,
+         "' in ", dbDir, ". For Docker, this is the folder set by paths.magicc_path.")
   }
 
   args <- c(
@@ -204,25 +223,38 @@ runAssessment <- function(model, caDir, emissionsFile, outputDir) {
     "--model-version", cfg$version,
     "--num-cfgs", "600",
     "--probabilistic-file", toLinuxPath(cfg$probFile),
-    "--infilling-database", toLinuxPath(infillingDb),
     cfg$extraArgs
   )
+  if (!is.null(infillingDb)) {
+    args <- c(args, "--infilling-database", toLinuxPath(infillingDb))
+  }
 
   cat("Running", toupper(model), "assessment", backendLabel(), "...\n")
   # cd into climate-assessment so its .env (MAGICC executable, workers) is picked up.
-  runPython(caDir, ".venv/bin/python", "scripts/run_workflow.py", args, "climate-assessment workflow")
+  runPython(caDir, ".venv/bin/python", "scripts/run_workflow.py", args,
+            "climate-assessment workflow", prepareMagicc = BACKEND == "docker" && model == "magicc")
 }
 
 # Run a Python script inside WSL (or bash directly when R runs in Linux), or in the Docker
 # image. The command goes through a temporary bash script: avoids Windows -> Linux quoting
-# problems; binary mode keeps the LF line endings bash requires.
-runPython <- function(workDir, python, script, args, what) {
+# problems; binary mode keeps the LF line endings bash requires. Docker scripts live
+# inside the already-mounted checkout so Docker does not need to bind-mount R's temp folder.
+runPython <- function(workDir, python, script, args, what, prepareMagicc = FALSE) {
+  magiccSetup <- if (prepareMagicc) c(
+    "magicc_source_root=$(dirname \"$(dirname \"$MAGICC_EXECUTABLE_7\")\")",
+    "magicc_runtime_root=/tmp/magicc-runtime",
+    "mkdir -p \"$magicc_runtime_root\"",
+    "cp -a \"$magicc_source_root/bin\" \"$magicc_source_root/run\" \"$magicc_runtime_root/\"",
+    "mkdir -p \"$magicc_runtime_root/out\"",
+    "export MAGICC_EXECUTABLE_7=\"$magicc_runtime_root/bin/$(basename \"$MAGICC_EXECUTABLE_7\")\""
+  ) else character(0)
   lines <- c(
     "set -e",
+    magiccSetup,
     paste("cd", bashQuote(toLinuxPath(workDir))),
     paste(bashQuote(python), bashQuote(script), paste(bashQuote(args), collapse = " "))
   )
-  shFile <- tempfile(fileext = ".sh")
+  shFile <- tempfile(tmpdir = if (BACKEND == "docker") getwd() else tempdir(), fileext = ".sh")
   con <- file(shFile, open = "wb")
   writeLines(enc2utf8(lines), con, sep = "\n", useBytes = TRUE)
   close(con)
