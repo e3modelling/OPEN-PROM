@@ -88,7 +88,7 @@ mounted into a fresh container. MAGICC uses all CPU cores of the container; set 
 environment variable `MAGICC_WORKER_NUMBER` to limit it. Docker Desktop must be running.
 
 If downloads fail inside the container with `CERTIFICATE_VERIFY_FAILED` (typical on a
-company network that inspects HTTPS), add the company root certificate to
+company network that inspects HTTPS, e.g. Zscaler), add the company root certificate to
 `docker/certs/` and rebuild; see `docker/certs/README.md`.
 
 ## 2. Run
