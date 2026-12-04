@@ -614,6 +614,8 @@ cpcReportWorker <- function(mode, metric, work, trial = NULL, scripts_dir) {
   }
   if (!mode %in% c("evaluate", "full") || (mode == "evaluate" && is.null(trial))) stop("Expected freeze/evaluate/full")
   cpcCheckReportVersions(folder)
+  # The grid conversion and frozen emissions reporter use unqualified magclass methods.
+  suppressPackageStartupMessages(library(magclass))
 
   # Both lightweight and full reports use the same frozen emissions function
   # and industrial input; all other full-report calculations use normal postprom.
