@@ -75,6 +75,12 @@ def degree_day_ratio(dd, base_year, floor, cap, label):
 
 
 # =============================================================== outputs
+def gams_value(v):
+    """Number for a GAMS table. An exact 0 is written as eps: GAMS does not store zeros in a
+    table, so a plain 0 would be read as missing and replaced by the neutral ratio 1."""
+    return "eps" if v == 0 else f"{v:.5g}"
+
+
 def write_gams_csv(path, ratios, regions, provenance):
     """GAMS $ondelim table: '*' comments, header 'dummy,dummy,<years>', rows 'HDD,REG,...' / 'CDD,REG,...'."""
     years = ratios["CDD"].columns
@@ -84,7 +90,7 @@ def write_gams_csv(path, ratios, regions, provenance):
         fh.write("dummy,dummy," + ",".join(str(y) for y in years) + "\n")
         for label in ("HDD", "CDD"):
             for reg in regions:
-                fh.write(f"{label},{reg}," + ",".join(f"{v:.5g}" for v in ratios[label].loc[reg, years]) + "\n")
+                fh.write(f"{label},{reg}," + ",".join(gams_value(v) for v in ratios[label].loc[reg, years]) + "\n")
 
 
 def diagnostic_plot(path, ratios, title, cap, n_label=6):

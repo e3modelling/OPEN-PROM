@@ -16,6 +16,10 @@ Overshoot: RIME is not valid after a temperature drawdown larger than
 year that passes RIME's own check; later years are left out (held constant
 downstream, in climDegreeDays.py).
 
+Warming range: years whose GSAT is outside the indicator's data (e.g. above 3.0 °C for
+the hydrology indicators) or outside --temp-min/--temp-max are set to NaN. RIME itself
+writes 999 on every cell for these years, which must not be aggregated as data.
+
 Output: <out-dir>/rime_maps_<indicator>.nc, variable <indicator> (lat, lon, year).
 """
 
@@ -92,6 +96,41 @@ def impact_files(ind, ssp, impact_dir):
     return sorted(glob.glob(pattern))
 
 
+def gwl_of(path):
+    """Warming level of an impact file name cse_<ind>_<ssp>_<g>p<g>_abs.nc4 (e.g. 2p5 -> 2.5)."""
+    m = re.search(r"_(\d+)p(\d+)_abs\.nc4$", os.path.basename(path))
+    return float(f"{m.group(1)}.{m.group(2)}") if m else None
+
+
+RIME_FILL = 999.0   # RIME's sentinel for years outside the warming range (whole grid = 999)
+
+
+def mask_out_of_range(maps, ind, gsat, files, temp_min, temp_max):
+    """Years whose GSAT is outside the indicator's usable warming range -> NaN.
+
+    map_transform_gwl fills such years with 999 on every cell (not NaN), which would
+    pass a finite-value check and be averaged as data downstream. The usable range is
+    [max(temp_min, lowest level of the data), min(temp_max, highest level of the data)];
+    e.g. the hydrology indicators only reach 3.0 °C. As a safeguard, any year whose
+    finite cells are all 999 is masked as well.
+    """
+    levels = [g for g in map(gwl_of, files) if g is not None]
+    lo = max(temp_min, min(levels)) if levels else temp_min
+    hi = min(temp_max, max(levels)) if levels else temp_max
+    bad = []
+    for y in maps.year.values:
+        g = float(gsat[int(y)])
+        grid = maps[ind].sel(year=y).values
+        fin = grid[np.isfinite(grid)]
+        if g < lo or g > hi or (fin.size and np.all(fin == RIME_FILL)):
+            bad.append(int(y))
+    if bad:
+        maps[ind] = maps[ind].where(~maps.year.isin(bad))
+        print(f"[info] {ind}: GSAT outside the data range {lo:g}-{hi:g} °C in {bad}; "
+              "those years have no value (NaN)")
+    return maps
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--gsat", required=True, help="climate-assessment *_alloutput.xlsx (one scenario)")
@@ -124,6 +163,7 @@ def main(argv=None):
         maps = map_transform_gwl_wrapper(gmt.df, RasterArray(files), years, use_dask=False,
                                          drawdown_max=a.drawdown_max, temp_min=a.temp_min, temp_max=a.temp_max)
         maps = maps[[ind]].transpose("year", "lat", "lon")
+        maps = mask_out_of_range(maps, ind, gsat, files, a.temp_min, a.temp_max)
         maps.attrs.update(scenario=df.scenario[0], model=df.model[0], ssp=a.ssp, gsat_variable=var,
                           emulated_until=end, source="RIME map_transform_gwl_wrapper; Werning et al. (2024) doi:10.5281/zenodo.14524342")
         out = os.path.join(a.out_dir, f"rime_maps_{ind}.nc")

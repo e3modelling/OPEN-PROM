@@ -109,7 +109,9 @@ $ondelim
 $include "%climDDFile%"
 $offdelim
 ;
-* Missing (or zero) degree-day entries keep the neutral value 1.
+* Missing entries keep the neutral value 1. A ratio of exactly 0 must be written as eps in the
+* file (climDegreeDays.py does this): GAMS does not store a plain 0, so it would read as missing.
+* eps passes the $-condition and is used as 0.
 i02ClimDD(DDTYPE,runCy,YTIME)$i02ClimDDData(DDTYPE,runCy,YTIME) = i02ClimDDData(DDTYPE,runCy,YTIME);
 abort$sum((DDTYPE,runCy,YTIME)$(i02ClimDD(DDTYPE,runCy,YTIME) < 0), 1) "iClimDegDays.csv: degree-day ratios must be non-negative";
 $endif.climDD

@@ -263,13 +263,12 @@ to be produced by mrprom. If a file is not found, its parameters keep neutral va
 `off`. The file used, or its absence, is written to the GAMS log.
 
 * `iClimDegDays.csv`: header `dummy,dummy,<years>`, rows `HDD,<region>,…` and
-  `CDD,<region>,…`; ratio of degree days to 2023 (section 9). Missing or zero
-  entries stay 1.
+  `CDD,<region>,…`; ratio of degree days to 2023 (section 9). Missing entries
+  stay 1. A ratio of exactly 0 is written as `eps`, because GAMS does not store a
+  plain 0 in a table and would read it as missing; `climDegreeDays.py` does this.
 * `iClimShares.csv`: header `dummy,dummy,HDD,CDD`, rows `<region>,HOU,…` and
   `<region>,SE,…`; heating share (`HDD`) and cooling share (`CDD`) (section 10).
   Only `HOU` and `SE` are used; everything else is 0.
-
-The templates are neutral placeholders.
 
 ## 9. Producing `iClimDegDays.csv`
 
@@ -333,7 +332,12 @@ confidence of every value. Both shares are in final energy:
 |---|---|---|
 | EU-27 | Eurostat `nrg_d_hhq` (API, `--eu-year`, default 2023) | JRC-IDEES 2021, tertiary workbook, read directly from the country zips (CC BY 4.0) |
 
-Regions without data are written as 0, meaning no climate effect, and the script lists them. Nine non-EU regions (GBR, JPN, CAZ, LAM, OAS, SSA, MEA, NEU, REF) have no sourced values yet.
+Only the EU-27 member states have sourced shares. All other regions of the region
+mapping (with `regionmappingOPDEV5.csv`, e.g. CHA, IND, USA, GBR, JPN, CAZ, LAM, OAS,
+SSA, MEA, NEU, REF) are written as 0, meaning no climate effect, and the script lists
+them. Values for them can be supplied with an optional `--manual <csv>` (columns
+`region, sector, heat_share, cool_share, year, source, confidence`; not tracked in
+the repository), which also overrides EU data; later they are to come from mrprom.
 
 ## 11. Feedback assumptions
 
