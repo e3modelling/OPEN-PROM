@@ -30,6 +30,7 @@ V14DemandMaterials.FX(runCy,IND_SERVS,MATERIALS,YTIME)$DATAY(YTIME) = i02InputMa
 V14CostAvgCommodities.LO(runCy,MATERIALS,YTIME) = 0;
 V14CostAvgCommodities.L(runCy,MATERIALS,YTIME) = 1;
 V14CostAvgCommodities.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = i14CostAvgCommodities(runCy,MATERIALS,YTIME);
+V14CostAvgCommodities.FX(runCy,MATERIALS,YTIME)$(not DATAY(YTIME) and not ENDGMATERIALS(MATERIALS)) = i14CostAvgCommodities(runCy,MATERIALS,"%fBaseY%");
 *---
 V14CostGlobalAvgMaterial.LO(MATERIALS,YTIME) = 0;
 V14CostGlobalAvgMaterial.FX(MATERIALS,YTIME)$DATAY(YTIME) = 

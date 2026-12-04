@@ -35,16 +35,17 @@ V02ConsFuel.FX(runCy,INDDOM,IND_SERVS,EF,YTIME)$DATAY(YTIME) = i02FuelConsPerSer
 V02CostVariable.LO(runCy,INDDOM,IND_SERVS,INDITECH,YTIME) = 0;
 V02CostVariable.FX(runCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(DATAY(YTIME) and INDDOMtoSERVS(INDDOM,IND_SERVS) and SERVStoTECH(IND_SERVS,INDITECH))= 
 SUM(EFS$INDITECHTOEF(INDITECH,EFS),
+  i02SFC(runCy,INDDOM,IND_SERVS,INDITECH,EFS,YTIME) *
   (
-    VmPriceFinal.L(runCy,INDDOM,EFS,YTIME) +
+    imFuelPrice(runCy,INDDOM,EFS,YTIME) +
     imCO2CaptRateIndustry(runCy,INDITECH,YTIME) * VmCstCO2SeqCsts.L(runCy,YTIME) * 1e-3 * imCo2EmiFac(runCy,INDDOM,EFS,YTIME) +
-    (1-imCO2CaptRateIndustry(runCy,INDITECH,YTIME)) * VmPriceCarbon.L(runCy,INDDOM,EFS,YTIME) * imCo2EmiFac(runCy,INDDOM,EFS,YTIME)
-  ) * i02SFC(runCy,INDDOM,IND_SERVS,INDITECH,EFS,"%fBaseY%")
+    (1-imCO2CaptRateIndustry(runCy,INDITECH,YTIME)) * 1e-3 * iCarbValYrExog(runCy,YTIME) * imCo2EmiFac(runCy,INDDOM,EFS,YTIME)
+  )
 ) / imUsfEneConvSubTech(runCy,INDDOM,INDITECH,YTIME) +
 imVarCostTech(runCy,INDDOM,INDITECH,YTIME) +
 SUM(MATERIALS,
   i02ratioMaterialCons(IND_SERVS,INDITECH,MATERIALS) *
-  VmPriceMaterials.L(runCy,MATERIALS,YTIME)
+  iPriceMaterial(runCy,MATERIALS)
 );
 *---
 V02CostCapital.LO(runCy,INDDOM,IND_SERVS,INDITECH,YTIME) = 0;

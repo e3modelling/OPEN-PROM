@@ -99,7 +99,7 @@ Q08PriceFinal(allCy,DSBS,EFS,YTIME)$(TIME(YTIME) and runCy(allCy) and SECtoEF(DS
     (VmPriceFinal(allCy,DSBS,EFS,YTIME-1) *
     (VmCostAvgProd(allCy,EFS,YTIME) / VmCostAvgProd(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) *
     (1 + ((V08PricePrimary(allCy,EFS,YTIME) / V08PricePrimary(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) - 1)$PRIM_PRICES(EFS)))$(not sameas("BFG",EFS)) +
-    0.9*VmPriceFinal(allCy,DSBS,'HCL',YTIME-1)$(sameas("BFG",EFS)) !!this is an assumption to define a BFG price based on HCL price as it is used in other subsectors
+    0*0.9*VmPriceFinal(allCy,DSBS,'HCL',YTIME-1)$(sameas("BFG",EFS)) !!this is an assumption to define a BFG price based on HCL price as it is used in other subsectors
     ;
 
 Q08PriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME)$(SECtoEF(SBS,EFS) $(not sameas("CRO",EFS))
@@ -242,4 +242,4 @@ Q08PriceMaterials(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
     VmPriceMaterials(allCy,MATERIALS,YTIME)
       =E=
     VmPriceMaterials(allCy,MATERIALS,YTIME-1) *
-    V08CostAvgMaterial(allCy,MATERIALS,YTIME) / V08CostAvgMaterial(allCy,MATERIALS,YTIME-1);
+    V14CostAvgCommodities(allCy,MATERIALS,YTIME) / V14CostAvgCommodities(allCy,MATERIALS,YTIME-1);
