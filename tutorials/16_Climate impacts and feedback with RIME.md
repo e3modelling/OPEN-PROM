@@ -72,7 +72,7 @@ Desktop sets up its own Linux backend; there is no Ubuntu or Python to install.
 
    Alternative for E3Modelling users: the MAGICC files are available internally in
    the PROMETHEUS model folder; copy them from there into `../magicc` instead of
-   downloading them.
+   downloading them. Also, the rime-data folder with all the impacts can be found in the PROMETHEUS model folder.
 
    CICERO-SCM (`--model ciceroscm`) needs neither the MAGICC files nor the AR6 infiller database.
 3. **`config.json` → `paths`:**
