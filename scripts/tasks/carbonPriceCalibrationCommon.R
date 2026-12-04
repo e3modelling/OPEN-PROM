@@ -614,10 +614,13 @@ cpcReportWorker <- function(mode, metric, work, trial = NULL, scripts_dir) {
   }
   if (!mode %in% c("evaluate", "full") || (mode == "evaluate" && is.null(trial))) stop("Expected freeze/evaluate/full")
   cpcCheckReportVersions(folder)
+  # The grid conversion and frozen emissions reporter use unqualified magclass methods.
+  suppressPackageStartupMessages(library(magclass))
 
   # Both lightweight and full reports use the same frozen emissions function
   # and industrial input; all other full-report calculations use normal postprom.
-  env <- new.env(parent = asNamespace("postprom"))
+  postprom_ns <- asNamespace("postprom")
+  env <- new.env(parent = postprom_ns)
   sys.source(file.path(folder, "reportEmissions.R"), envir = env)
   frozen <- readRDS(file.path(folder, "industrial-processes.rds"))
   if (!cpcValidIndustrialInput(frozen)) stop("Invalid frozen industrial reporting input")
@@ -627,6 +630,13 @@ cpcReportWorker <- function(mode, metric, work, trial = NULL, scripts_dir) {
     if (!identical(type, "IndustrialProcessesEmissionsIEAPrimes")) stop("Unexpected reporting data lookup: ", type)
     frozen_reads <<- frozen_reads + 1L
     frozen
+  }
+  # A helper inherited from postprom resolves readSource in the package namespace.
+  # Give the worker its own copy that reads the campaign's frozen input.
+  industrial_helper <- get0("getIndustrialProcesses", envir = env, mode = "function")
+  if (!is.null(industrial_helper) && identical(environment(industrial_helper), postprom_ns)) {
+    environment(industrial_helper) <- env
+    env$getIndustrialProcesses <- industrial_helper
   }
   env$interpolate_missing_periods <- quitte::interpolate_missing_periods
   report_emissions <- function(...) {
