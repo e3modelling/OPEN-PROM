@@ -315,3 +315,5 @@ SUM(COMMODITIES$COMMStoINDSERVS(COMMODITIES,IND_SERVS),i14CostAvgCommodities(run
 i02CalibSteelShares(runCy,"IS",IND_SERVS,YTIME)$(not DATAY(YTIME)) = i02CalibSteelShares(runCy,"IS",IND_SERVS,"%fBaseY%");
 *---
 $offtext
+*---
+i02Utilisation(runCy,IND_SERVS,INDITECH,YTIME)$(DATAY(YTIME) and SERVStoTECH(IND_SERVS,INDITECH)) = 1;

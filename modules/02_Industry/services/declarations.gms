@@ -13,6 +13,7 @@ i02EnergyPremium(MATERIALS,EF)                                               "En
 i02DataCostTotal(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
 i14CostAvgCommodities(allCy,MATERIALS,YTIME)
 i14CostGlobalAvgMaterial(MATERIALS,YTIME)
+i02Utilisation(allCy,IND_SERVS,INDITECH,YTIME)
 ;
 
 Equations
@@ -29,6 +30,8 @@ Q02CostCapital(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
 Q02ScrpRatePrem(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
 Q02ConsFuelNonEnergy(allCy,INDDOM,IND_SERVS,EF,YTIME)
 Q02Activity(allCy,INDDOM,IND_SERVS,YTIME)
+Q02Production(allCy,IND_SERVS,INDITECH,YTIME)
+Q02Utilisation(allCy,IND_SERVS,INDITECH,YTIME)
 ;
 
 Variables
@@ -46,4 +49,6 @@ V02ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)            "Own energy consumpti
 V02ScrpRatePrem(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
 V02ConsFuelNonEnergy(allCy,INDDOM,IND_SERVS,EF,YTIME)
 V02Activity(allCy,INDDOM,IND_SERVS,YTIME)
+V02Production(allCy,IND_SERVS,INDITECH,YTIME)
+V02Utilisation(allCy,IND_SERVS,INDITECH,YTIME)
 ;
