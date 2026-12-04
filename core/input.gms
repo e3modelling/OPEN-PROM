@@ -114,8 +114,8 @@ COG 2
 COKE 5
 /;
 *---
-iPriceMaterial(allCy,"SCRAP") = 0.333;
-iPriceMaterial(allCy,"IRONORE") = 0.141;
+iPriceMaterial(allCy,"SCRAP",YTIME) = 0.333;
+iPriceMaterial(allCy,"IRONORE",YTIME) = 0.141;
 *---
 imCo2EmiFac(runCy,SBS,EF,YTIME)$(not (sameas("NEN",SBS) or sameas("PCH",SBS))) = iCo2EmiFacAllSbs(EF);
 imCo2EmiFac(runCy,"IS","HCL",YTIME) = 4.5;

@@ -9,7 +9,7 @@ i02ratioOwnEnergyTransfIS(allCy,IS_TRANSF,IS_TRANSF_TECH,EF,YTIME)
 i02InputMaterials(allCy,IND_SERVS,MATERIALS,YTIME)
 i02DataCostVariable(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
 i02EnergyPremium(MATERIALS,EF)                                               "Energy premium when importing cold charged material (Mtoe/tonn of material)"
-*i02CalibSteelShares(allCy,INDDOM,IND_SERVS,YTIME)
+i02CalibSteelShares(allCy,IND_SERVS)
 i02DataCostTotal(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
 i14CostAvgCommodities(allCy,MATERIALS,YTIME)
 i14CostGlobalAvgMaterial(MATERIALS,YTIME)

@@ -10,13 +10,17 @@
 *' The type of "demand" is computed based on its past value, the ratio of the current and past activity indicators (with the corresponding elasticity), 
 *' and the ratio of lagged energy costs (with the corresponding elasticities). This type of equation captures both short term and long term reactions to energy costs. 
 
-
 Q02Activity(allCy,INDDOM,IND_SERVS,YTIME)$(TIME(YTIME) and runCy(allCy) and INDDOMtoSERVS(INDDOM,IND_SERVS))..
   V02Activity(allCy,INDDOM,IND_SERVS,YTIME)
     =E=
   (1+i02CalibUsefulEnergy(allCy,INDDOM,YTIME)) *
-  V02Activity(allCy,INDDOM,IND_SERVS,YTIME-1) *
-  imActv(YTIME,allCy,INDDOM)$(not (sameas("PIGIRON",IND_SERVS) or sameas("SPNGIRN",IND_SERVS))) +
+  V02Activity(allCy,INDDOM,IND_SERVS,YTIME-1) * imActv(YTIME,allCy,INDDOM)$(not sameas("IS",INDDOM)) +
+  (
+    SUM(STEEL_SECTORS,V02Activity(allCy,INDDOM,STEEL_SECTORS,YTIME-1)) *
+    imActv(YTIME,allCy,"IS") *
+    SUM(MATERIALS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02CalibSteelShares(allCy,IND_SERVS) * VmPriceMaterials(allCy,MATERIALS,YTIME-1) ** (-2)) /
+    SUM((MATERIALS,IND_SERVS2)$(IND_SERVStoMATERIAL(IND_SERVS2,MATERIALS) and STEEL_SECTORS(IND_SERVS2)), i02CalibSteelShares(allCy,IND_SERVS2) * VmPriceMaterials(allCy,MATERIALS,YTIME-1) ** (-2))
+  )$STEEL_SECTORS(IND_SERVS) +
   SUM((IND_SERVS2,MATERIALS,INDITECH)$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS),
     i02ratioMaterialCons(IND_SERVS2,INDITECH,MATERIALS) *
     V02Production(allCy,IND_SERVS2,INDITECH,YTIME)
