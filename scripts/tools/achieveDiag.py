@@ -8,6 +8,8 @@ Usage (from the repository root, like checkTargets.py):
     python scripts/tools/achieveDiag.py --compare                    # numbered list of runs, then choose
     python scripts/tools/achieveDiag.py --compare 12 14 --topic elec heat
     python scripts/tools/achieveDiag.py --compare 12 --years 2030 2035 2050
+    python scripts/tools/achieveDiag.py --brief Bioenergy-Policy-v2-fb --topic bio     # one short line to retype
+    python scripts/tools/achieveDiag.py --brief PowerIndustry-Policy-v2 --topic heat industry --years 2030
 
 Topics: elec (electricity share), heat (heat supply CO2, steam use), industry (industry CO2), bio (biomass),
 h2 (hydrogen), ccs (carbon capture), offshore (offshore wind by region), cars (car sales by technology).
@@ -52,6 +54,74 @@ TOPICS = {
              ("", "each", r"Capacity Additions\|(Passenger Transport - Busses|Goods Transport - Trucks)"
                           r"(\|(Pure Electirc Engine|Fuel Cells: Hydrogen))?")],
 }
+
+
+def _leaf(sector, fuel):
+    return rf"Final Energy\|{re.escape(sector)}\|(.*\|)?{fuel}"
+
+
+# --brief: a few key numbers per topic in one line (short labels, one year), to retype by hand.
+BRIEF = {
+    "elec": (2035, [("FE", "var", "Final Energy"), ("Elec", "var", "Final Energy|Electricity"),
+                    ("IndFE", "var", "Final Energy|Industry"), ("IndE", "leaf", _leaf("Industry", "Electricity")),
+                    ("ResFE", "var", "Final Energy|Residential"), ("ResE", "leaf", _leaf("Residential", "Electricity")),
+                    ("ComFE", "var", "Final Energy|Commercial"), ("ComE", "leaf", _leaf("Commercial", "Electricity")),
+                    ("TraFE", "var", "Final Energy|Transportation"), ("TraE", "leaf", _leaf("Transportation", "Electricity"))]),
+    "heat": (2030, [("HeatCO2", "var", "Emissions|CO2|Energy|Supply|Heat"),
+                    ("CHPCO2", "var", "Emissions|CO2|Energy|Supply|Combined Heat and Power"),
+                    ("ElecCO2", "var", "Emissions|CO2|Energy|Supply|Electricity"),
+                    ("Heat", "var", "Secondary Energy|Heat"), ("HeatCoal", "var", "Secondary Energy|Heat|Coal"),
+                    ("HeatGas", "var", "Secondary Energy|Heat|Gas"), ("IndSteam", "leaf", _leaf("Industry", "Steam"))]),
+    "industry": (2030, [("Ind", "var", "Emissions|CO2|Energy|Demand|Industry"),
+                        ("Steel", "var", "Emissions|CO2|Energy|Demand|Industry|Iron and Steel"),
+                        ("Cement", "var", "Emissions|CO2|Energy|Demand|Industry|Non Metallic Minerals"),
+                        ("Chem", "var", "Emissions|CO2|Energy|Demand|Industry|Chemicals"),
+                        ("OI", "var", "Emissions|CO2|Energy|Demand|Industry|Other Industrial sectors"),
+                        ("CCSind", "var", "Carbon Capture|Energy|Demand|Industry")]),
+    "bio": (2050, [("Price", "var", "Price|Primary Energy|Biomass and Waste"), ("PE", "var", "Primary Energy"),
+                   ("PEbio", "var", "Primary Energy|Biofuels"), ("ElecBio", "var", "Secondary Energy|Electricity|Biofuels"),
+                   ("BECCS", "var", "Carbon Capture|Geological Storage|Biomass"), ("AFOLU", "var", "Emissions|CO2|AFOLU"),
+                   ("IndBio", "leaf", _leaf("Industry", BIO)), ("ResBio", "leaf", _leaf("Residential", BIO)),
+                   ("TraBio", "leaf", _leaf("Transportation", BIO)), ("BunBio", "leaf", _leaf("Bunkers", BIO))]),
+    "h2": (2050, [("H2", "var", "Secondary Energy|Hydrogen"), ("fromElec", "var", "Secondary Energy|Hydrogen|Electricity"),
+                  ("fromWind", "var", "Secondary Energy|Hydrogen|Wind"), ("fromSolar", "var", "Secondary Energy|Hydrogen|Solar"),
+                  ("fromGas", "var", "Secondary Energy|Hydrogen|Gas"), ("Tra", "leaf", _leaf("Transportation", "Hydrogen")),
+                  ("Ind", "leaf", _leaf("Industry", "Hydrogen")), ("Bun", "leaf", _leaf("Bunkers", "Hydrogen"))]),
+    "ccs": (2030, [("CCS", "var", "Carbon Capture|Energy"), ("Demand", "var", "Carbon Capture|Energy|Demand"),
+                   ("Supply", "var", "Carbon Capture|Energy|Supply"), ("DAC", "var", "Carbon Capture|Direct Air Capture"),
+                   ("BECCS", "var", "Carbon Capture|Geological Storage|Biomass")]),
+    "offshore": (2030, [("Offshore", "var", "Capacity|Electricity|Wind|Offshore"), ("Solar", "var", "Capacity|Electricity|Solar"),
+                        ("Wind", "var", "Capacity|Electricity|Wind")]),
+}
+
+
+def find_run(runs, fragment):
+    """Newest run whose folder name contains fragment (case-insensitive)."""
+    hits = [r for r in runs if fragment.lower() in r.name.lower()]
+    if not hits:
+        sys.exit(f"No run folder name contains '{fragment}'")
+    return hits[-1]
+
+
+def brief(folder, topics, year_override, region):
+    """One line per topic with the key numbers of one run."""
+    need_all = "offshore" in topics
+    data = read_mif(folder / "reporting.mif", AllRegions() if need_all else {region}, region)
+    print(short_name(folder))
+    for topic in topics:
+        year, spec = BRIEF[topic]
+        year = year_override or year
+        d = data.get(region, {})
+        cells = []
+        for label, kind, pattern in spec:
+            v = leaf_sum(d, pattern, year) if kind == "leaf" else d.get(pattern, ("", {}))[1].get(year)
+            cells.append(f"{label}={fmt(v)}")
+        if topic == "offshore":  # the five regions with the most offshore wind
+            var = "Capacity|Electricity|Wind|Offshore"
+            regs = sorted(((r, rd[var][1].get(year) or 0) for r, rd in data.items() if r != region and var in rd),
+                          key=lambda x: -x[1])[:5]
+            cells += [f"{r}={fmt(v)}" for r, v in regs]
+        print(f"  {topic} {year}: " + " ".join(cells))
 
 
 class AllRegions:
@@ -109,7 +179,18 @@ def main():
     parser.add_argument("--topic", nargs="*", default=list(TOPICS), choices=list(TOPICS))
     parser.add_argument("--years", nargs="*", type=int, default=[2025, 2030, 2035, 2050])
     parser.add_argument("--region", default="World")
+    parser.add_argument("--brief", nargs="+", metavar="NAME",
+                        help="short mode: runs given by part of their folder name (newest match), "
+                             "a few key numbers per topic on one line")
     args = parser.parse_args()
+
+    if args.brief:
+        runs = list_runs(Path(args.runs_dir))
+        topics = [t for t in args.topic if t in BRIEF]
+        year = args.years[0] if args.years != parser.get_default("years") else None
+        for fragment in args.brief:
+            brief(find_run(runs, fragment), topics, year, args.region)
+        return 0
 
     runs = list_runs(Path(args.runs_dir))
     print("Runs with a reporting.mif (oldest first):")
