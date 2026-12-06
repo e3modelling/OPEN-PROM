@@ -42,12 +42,13 @@ Q02RatioRem(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(SECTTECH(DSBS,ITECH) and (INDD
         =E=
     (1 - 1/VmLft(allCy,DSBS,ITECH,YTIME)) *
     (1 - V02PremScrpIndu(allCy,DSBS,ITECH,YTIME))
-*' Phase-out of fossil equipment in industry (main.gms) from 2026: this fraction of the remaining unabated fossil stock
-*' (fuel with a CO2 emission factor, not CCS) retires each year on top of normal and premature scrapping:
-*' retireFossilLightInd in FD, EN, TX, OI and retireFossilHeavyInd in IS, NF, CH, BM, PP, OE.
+*' Phase-out of fossil equipment (main.gms) from 2026: this fraction of the remaining unabated fossil stock (fuel with a
+*' CO2 emission factor, not CCS) retires each year on top of normal and premature scrapping:
+*' retireFossilLightInd in FD, EN, TX, OI, retireFossilHeavyInd in IS, NF, CH, BM, PP, OE, retireFossilBldg in HOU, SE.
     * (1 - (
              %retireFossilLightInd%$(sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) +
-             %retireFossilHeavyInd%$(sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE"))
+             %retireFossilHeavyInd%$(sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE")) +
+             %retireFossilBldg%$(sameas(DSBS,"HOU") or sameas(DSBS,"SE"))
            )$(not CCSTECH(ITECH) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(allCy,DSBS,EF,YTIME)) and ord(YTIME) >= 17))
     ;
 

@@ -114,7 +114,11 @@ Q04CostHourProdInvDec(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
       -
       sqrt(sqr((V04CostCapTech(allCy,PGALL,YTIME) + V04CostVarTech(allCy,PGALL,YTIME)) -
       (2 * (V04CostCapTech(allCy,PGALL,YTIME) + V04CostVarTech(allCy,PGALL,YTIME)) - i04FIT(allCy,PGALL,YTIME))))
-    ) / 2;
+    ) / 2
+*' Offshore wind generation-cost subsidy (costSubWindOff in main.gms) from 2026: the state pays this fraction of the full
+*' cost (capital, fixed O&M and variable) of offshore wind, like a contract for difference. It lowers the cost that drives
+*' investment and the scrapping of other plants, not the electricity price paid by consumers.
+    * (1 - %costSubWindOff%$(sameas(PGALL,"PGAWNO") and ord(YTIME) >= 17));
 
 *' The equation computes the endogenous scrapping index for power generation plants  during the specified year .
 *' The index is calculated as the variable cost of technology excluding power plants flagged as not subject to scrapping 

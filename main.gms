@@ -284,9 +284,12 @@ $if not set safMandate $setglobal safMandate 0
 *' *** costBldg: climate policy cost on heating fuels, US$2015/tCO2, on top of the carbon price.
 *' *** elecPriceCutBldg: cut in the electricity end-use price, as a fraction of the price.
 *' *** fossilBanBldg: year from which no new fossil heating equipment is installed (0 = off). Existing equipment retires as usual.
+*' *** retireFossilBldg: phase-out of existing fossil heating equipment, as the extra fraction of the remaining fossil stock
+*' ***   retired each year (e.g. 0.1 = 10% per year on top of normal retirement). Use with fossilBanBldg, so it is replaced cleanly.
 $if not set costBldg $setglobal costBldg 0
 $if not set elecPriceCutBldg $setglobal elecPriceCutBldg 0
 $if not set fossilBanBldg $setglobal fossilBanBldg 0
+$if not set retireFossilBldg $setglobal retireFossilBldg 0
 *' *** Industry (all industrial subsectors unless stated; modules 02 and 08):
 *' *** elecPriceCutInd: cut in the electricity end-use price, as a fraction of the price.
 *' *** capexSubIndElec, capexSubIndH2, capexSubIndCCS: capital cost subsidy, as a fraction of the capex, for electric
@@ -307,6 +310,8 @@ $if not set retireFossilHeavyInd $setglobal retireFossilHeavyInd 0
 *' ***   capital cost subsidy, as a fraction of the capex.
 *' *** cdrPayBECCS: carbon-removal payment for biogenic CO2 captured and stored by BECCS power plants (ATHBMSCCS),
 *' ***   US$2015/tCO2, on top of the carbon price (e.g. a removal auction or a per-tonne storage credit).
+*' *** costSubWindOff: offshore wind generation-cost subsidy, the fraction of its full cost (capital, fixed O&M, variable)
+*' ***   paid by the state, like a contract for difference (e.g. 0.9 = 90%). It enters the investment decision only.
 *' *** prodSubRES: production subsidy for solar and wind (PGSOL, PGCSP, PGAWND, PGAWNO), US$2015/MWh. It can cover at most
 *' ***   80% of the capital cost per MWh.
 *' *** scrapFossilPower: extra annual retirement of unabated fossil power plants (ATHCOAL, ATHLGN, ATHGAS, ATHOIL),
@@ -314,6 +319,7 @@ $if not set retireFossilHeavyInd $setglobal retireFossilHeavyInd 0
 $if not set capexSubSolar $setglobal capexSubSolar 0
 $if not set capexSubWindOn $setglobal capexSubWindOn 0
 $if not set capexSubWindOff $setglobal capexSubWindOff 0
+$if not set costSubWindOff $setglobal costSubWindOff 0
 $if not set capexSubBECCS $setglobal capexSubBECCS 0
 $if not set cdrPayBECCS $setglobal cdrPayBECCS 0
 $if not set prodSubRES $setglobal prodSubRES 0
@@ -350,6 +356,8 @@ $ifE %costBldg%<0 $abort "costBldg must be non-negative (US$2015/tCO2); zero dis
 $ifE %elecPriceCutBldg%<0 $abort "elecPriceCutBldg must be a fraction in [0, 1); zero disables it."
 $ifE %elecPriceCutBldg%>=1 $abort "elecPriceCutBldg must be a fraction in [0, 1); zero disables it."
 $ifE (%fossilBanBldg%<>0)and((%fossilBanBldg%<2026)or(%fossilBanBldg%>2100)) $abort "fossilBanBldg must be 0 (off) or a year from 2026."
+$ifE %retireFossilBldg%<0 $abort "retireFossilBldg must be a fraction in [0, 0.5]; zero disables it."
+$ifE %retireFossilBldg%>0.5 $abort "retireFossilBldg must be a fraction in [0, 0.5]; zero disables it."
 $ifE %elecPriceCutInd%<0 $abort "elecPriceCutInd must be a fraction in [0, 1); zero disables it."
 $ifE %elecPriceCutInd%>=1 $abort "elecPriceCutInd must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubIndElec%<0 $abort "capexSubIndElec must be a fraction in [0, 1); zero disables it."
@@ -369,6 +377,8 @@ $ifE %capexSubWindOn%<0 $abort "capexSubWindOn must be a fraction in [0, 1); zer
 $ifE %capexSubWindOn%>=1 $abort "capexSubWindOn must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubWindOff%<0 $abort "capexSubWindOff must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubWindOff%>=1 $abort "capexSubWindOff must be a fraction in [0, 1); zero disables it."
+$ifE %costSubWindOff%<0 $abort "costSubWindOff must be a fraction in [0, 1); zero disables it."
+$ifE %costSubWindOff%>=1 $abort "costSubWindOff must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubBECCS%<0 $abort "capexSubBECCS must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubBECCS%>=1 $abort "capexSubBECCS must be a fraction in [0, 1); zero disables it."
 $ifE %cdrPayBECCS%<0 $abort "cdrPayBECCS must be non-negative (US$2015/tCO2); zero disables it."
