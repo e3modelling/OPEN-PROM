@@ -23,10 +23,10 @@ Q09ScrapRate(allCy,TSTEAM,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     1 - (1 - 1 / i09ProdLftSte(TSTEAM)) *
     V09ScrapRatePremature(allCy,TSTEAM,YTIME)
 $ifThen.coalPhaseOut %coalPhaseOut% == on
-*' Coal phase-out (coalPhaseOut in main.gms): coal CHP plants (power generation) retire linearly from 2026 to zero by 2030
+*' Coal phase-out (coalPhaseOut in main.gms): coal CHP and coal heat-only plants retire linearly from 2026 to zero by 2030
 *' in EU/OECD regions and by 2040 elsewhere, as the coal power plants in Q04ScrpRate.
     * (1 - (1 / max(1, 31 - 10$(EU28(allCy) or sameas(allCy,"USA") or sameas(allCy,"JPN") or sameas(allCy,"CAZ")) - ord(YTIME) + 1))
-           $((sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH")) and ord(YTIME) >= 17))
+           $((sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH") or sameas(TSTEAM,"TSTE2LGN") or sameas(TSTEAM,"TSTE2OSL")) and ord(YTIME) >= 17))
 $endIf.coalPhaseOut
     ;
 
@@ -117,14 +117,14 @@ Q09GapShareSte(allCy,TSTEAM,YTIME)$(TIME(YTIME)$runCy(allCy)) ..
         =E=
     !!i04MatFacPlaAvailCap(allCy,TSTEAM,YTIME) *
 $ifThen.coalPhaseOut %coalPhaseOut% == on
-*' Coal phase-out (coalPhaseOut in main.gms): no new coal CHP plants from 2026.
-    (1 - 1$((sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH")) and ord(YTIME) >= 17)) *
+*' Coal phase-out (coalPhaseOut in main.gms): no new coal CHP or coal heat-only plants from 2026.
+    (1 - 1$((sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH") or sameas(TSTEAM,"TSTE2LGN") or sameas(TSTEAM,"TSTE2OSL")) and ord(YTIME) >= 17)) *
 $endIf.coalPhaseOut
     V09CostProdSte(allCy,TSTEAM,YTIME-1) ** (-2) /
     SUM(TSTEAM2,
       !!i04MatFacPlaAvailCap(allCy,TSTEAM2,YTIME) *
 $ifThen.coalPhaseOut %coalPhaseOut% == on
-      (1 - 1$((sameas(TSTEAM2,"TSTE1AL") or sameas(TSTEAM2,"TSTE1AH")) and ord(YTIME) >= 17)) *
+      (1 - 1$((sameas(TSTEAM2,"TSTE1AL") or sameas(TSTEAM2,"TSTE1AH") or sameas(TSTEAM2,"TSTE2LGN") or sameas(TSTEAM2,"TSTE2OSL")) and ord(YTIME) >= 17)) *
 $endIf.coalPhaseOut
       V09CostProdSte(allCy,TSTEAM2,YTIME-1) ** (-2)
     );

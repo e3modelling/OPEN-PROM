@@ -242,7 +242,7 @@ $if not set methanePledge $setglobal methanePledge off
 *' *** 2026, and the existing unabated fleet retires linearly from 2026 to zero by 2030 in the EU and OECD regions
 *' *** and by 2040 in all other regions. A region counts as EU/OECD only if all its countries are EU or OECD members
 *' *** (EU28, USA, JPN, CAZ). Mixed regions (e.g. NEU, OAS, LAM, MEA) get 2040. Coal plants with CCS, including
-*' *** retrofits, stay allowed. Coal CHP plants (module 09) follow the same schedule; coal district-heating plants (heat only) are not covered. off = no phase-out.
+*' *** retrofits, stay allowed. Coal CHP and coal heat-only (district heating) plants (module 09) follow the same schedule. off = no phase-out.
 $if not set coalPhaseOut $setglobal coalPhaseOut off
 
 *' *** H2 consumer price subsidy: fraction of the unsubsidised H2F price removed in 2050, ramped linearly from 0 in 2025 (first step 2026)
