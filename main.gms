@@ -245,9 +245,12 @@ $if not set methanePledge $setglobal methanePledge off
 *' *** retrofits, stay allowed. Coal CHP and coal heat-only (district heating) plants (module 09) follow the same schedule. off = no phase-out.
 $if not set coalPhaseOut $setglobal coalPhaseOut off
 
-*' *** H2 consumer price subsidy: fraction of the unsubsidised H2F price removed in 2050, ramped linearly from 0 in 2025 (first step 2026)
-*' *** and held after 2050. Applies to every H2F consumer (module 08). Zero disables the subsidy.
+*' *** H2 consumer price subsidy: fraction of the unsubsidised H2F price removed (in 2050 with the ramp, see h2SubsidyRamp)
+*' *** and held after. Applies to every H2F consumer (module 08). Zero disables the subsidy.
 $if not set h2PriceSubsidy $setglobal h2PriceSubsidy 0
+*' *** h2SubsidyRamp: on = the H2 consumer price subsidy ramps linearly to its value in 2050; off = full value from 2026;
+*' *** steps = five-year steps of one fifth each (2026-2030, 2031-2035, ...), full value from 2046.
+$if not set h2SubsidyRamp $setglobal h2SubsidyRamp on
 *' *** Clean H2 production credit: h2ProdCredit in US$2015 per kg H2 from 2026 for every production route except unabated gas
 *' *** and coal (gsr, cgf), i.e. electrolysis, reforming/gasification with CCS and biomass gasification (module 05). It can
 *' *** cover at most 80% of the production cost. Lower production costs pass through to the H2 consumer price. Zero disables it.
@@ -258,9 +261,11 @@ $if not set h2ProdCredit $setglobal h2ProdCredit 0
 *' *** (column gams_flags.<lever>); the values below apply only when the flag is not given.
 *' *** Climate policy costs (US$2015/tCO2, from 2026, on top of the carbon price; 0 = off):
 *' *** costLightInd on fossil fuels in light industry (FD, EN, TX, OI; module 08),
-*' *** costHeavyInd on uncaptured CO2 in heavy industry (IS, NF, CH, BM, PP, OE; module 02; CCS pays only on its uncaptured part).
+*' *** costHeavyInd on uncaptured CO2 in heavy industry (IS, NF, CH, BM, PP, OE; module 02; CCS pays only on its uncaptured part),
+*' *** costSteam on uncaptured CO2 from steam/heat production in CHP and heat-only plants (module 09; also in their capture decision).
 $if not set costLightInd $setglobal costLightInd 0
 $if not set costHeavyInd $setglobal costHeavyInd 0
+$if not set costSteam $setglobal costSteam 0
 *' *** Heat-pump capital cost subsidy in buildings (HOU, SE) from 2026, as a fraction of the capex (0.5 = 50%; 0 = off).
 $if not set hpSubsidy $setglobal hpSubsidy 0
 
@@ -327,10 +332,11 @@ $if not set scrapFossilPower $setglobal scrapFossilPower 0
 *' *** CO2 storage (module 06): ccsStorageSubsidy = fraction of the CO2 transport and storage cost paid by the state
 *' *** (1 = storage free for every CCS user: industry, power, heat, H2, DAC). The storage tax is not subsidised.
 $if not set ccsStorageSubsidy $setglobal ccsStorageSubsidy 0
-*' *** Bioenergy (module 08): bioPriceCut = consumer subsidy on biofuels, as a fraction of the end-use price: liquid biofuels
-*' *** (BGSL, BGDO, BKRS, BGAS) in transport, where their blend share responds to price, and solid biomass (BMSWAS) in all
-*' *** demand sectors (biomass boilers in industry and buildings). Power, heat and H2 production pay the full biomass price
-*' *** (biomass power is supported by capexSubBECCS and cdrPayBECCS).
+*' *** Bioenergy (module 08): bioPriceCut = consumer subsidy on biofuels from 2026. Solid biomass (BMSWAS) in all demand
+*' *** sectors: this fraction of the market price, while the sustainability tax (biomassReferenceEJ) is paid in full.
+*' *** Liquid biofuels (BGSL, BGDO, BKRS, BGAS) in transport: a fixed amount per toe, this fraction of the base-year price,
+*' *** so later price increases, including the tax, are paid in full. Power, heat and H2 production pay the full biomass
+*' *** price (biomass power is supported by capexSubBECCS and cdrPayBECCS).
 $if not set bioPriceCut $setglobal bioPriceCut 0
 
 $if not "%methanePledge%" == "on" $if not "%methanePledge%" == "off" $abort "methanePledge must be on or off."
@@ -338,9 +344,11 @@ $if not "%coalPhaseOut%" == "on" $if not "%coalPhaseOut%" == "off" $abort "coalP
 $if "%coalPhaseOut%" == "on" $if "%Calibration%" == "MatCalibration" $abort "coalPhaseOut cannot be used during maturity calibration."
 $ifE %h2PriceSubsidy%<0 $abort "h2PriceSubsidy must be a fraction in [0, 1); zero disables the subsidy."
 $ifE %h2PriceSubsidy%>=1 $abort "h2PriceSubsidy must be a fraction in [0, 1); zero disables the subsidy."
+$if not "%h2SubsidyRamp%" == "on" $if not "%h2SubsidyRamp%" == "off" $if not "%h2SubsidyRamp%" == "steps" $abort "h2SubsidyRamp must be on, off or steps."
 $ifE %h2ProdCredit%<0 $abort "h2ProdCredit must be non-negative (US$2015/kg H2); zero disables it."
 $ifE %costLightInd%<0 $abort "costLightInd must be non-negative (US$2015/tCO2); zero disables it."
 $ifE %costHeavyInd%<0 $abort "costHeavyInd must be non-negative (US$2015/tCO2); zero disables it."
+$ifE %costSteam%<0 $abort "costSteam must be non-negative (US$2015/tCO2); zero disables it."
 $ifE %hpSubsidy%<0 $abort "hpSubsidy must be a fraction in [0, 1); zero disables it."
 $ifE %hpSubsidy%>=1 $abort "hpSubsidy must be a fraction in [0, 1); zero disables it."
 $ifE %evSubsidyPC%<0 $abort "evSubsidyPC must be non-negative (kUS$2015 per car); zero disables it."
@@ -382,8 +390,8 @@ $ifE %costSubWindOff%>=1 $abort "costSubWindOff must be a fraction in [0, 1); ze
 $ifE %capexSubBECCS%<0 $abort "capexSubBECCS must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubBECCS%>=1 $abort "capexSubBECCS must be a fraction in [0, 1); zero disables it."
 $ifE %cdrPayBECCS%<0 $abort "cdrPayBECCS must be non-negative (US$2015/tCO2); zero disables it."
-$ifE %bioPriceCut%<0 $abort "bioPriceCut must be a fraction in [0, 1); zero disables it."
-$ifE %bioPriceCut%>=1 $abort "bioPriceCut must be a fraction in [0, 1); zero disables it."
+$ifE %bioPriceCut%<0 $abort "bioPriceCut must be a fraction in [0, 0.8]; zero disables it."
+$ifE %bioPriceCut%>0.8 $abort "bioPriceCut must be a fraction in [0, 0.8]; a fixed subsidy above 80% of the base-year price could turn liquid biofuel prices negative."
 $ifE %prodSubRES%<0 $abort "prodSubRES must be non-negative (US$2015/MWh); zero disables it."
 $ifE %scrapFossilPower%<0 $abort "scrapFossilPower must be a fraction in [0, 0.5]; zero disables it."
 $ifE %scrapFossilPower%>0.5 $abort "scrapFossilPower must be a fraction in [0, 0.5]; zero disables it."
