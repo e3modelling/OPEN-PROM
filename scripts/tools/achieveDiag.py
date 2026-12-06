@@ -96,8 +96,11 @@ BRIEF = {
 
 
 def find_run(runs, fragment):
-    """Newest run whose folder name contains fragment (case-insensitive)."""
-    hits = [r for r in runs if fragment.lower() in r.name.lower()]
+    """Newest run whose name (without timestamp) equals fragment, else newest whose folder name contains it
+    (case-insensitive). So "Bioenergy-Policy-v2" picks the v2 run, not "Bioenergy-Policy-v2-fb"."""
+    exact = [r for r in runs if short_name(r).lower().endswith(fragment.lower())
+             and (len(short_name(r)) == len(fragment) or short_name(r)[-len(fragment) - 1] in "-_")]
+    hits = exact or [r for r in runs if fragment.lower() in r.name.lower()]
     if not hits:
         sys.exit(f"No run folder name contains '{fragment}'")
     return hits[-1]
