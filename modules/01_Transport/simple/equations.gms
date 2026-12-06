@@ -319,7 +319,40 @@ Q01ShareBlend(allCy,TRANSE,EFS,YTIME)$(TIME(YTIME)$SECtoEF(TRANSE,EFS)$runCy(all
     i01calibweibul(allCy,TRANSE,EFS,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS,YTIME-1) + 1e-6) ** (-2) /
     SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
       i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2)
-    );
+    )
+$ifThenE.safMandate %safMandate%>0
+*' SAF blending mandate (safMandate in main.gms): minimum biokerosene share M in the aviation kerosene blend (PA, BAV),
+*' rising linearly from 0 in 2025 (ord(YTIME) = 16) to safMandate in 2050 (ord(YTIME) = 41) and held after.
+*' Where the price-driven share L is below M, biokerosene gets max(0, M - L) more and kerosene the same amount less,
+*' so the two shares still sum to 1. The blend has only KRS and BKRS, so kerosene's L is 1 - L(BKRS).
+    + (
+        (%safMandate% * min(1, max(0, (ord(YTIME) - 16) / (41 - 16))) -
+         i01calibweibul(allCy,TRANSE,EFS,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS,YTIME-1) + 1e-6) ** (-2) /
+         SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
+           i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2))
+        ) +
+        sqrt(sqr(
+          %safMandate% * min(1, max(0, (ord(YTIME) - 16) / (41 - 16))) -
+          i01calibweibul(allCy,TRANSE,EFS,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS,YTIME-1) + 1e-6) ** (-2) /
+          SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
+            i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2))
+        ))
+      )$((sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) and sameas(EFS,"BKRS")) / 2
+    - (
+        (i01calibweibul(allCy,TRANSE,EFS,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS,YTIME-1) + 1e-6) ** (-2) /
+         SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
+           i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2)) -
+         1 + %safMandate% * min(1, max(0, (ord(YTIME) - 16) / (41 - 16)))
+        ) +
+        sqrt(sqr(
+          i01calibweibul(allCy,TRANSE,EFS,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS,YTIME-1) + 1e-6) ** (-2) /
+          SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
+            i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2)) -
+          1 + %safMandate% * min(1, max(0, (ord(YTIME) - 16) / (41 - 16)))
+        ))
+      )$((sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) and sameas(EFS,"KRS")) / 2
+$endIf.safMandate
+    ;
 
 $ontext
     (

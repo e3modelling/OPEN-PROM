@@ -70,7 +70,9 @@ $endIf.prodSubRES
     ;
 
 *' Compute the variable cost of each power plant technology for every region,
-*' By utilizing the gross cost, fuel prices, CO2 emission factors & capture, and plant efficiency. 
+*' By utilizing the gross cost, fuel prices, CO2 emission factors & capture, and plant efficiency.
+*' Captured biogenic CO2 (BECCS) earns the carbon price plus the carbon-removal payment cdrPayBECCS (main.gms, US$2015/tCO2)
+*' from 2026. The cost stays non-negative through the max(.,0) form below; Q04CO2CaptRate sees the same payment for ATHBMSCCS.
 Q04CostVarTech(allCy,PGALL,YTIME)$(time(YTIME) $runCy(allCy))..
     V04CostVarTech(allCy,PGALL,YTIME)
         =E=
@@ -82,7 +84,7 @@ Q04CostVarTech(allCy,PGALL,YTIME)$(time(YTIME) $runCy(allCy))..
             VmPriceFuelSubsecCarVal(allCy,"PG",PGEF,YTIME) +
             V04CO2CaptRate(allCy,PGALL,YTIME) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 * (imCo2EmiFac(allCy,"PG",PGEF,YTIME) + 4.17$sameas("BMSWAS", PGEF)) +
             (1-V04CO2CaptRate(allCy,PGALL,YTIME)) * 1e-3 * imCo2EmiFac(allCy,"PG",PGEF,YTIME) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) -
-            V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME))
+            V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * (sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(ord(YTIME) >= 17))
           ) * smTWhToMtoe / imPlantEffByType(allCy,PGALL,"effELC",YTIME)
         ) +
         SQRT(SQR(
@@ -93,7 +95,7 @@ Q04CostVarTech(allCy,PGALL,YTIME)$(time(YTIME) $runCy(allCy))..
               VmPriceFuelSubsecCarVal(allCy,"PG",PGEF,YTIME) +
               V04CO2CaptRate(allCy,PGALL,YTIME) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 * (imCo2EmiFac(allCy,"PG",PGEF,YTIME) + 4.17$sameas("BMSWAS", PGEF)) +
               (1-V04CO2CaptRate(allCy,PGALL,YTIME)) * 1e-3 * imCo2EmiFac(allCy,"PG",PGEF,YTIME) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) -
-              V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME))
+              V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * (sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(ord(YTIME) >= 17))
             ) * smTWhToMtoe / imPlantEffByType(allCy,PGALL,"effELC",YTIME)
           )
         ))
@@ -298,9 +300,9 @@ Q04CO2CaptRate(allCy,PGALL,YTIME)$(TIME(YTIME) $(runCy(allCy)))..
     (1 + 
       EXP(20 * (
         ([VmCstCO2SeqCsts(allCy,YTIME) /
-        (sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME)) + 1)] + 2 -
+        (sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(sameas(PGALL,"ATHBMSCCS") and ord(YTIME) >= 17) + 1)] + 2 -
         [SQRT(SQR([VmCstCO2SeqCsts(allCy,YTIME) /
-        (sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME)) + 1)] - 2))])/2
+        (sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(sameas(PGALL,"ATHBMSCCS") and ord(YTIME) >= 17) + 1)] - 2))])/2
         -1.1)
       )
     );

@@ -40,8 +40,16 @@ Q02RemEquipCapTechSubsec(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(SECTTECH(DSBS,ITE
 Q02RatioRem(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(SECTTECH(DSBS,ITECH) and (INDDOM(DSBS) or NENSE(DSBS)))$runCy(allCy))..
     V02RatioRem(allCy,DSBS,ITECH,YTIME) 
         =E=
-    (1 - 1/VmLft(allCy,DSBS,ITECH,YTIME)) * 
-    (1 - V02PremScrpIndu(allCy,DSBS,ITECH,YTIME));
+    (1 - 1/VmLft(allCy,DSBS,ITECH,YTIME)) *
+    (1 - V02PremScrpIndu(allCy,DSBS,ITECH,YTIME))
+*' Phase-out of fossil equipment in industry (main.gms) from 2026: this fraction of the remaining unabated fossil stock
+*' (fuel with a CO2 emission factor, not CCS) retires each year on top of normal and premature scrapping:
+*' retireFossilLightInd in FD, EN, TX, OI and retireFossilHeavyInd in IS, NF, CH, BM, PP, OE.
+    * (1 - (
+             %retireFossilLightInd%$(sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) +
+             %retireFossilHeavyInd%$(sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE"))
+           )$(not CCSTECH(ITECH) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(allCy,DSBS,EF,YTIME)) and ord(YTIME) >= 17))
+    ;
 
 Q02PremScrpIndu(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(SECTTECH(DSBS,ITECH) and (INDDOM(DSBS) or NENSE(DSBS)))$runCy(allCy))..
     V02PremScrpIndu(allCy,DSBS,ITECH,YTIME)
