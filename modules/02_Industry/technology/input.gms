@@ -23,16 +23,13 @@ $ondelim
 $include"./iScaleEndogScrap.csv"
 $offdelim
 ;
-*' Industry and buildings: scrapping of non-electric technologies; scrapNonElecInd in main.gms
-i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and INDDOM(DSBS) and not (sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP"))) = %scrapNonElecInd%*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
-*' Light industry (FD, EN, TX, OI): extra scrapping of fossil technologies (fuel with a CO2 emission factor); scrapFossilLightInd in main.gms
-i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = %scrapFossilLightInd%*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
-*' Heavy industry (IS, NF, CH, BM, PP, OE): extra scrapping of unabated fossil technologies (fuel with a CO2 emission factor, not CCS); scrapFossilHeavyInd in main.gms
-i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE")) and not CCSTECH(ITECH) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = %scrapFossilHeavyInd%*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
-*' Buildings (HOU, SE): extra scrapping of fossil technologies (fuel with a CO2 emission factor); scrapFossilBldg in main.gms
-i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME)$(not DATAY(YTIME) and (sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) = %scrapFossilBldg%*i02ScaleEndogScrap(runCy, DSBS, ITECH, YTIME);
-*' Buildings (HOU, SE): heat-pump capex subsidy from 2025; hpSubsidy in main.gms
-imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and ord(YTIME) >= 16) = (1 - %hpSubsidy%)*imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME);
+*' Buildings (HOU, SE): heat-pump capex subsidy from 2026; hpSubsidy in main.gms
+imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and ord(YTIME) >= 17) = (1 - %hpSubsidy%)*imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME);
+*' Industry (all INDSE subsectors): capital cost subsidies from 2026 for electric technologies (capexSubIndElec),
+*' hydrogen (capexSubIndH2) and fossil technologies with CCS (capexSubIndCCS); fractions of the capex in main.gms
+imCapCostTech(runCy,INDSE,ITECH,YTIME)$((sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17) = (1 - %capexSubIndElec%)*imCapCostTech(runCy,INDSE,ITECH,YTIME);
+imCapCostTech(runCy,INDSE,"TH2F",YTIME)$(ord(YTIME) >= 17) = (1 - %capexSubIndH2%)*imCapCostTech(runCy,INDSE,"TH2F",YTIME);
+imCapCostTech(runCy,INDSE,ITECH,YTIME)$(CCSTECH(ITECH) and ord(YTIME) >= 17) = (1 - %capexSubIndCCS%)*imCapCostTech(runCy,INDSE,ITECH,YTIME);
 *---
 table i02CalibUsefulEnergy(allCy,DSBS,YTIME)      "Calibration parameter for useful energy (1)"
 $ondelim

@@ -52,9 +52,21 @@ $endif.curves
 Q04CostCapTech(allCy,PGALL,YTIME)$(time(YTIME) $runCy(allCy))..
     V04CostCapTech(allCy,PGALL,YTIME) 
         =E=
-    V04CapexRESRate(allCy,PGALL,YTIME) * V04CapexFixCostPG(allCy,PGALL,YTIME) / 
+    V04CapexRESRate(allCy,PGALL,YTIME) * V04CapexFixCostPG(allCy,PGALL,YTIME) /
     (i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME) * 1000)
  !!#UPT   * (imCostCapTechDisc(YTIME)$(sameas(PGALL,"ATHBMSCCS")) + 1$(not sameas(PGALL,"ATHBMSCCS")))
+$ifThenE.prodSubRES %prodSubRES%>0
+*' Production subsidy for solar and wind (prodSubRES in main.gms, US$2015/MWh = 1e-3 kUS$2015/MWh) from 2026,
+*' capped smoothly at 80% of the capital cost per MWh: min(s, 0.8*cost) = (s + 0.8*cost - |s - 0.8*cost|) / 2.
+    - (
+        %prodSubRES% * 1e-3 +
+        0.8 * V04CapexRESRate(allCy,PGALL,YTIME) * V04CapexFixCostPG(allCy,PGALL,YTIME) / (i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME) * 1000) -
+        sqrt(sqr(
+          %prodSubRES% * 1e-3 -
+          0.8 * V04CapexRESRate(allCy,PGALL,YTIME) * V04CapexFixCostPG(allCy,PGALL,YTIME) / (i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME) * 1000)
+        ))
+      )$(PGRENSW(PGALL) and ord(YTIME) >= 17) / 2
+$endIf.prodSubRES
     ;
 
 *' Compute the variable cost of each power plant technology for every region,
@@ -324,8 +336,10 @@ Q04ScrpRate(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V04CCSRetroFit(allCy,PGALL,YTIME)
 $ifThen.coalPhaseOut %coalPhaseOut% == on
     * (1 - (1 / max(1, 31 - 10$(EU28(allCy) or sameas(allCy,"USA") or sameas(allCy,"JPN") or sameas(allCy,"CAZ")) - ord(YTIME) + 1))
-           $(sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN")))
+           $((sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN")) and ord(YTIME) >= 17))
 $endIf.coalPhaseOut
+*' Extra retirement of unabated fossil plants (scrapFossilPower in main.gms, fraction of the fleet per year) from 2026
+    * (1 - %scrapFossilPower%$((sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN") or sameas(PGALL,"ATHGAS") or sameas(PGALL,"ATHOIL")) and ord(YTIME) >= 17))
     ;
 
 

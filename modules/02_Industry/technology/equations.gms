@@ -114,8 +114,8 @@ Q02VarCostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS)
         (1-imCO2CaptRateIndustry(allCy,ITECH,YTIME)) * 1e-3 * imCo2EmiFac(allCy,DSBS,EF,YTIME)  *
         (
           sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME))
-*' Heavy-industry climate policy cost (costHeavyInd in main.gms, US$/tCO2) on IS, NF, CH, BM, PP, OE from 2025, paid only on uncaptured CO2
-          + %costHeavyInd%$((sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE")) and ord(YTIME) >= 16)
+*' Heavy-industry climate policy cost (costHeavyInd in main.gms, US$/tCO2) on IS, NF, CH, BM, PP, OE from 2026, paid only on uncaptured CO2
+          + %costHeavyInd%$((sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE")) and ord(YTIME) >= 17)
         )
       )
     ) +
@@ -134,12 +134,24 @@ Q02CostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS))$S
 *' cumulative distribution function of consumer size groups, number of consumers, technology cost, distribution function of consumer
 *' size groups, and technology sorting.
 Q02ShareTechNewEquipUseful(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME) $SECTTECH(DSBS,ITECH)$(INDDOM(DSBS) or NENSE(DSBS)) $runCy(allCy))..
-    V02ShareTechNewEquipUseful(allCy,DSBS,ITECH,YTIME) 
+    V02ShareTechNewEquipUseful(allCy,DSBS,ITECH,YTIME)
         =E=
     imMatrFactor(allCy,DSBS,ITECH,YTIME) *
+$ifThenE.fossilBan (%fossilBanBldg%>0)or(%fossilBanLightInd%>0)
+*' No new fossil equipment (fuel with a CO2 emission factor, not CCS) in buildings (HOU, SE) from fossilBanBldg and in
+*' light industry (FD, EN, TX, OI) from fossilBanLightInd (years in main.gms; ord(YTIME) = year - 2009 for the 2010 start).
+    (1 - 1$((not CCSTECH(ITECH)) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(allCy,DSBS,EF,YTIME)) and
+            (((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and %fossilBanBldg% > 0 and ord(YTIME) >= %fossilBanBldg% - 2009) or
+             ((sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) and %fossilBanLightInd% > 0 and ord(YTIME) >= %fossilBanLightInd% - 2009)))) *
+$endIf.fossilBan
     V02CostTech(allCy,DSBS,ITECH,YTIME-1) ** (-i02ElaSub(allCy,DSBS)) /
     sum(ITECH2$SECTTECH(DSBS,ITECH2),
       imMatrFactor(allCy,DSBS,ITECH2,YTIME) *
+$ifThenE.fossilBan2 (%fossilBanBldg%>0)or(%fossilBanLightInd%>0)
+      (1 - 1$((not CCSTECH(ITECH2)) and sum(EF$ITECHtoEF(ITECH2,EF), imCo2EmiFac(allCy,DSBS,EF,YTIME)) and
+              (((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and %fossilBanBldg% > 0 and ord(YTIME) >= %fossilBanBldg% - 2009) or
+               ((sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) and %fossilBanLightInd% > 0 and ord(YTIME) >= %fossilBanLightInd% - 2009)))) *
+$endIf.fossilBan2
       V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))
     );
 

@@ -56,11 +56,16 @@ Q06CaptCummCO2(allCy,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
 *' The shared storage tax is then added once. A zero ccsStorageReferenceGtCO2 disables
 *' the tax, not the physical storage-cost curve.
 Q06CstCO2SeqCsts(allCy,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
-    VmCstCO2SeqCsts(allCy,YTIME) 
+    VmCstCO2SeqCsts(allCy,YTIME)
         =E=
-   i06CO2SeqData("seq_min") + 
+*' CO2 storage subsidy (ccsStorageSubsidy in main.gms) from 2026: the state pays this fraction of the physical
+*' transport and storage cost; the storage tax is not subsidised. The cost stays non-negative, as the cost shares need.
+   (1 - %ccsStorageSubsidy%$(ord(YTIME) >= 17)) *
+   (
+   i06CO2SeqData("seq_min") +
    (i06CO2SeqData("seq_max") - i06CO2SeqData("seq_min")) / 2 *
-   (1+tanh(i06CO2SeqData("sig_a") / (i06CO2SeqData("sig_b") * i06CO2SeqData("seq_max")) * (V06CaptCummCO2Glob.L(YTIME-1) * 1e-3 - i06CO2SeqData("sig_b") * i06CO2SeqData("seq_max")))) +
+   (1+tanh(i06CO2SeqData("sig_a") / (i06CO2SeqData("sig_b") * i06CO2SeqData("seq_max")) * (V06CaptCummCO2Glob.L(YTIME-1) * 1e-3 - i06CO2SeqData("sig_b") * i06CO2SeqData("seq_max"))))
+   ) +
    i06CCSAvailabilityCostAdder(YTIME);
 
 *' The equation calculates the CAPEX of each CDR technology, as it's affected by a learning curve ($/tCO2).

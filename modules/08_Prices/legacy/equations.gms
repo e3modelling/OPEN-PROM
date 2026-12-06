@@ -102,6 +102,10 @@ $ifThenE.h2Subsidy %h2PriceSubsidy%>0
 *' H2F subsidy (h2PriceSubsidy in main.gms; same factor as in Q08PriceFuelSubsecCarVal): transport technology costs read this price.
     (1 + ((1 - i08SubsH2Shr(YTIME)) / (1 - i08SubsH2Shr(YTIME-1)) - 1)$sameas("H2F",EFS)) *
 $endIf.h2Subsidy
+*' End-use price cuts (same factors as in Q08PriceFuelSubsecCarVal): applied once in 2025 (ord(YTIME) = 17) and carried
+*' forward by the lagged price. transpPriceCut on electricity and hydrogen in transport, safSubsidy on biokerosene in aviation.
+    (1 - %transpPriceCut%$(TRANSE(DSBS) and (sameas(EFS,"ELC") or sameas(EFS,"H2F")) and ord(YTIME) = 17)
+       - %safSubsidy%$((sameas(DSBS,"PA") or sameas(DSBS,"BAV")) and sameas(EFS,"BKRS") and ord(YTIME) = 17)) *
     (1 + ((V08PricePrimary(allCy,EFS,YTIME) / V08PricePrimary(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) - 1)$PRIM_PRICES(EFS));
 
 Q08PriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME)$(SECtoEF(SBS,EFS) $(not sameas("CRO",EFS))
@@ -119,6 +123,13 @@ $ifThenE.h2Subsidy %h2PriceSubsidy%>0
 *' in the lagged price. The price then equals (1 - i08SubsH2Shr) times the unsubsidised price.
     (1 + ((1 - i08SubsH2Shr(YTIME)) / (1 - i08SubsH2Shr(YTIME-1)) - 1)$sameas("H2F",EFS)) *
 $endIf.h2Subsidy
+*' End-use price cuts (main.gms), applied once in 2025 (ord(YTIME) = 17) and carried forward by the lagged price:
+*' transpPriceCut on electricity and hydrogen in transport, safSubsidy on biokerosene in aviation,
+*' elecPriceCutInd on electricity in industry, elecPriceCutBldg on electricity in buildings.
+    (1 - %transpPriceCut%$(TRANS1(SBS) and (sameas(EFS,"ELC") or sameas(EFS,"H2F")) and ord(YTIME) = 17)
+       - %safSubsidy%$((sameas(SBS,"PA") or sameas(SBS,"BAV")) and sameas(EFS,"BKRS") and ord(YTIME) = 17)
+       - %elecPriceCutInd%$(INDSE1(SBS) and sameas(EFS,"ELC") and ord(YTIME) = 17)
+       - %elecPriceCutBldg%$(DOMSE1(SBS) and sameas(EFS,"ELC") and ord(YTIME) = 17)) *
     (1 + (VmCostAvgProdSte(allCy,YTIME-1) / VmCostAvgProdSte(allCy,YTIME-2) - 1)$sameas("STE",EFS)) *
     (1 + (V08BmswasPriceFactor(allCy,YTIME) ** i08PriceTransElast(EFS,"BMSWAS") - 1)$BIOFUELS(EFS)) *
     (1 + ((VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME) / VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME-1)) ** i08PriceTransElast(EFS,"CRO") - 1)$sameas("NGS",EFS)) *
@@ -174,8 +185,12 @@ Q08PriceCarbon(allCy,SBS,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
      =E=
     1e-3 * (
       VmCarVal(allCy,"TRADE",YTIME)$(INDSE1(SBS) or ((DOMSE1(SBS) or TRANS1(SBS) or BUN(SBS) or sameas("AG",SBS)) and ord(YTIME) > 17))
-*' Light-industry climate policy cost (costLightInd in main.gms, US$/tCO2) on FD, EN, TX, OI from 2025
-      + %costLightInd%$((sameas(SBS,"FD") or sameas(SBS,"EN") or sameas(SBS,"TX") or sameas(SBS,"OI")) and ord(YTIME) >= 16)
+*' Light-industry climate policy cost (costLightInd in main.gms, US$/tCO2) on FD, EN, TX, OI from 2026
+      + %costLightInd%$((sameas(SBS,"FD") or sameas(SBS,"EN") or sameas(SBS,"TX") or sameas(SBS,"OI")) and ord(YTIME) >= 17)
+*' Road-transport climate policy cost (costTransp in main.gms, US$/tCO2) on PC, PB, GU from 2026
+      + %costTransp%$((sameas(SBS,"PC") or sameas(SBS,"PB") or sameas(SBS,"GU")) and ord(YTIME) >= 17)
+*' Buildings climate policy cost (costBldg in main.gms, US$/tCO2) on HOU, SE from 2026
+      + %costBldg%$((sameas(SBS,"HOU") or sameas(SBS,"SE")) and ord(YTIME) >= 17)
     ) * imFactorEmissEnergyCO2(allCy,SBS,EFS);
 
 *' The equation calculates the average fuel price per subsector. These average prices are used to further compute electricity prices in industry

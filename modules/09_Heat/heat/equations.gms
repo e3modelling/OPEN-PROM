@@ -23,10 +23,10 @@ Q09ScrapRate(allCy,TSTEAM,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     1 - (1 - 1 / i09ProdLftSte(TSTEAM)) *
     V09ScrapRatePremature(allCy,TSTEAM,YTIME)
 $ifThen.coalPhaseOut %coalPhaseOut% == on
-*' Coal phase-out (coalPhaseOut in main.gms): coal CHP plants (power generation) retire linearly to zero by 2030
+*' Coal phase-out (coalPhaseOut in main.gms): coal CHP plants (power generation) retire linearly from 2026 to zero by 2030
 *' in EU/OECD regions and by 2040 elsewhere, as the coal power plants in Q04ScrpRate.
     * (1 - (1 / max(1, 31 - 10$(EU28(allCy) or sameas(allCy,"USA") or sameas(allCy,"JPN") or sameas(allCy,"CAZ")) - ord(YTIME) + 1))
-           $(sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH")))
+           $((sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH")) and ord(YTIME) >= 17))
 $endIf.coalPhaseOut
     ;
 
@@ -69,12 +69,7 @@ Q09CostVarProdSte(allCy,TSTEAM,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
       (
         VmPriceFuelSubsecCarVal(allCy,"STEAMP",EFS,YTIME) +
         V09CaptRateSte(allCy,TSTEAM,YTIME) * (imCo2EmiFac(allCy,"STEAMP",EFS,YTIME) + 4.17$(sameas("BMSWAS", EFS))) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 +
-        (1-V09CaptRateSte(allCy,TSTEAM,YTIME)) * 1e-3 * (imCo2EmiFac(allCy,"STEAMP",EFS,YTIME)) *
-        (
-          sum(NAP$NAPtoALLSBS(NAP,"STEAMP"),VmCarVal(allCy,NAP,YTIME))
-*' Steam/heat production climate policy cost (costSteam in main.gms, US$/tCO2) from 2025, paid only on uncaptured CO2
-          + %costSteam%$(ord(YTIME) >= 16)
-        )
+        (1-V09CaptRateSte(allCy,TSTEAM,YTIME)) * 1e-3 * (imCo2EmiFac(allCy,"STEAMP",EFS,YTIME)) * sum(NAP$NAPtoALLSBS(NAP,"STEAMP"),VmCarVal(allCy,NAP,YTIME))
       )
     ) / SUM(STECH$sameas(STECH,TSTEAM),imPlantEffByType(allCy,STECH,"effHeat","%fBaseY%")) + !!i09EffSteThrm(TSTEAM,YTIME) +
     i09CostVOMSteProd(TSTEAM,YTIME) * 1e-3 -!!/ smTWhToMtoe / SUM(TCHP$sameas(TCHP,TSTEAM),VmPriceElecInd(allCy,TCHP,YTIME)) -
@@ -122,14 +117,14 @@ Q09GapShareSte(allCy,TSTEAM,YTIME)$(TIME(YTIME)$runCy(allCy)) ..
         =E=
     !!i04MatFacPlaAvailCap(allCy,TSTEAM,YTIME) *
 $ifThen.coalPhaseOut %coalPhaseOut% == on
-*' Coal phase-out (coalPhaseOut in main.gms): no new coal CHP plants.
-    (1 - 1$(sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH"))) *
+*' Coal phase-out (coalPhaseOut in main.gms): no new coal CHP plants from 2026.
+    (1 - 1$((sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH")) and ord(YTIME) >= 17)) *
 $endIf.coalPhaseOut
     V09CostProdSte(allCy,TSTEAM,YTIME-1) ** (-2) /
     SUM(TSTEAM2,
       !!i04MatFacPlaAvailCap(allCy,TSTEAM2,YTIME) *
 $ifThen.coalPhaseOut %coalPhaseOut% == on
-      (1 - 1$(sameas(TSTEAM2,"TSTE1AL") or sameas(TSTEAM2,"TSTE1AH"))) *
+      (1 - 1$((sameas(TSTEAM2,"TSTE1AL") or sameas(TSTEAM2,"TSTE1AH")) and ord(YTIME) >= 17)) *
 $endIf.coalPhaseOut
       V09CostProdSte(allCy,TSTEAM2,YTIME-1) ** (-2)
     );

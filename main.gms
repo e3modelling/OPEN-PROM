@@ -234,64 +234,125 @@ $setglobal biomassReferenceEJ 150
 $setglobal ccsStorageReferenceGtCO2 1445
 
 *' *** Global Methane Pledge: on = CH4 MAC curves are unlocked step by step, from the cheapest
-*' *** in the base year to the full curve in 2030 (the deepest cut the MAC data allow).
+*' *** in the base year to the full curve in 2030 (the deepest cut the MAC data allow). CH4 abatement is solved from 2027.
 *' *** N2O and F-gases keep the exogenous carbon price. off = CH4 sees the carbon price only.
-$setglobal methanePledge off
+$if not set methanePledge $setglobal methanePledge off
 
-*' *** Coal phase-out (Powering Past Coal Alliance): on = no new unabated coal power plants (ATHCOAL, ATHLGN) from the
-*' *** first model year, and the existing unabated fleet retires linearly to zero by 2030 in the EU and OECD regions
+*' *** Coal phase-out (Powering Past Coal Alliance): on = no new unabated coal power plants (ATHCOAL, ATHLGN) from
+*' *** 2026, and the existing unabated fleet retires linearly from 2026 to zero by 2030 in the EU and OECD regions
 *' *** and by 2040 in all other regions. A region counts as EU/OECD only if all its countries are EU or OECD members
 *' *** (EU28, USA, JPN, CAZ). Mixed regions (e.g. NEU, OAS, LAM, MEA) get 2040. Coal plants with CCS, including
 *' *** retrofits, stay allowed. Coal CHP plants (module 09) follow the same schedule; coal district-heating plants (heat only) are not covered. off = no phase-out.
-$setglobal coalPhaseOut off
+$if not set coalPhaseOut $setglobal coalPhaseOut off
 
-*' *** H2 consumer price subsidy: fraction of the unsubsidised H2F price removed in 2050, ramped linearly from the base year
+*' *** H2 consumer price subsidy: fraction of the unsubsidised H2F price removed in 2050, ramped linearly from 0 in 2025 (first step 2026)
 *' *** and held after 2050. Applies to every H2F consumer (module 08). Zero disables the subsidy.
-$setglobal h2PriceSubsidy 0
-
-*' *** H2 supply sensitivity (ACHIEVE): on = from 2030, capital cost -10% for electrolysis with solar (wes) and wind (wew)
-*' *** and -20% for gas reforming with CCS (gss), and their maturity factors doubled (module 05). This changes the
-*' *** technology mix of H2 production, not the amount: production follows H2 demand. off = default values.
-$setglobal h2SupplySensitivity off
+$if not set h2PriceSubsidy $setglobal h2PriceSubsidy 0
 
 *' *** ACHIEVE policy levers. Every default switches the lever off.
-*' *** Climate policy costs (US$2015/tCO2, from 2025, on top of the carbon price; 0 = off):
+*' *** Each lever can be set per run in config.json (scenario.gams_flags) or per row of a batch CSV
+*' *** (column gams_flags.<lever>); the values below apply only when the flag is not given.
+*' *** Climate policy costs (US$2015/tCO2, from 2026, on top of the carbon price; 0 = off):
 *' *** costLightInd on fossil fuels in light industry (FD, EN, TX, OI; module 08),
-*' *** costHeavyInd on uncaptured CO2 in heavy industry (IS, NF, CH, BM, PP, OE; module 02; CCS pays only on its uncaptured part),
-*' *** costSteam on uncaptured CO2 from steam/heat production (module 09).
-$setglobal costLightInd 0
-$setglobal costHeavyInd 0
-$setglobal costSteam 0
-*' *** Premature-scrapping multipliers (1 = off): scrapNonElecInd for non-electric equipment in industry and buildings
-*' *** (all except TELC and heat pumps), scrapNonElecTransp for non-electric vehicles, and extra scrapping of fossil
-*' *** equipment in light industry (scrapFossilLightInd), heavy industry without CCS (scrapFossilHeavyInd) and buildings (scrapFossilBldg).
-$setglobal scrapNonElecInd 1
-$setglobal scrapNonElecTransp 1
-$setglobal scrapFossilLightInd 1
-$setglobal scrapFossilHeavyInd 1
-$setglobal scrapFossilBldg 1
-*' *** Heat-pump capital cost subsidy in buildings (HOU, SE) from 2025, as a fraction of the capex (0.5 = 50%; 0 = off).
-$setglobal hpSubsidy 0
-*' *** Sustainable aviation fuel: multiplier on the biokerosene blend weight in aviation (PA, BAV) from 2030 (1 = off).
-$setglobal safBlend 1
+*' *** costHeavyInd on uncaptured CO2 in heavy industry (IS, NF, CH, BM, PP, OE; module 02; CCS pays only on its uncaptured part).
+$if not set costLightInd $setglobal costLightInd 0
+$if not set costHeavyInd $setglobal costHeavyInd 0
+*' *** Heat-pump capital cost subsidy in buildings (HOU, SE) from 2026, as a fraction of the capex (0.5 = 50%; 0 = off).
+$if not set hpSubsidy $setglobal hpSubsidy 0
+
+*' *** ACHIEVE tangible policy levers (subsidies, price support, regulation). Every default switches the lever off.
+*' *** All levers start in 2026 (2025 stays identical to the no-policy run) and stay constant to the end of the horizon.
+*' *** Transport (module 01 and 08):
+*' *** evSubsidyPC: purchase subsidy for battery-electric and fuel-cell cars (TELC, TH2F), kUS$2015 per car. It is annualised
+*' ***   with the car discount rate and lifetime (as in Q01CapCostAnnualized) and subtracted from the cost that drives car sales.
+*' *** zevOpexSupport: running-cost support for electric and fuel-cell buses and trucks (PB, GU; TELC, TH2F), as a fraction of
+*' ***   their fixed O&M + fuel cost (e.g. toll exemptions for zero-emission trucks).
+*' *** transpPriceCut: cut in the electricity and hydrogen end-use prices in all transport modes, as a fraction of the price.
+*' *** costTransp: climate policy cost on road fuels (PC, PB, GU), US$2015/tCO2, on top of the carbon price.
+*' *** safSubsidy: cut in the biokerosene (BKRS) price in aviation (PA, BAV), as a fraction of the price.
+$if not set evSubsidyPC $setglobal evSubsidyPC 0
+$if not set zevOpexSupport $setglobal zevOpexSupport 0
+$if not set transpPriceCut $setglobal transpPriceCut 0
+$if not set costTransp $setglobal costTransp 0
+$if not set safSubsidy $setglobal safSubsidy 0
+*' *** Buildings (HOU, SE; modules 02 and 08):
+*' *** costBldg: climate policy cost on heating fuels, US$2015/tCO2, on top of the carbon price.
+*' *** elecPriceCutBldg: cut in the electricity end-use price, as a fraction of the price.
+*' *** fossilBanBldg: year from which no new fossil heating equipment is installed (0 = off). Existing equipment retires as usual.
+$if not set costBldg $setglobal costBldg 0
+$if not set elecPriceCutBldg $setglobal elecPriceCutBldg 0
+$if not set fossilBanBldg $setglobal fossilBanBldg 0
+*' *** Industry (all industrial subsectors unless stated; modules 02 and 08):
+*' *** elecPriceCutInd: cut in the electricity end-use price, as a fraction of the price.
+*' *** capexSubIndElec, capexSubIndH2, capexSubIndCCS: capital cost subsidy, as a fraction of the capex, for electric
+*' ***   technologies (TELC, THEATPUMP), hydrogen (TH2F) and fossil technologies with CCS (TNGSCCS, THCLCCS).
+*' *** fossilBanLightInd: year from which no new fossil equipment is installed in light industry (FD, EN, TX, OI; 0 = off).
+$if not set elecPriceCutInd $setglobal elecPriceCutInd 0
+$if not set capexSubIndElec $setglobal capexSubIndElec 0
+$if not set capexSubIndH2 $setglobal capexSubIndH2 0
+$if not set capexSubIndCCS $setglobal capexSubIndCCS 0
+$if not set fossilBanLightInd $setglobal fossilBanLightInd 0
+*' *** Power generation (module 04):
+*' *** capexSubSolar (PGSOL, PGCSP), capexSubWindOn (PGAWND), capexSubWindOff (PGAWNO), capexSubBECCS (ATHBMSCCS):
+*' ***   capital cost subsidy, as a fraction of the capex.
+*' *** prodSubRES: production subsidy for solar and wind (PGSOL, PGCSP, PGAWND, PGAWNO), US$2015/MWh. It can cover at most
+*' ***   80% of the capital cost per MWh.
+*' *** scrapFossilPower: extra annual retirement of unabated fossil power plants (ATHCOAL, ATHLGN, ATHGAS, ATHOIL),
+*' ***   as a fraction of the fleet per year (e.g. 0.02 = 2% per year on top of the normal retirement).
+$if not set capexSubSolar $setglobal capexSubSolar 0
+$if not set capexSubWindOn $setglobal capexSubWindOn 0
+$if not set capexSubWindOff $setglobal capexSubWindOff 0
+$if not set capexSubBECCS $setglobal capexSubBECCS 0
+$if not set prodSubRES $setglobal prodSubRES 0
+$if not set scrapFossilPower $setglobal scrapFossilPower 0
+*' *** CO2 storage (module 06): ccsStorageSubsidy = fraction of the CO2 transport and storage cost paid by the state
+*' *** (1 = storage free for every CCS user: industry, power, heat, H2, DAC). The storage tax is not subsidised.
+$if not set ccsStorageSubsidy $setglobal ccsStorageSubsidy 0
 
 $if not "%methanePledge%" == "on" $if not "%methanePledge%" == "off" $abort "methanePledge must be on or off."
 $if not "%coalPhaseOut%" == "on" $if not "%coalPhaseOut%" == "off" $abort "coalPhaseOut must be on or off."
 $if "%coalPhaseOut%" == "on" $if "%Calibration%" == "MatCalibration" $abort "coalPhaseOut cannot be used during maturity calibration."
 $ifE %h2PriceSubsidy%<0 $abort "h2PriceSubsidy must be a fraction in [0, 1); zero disables the subsidy."
 $ifE %h2PriceSubsidy%>=1 $abort "h2PriceSubsidy must be a fraction in [0, 1); zero disables the subsidy."
-$if not "%h2SupplySensitivity%" == "on" $if not "%h2SupplySensitivity%" == "off" $abort "h2SupplySensitivity must be on or off."
 $ifE %costLightInd%<0 $abort "costLightInd must be non-negative (US$2015/tCO2); zero disables it."
 $ifE %costHeavyInd%<0 $abort "costHeavyInd must be non-negative (US$2015/tCO2); zero disables it."
-$ifE %costSteam%<0 $abort "costSteam must be non-negative (US$2015/tCO2); zero disables it."
-$ifE %scrapNonElecInd%<=0 $abort "scrapNonElecInd must be positive; 1 disables it."
-$ifE %scrapNonElecTransp%<=0 $abort "scrapNonElecTransp must be positive; 1 disables it."
-$ifE %scrapFossilLightInd%<=0 $abort "scrapFossilLightInd must be positive; 1 disables it."
-$ifE %scrapFossilHeavyInd%<=0 $abort "scrapFossilHeavyInd must be positive; 1 disables it."
-$ifE %scrapFossilBldg%<=0 $abort "scrapFossilBldg must be positive; 1 disables it."
 $ifE %hpSubsidy%<0 $abort "hpSubsidy must be a fraction in [0, 1); zero disables it."
 $ifE %hpSubsidy%>=1 $abort "hpSubsidy must be a fraction in [0, 1); zero disables it."
-$ifE %safBlend%<=0 $abort "safBlend must be positive; 1 disables it."
+$ifE %evSubsidyPC%<0 $abort "evSubsidyPC must be non-negative (kUS$2015 per car); zero disables it."
+$ifE %evSubsidyPC%>10 $abort "evSubsidyPC above 10 kUS$2015 per car could turn the car cost negative."
+$ifE %zevOpexSupport%<0 $abort "zevOpexSupport must be a fraction in [0, 0.8]; zero disables it."
+$ifE %zevOpexSupport%>0.8 $abort "zevOpexSupport must be a fraction in [0, 0.8]; zero disables it."
+$ifE %transpPriceCut%<0 $abort "transpPriceCut must be a fraction in [0, 1); zero disables it."
+$ifE %transpPriceCut%>=1 $abort "transpPriceCut must be a fraction in [0, 1); zero disables it."
+$ifE %costTransp%<0 $abort "costTransp must be non-negative (US$2015/tCO2); zero disables it."
+$ifE %safSubsidy%<0 $abort "safSubsidy must be a fraction in [0, 1); zero disables it."
+$ifE %safSubsidy%>=1 $abort "safSubsidy must be a fraction in [0, 1); zero disables it."
+$ifE %costBldg%<0 $abort "costBldg must be non-negative (US$2015/tCO2); zero disables it."
+$ifE %elecPriceCutBldg%<0 $abort "elecPriceCutBldg must be a fraction in [0, 1); zero disables it."
+$ifE %elecPriceCutBldg%>=1 $abort "elecPriceCutBldg must be a fraction in [0, 1); zero disables it."
+$ifE (%fossilBanBldg%<>0)and((%fossilBanBldg%<2026)or(%fossilBanBldg%>2100)) $abort "fossilBanBldg must be 0 (off) or a year from 2026."
+$ifE %elecPriceCutInd%<0 $abort "elecPriceCutInd must be a fraction in [0, 1); zero disables it."
+$ifE %elecPriceCutInd%>=1 $abort "elecPriceCutInd must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubIndElec%<0 $abort "capexSubIndElec must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubIndElec%>=1 $abort "capexSubIndElec must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubIndH2%<0 $abort "capexSubIndH2 must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubIndH2%>=1 $abort "capexSubIndH2 must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubIndCCS%<0 $abort "capexSubIndCCS must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubIndCCS%>=1 $abort "capexSubIndCCS must be a fraction in [0, 1); zero disables it."
+$ifE (%fossilBanLightInd%<>0)and((%fossilBanLightInd%<2026)or(%fossilBanLightInd%>2100)) $abort "fossilBanLightInd must be 0 (off) or a year from 2026."
+$ifE %capexSubSolar%<0 $abort "capexSubSolar must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubSolar%>=1 $abort "capexSubSolar must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubWindOn%<0 $abort "capexSubWindOn must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubWindOn%>=1 $abort "capexSubWindOn must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubWindOff%<0 $abort "capexSubWindOff must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubWindOff%>=1 $abort "capexSubWindOff must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubBECCS%<0 $abort "capexSubBECCS must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubBECCS%>=1 $abort "capexSubBECCS must be a fraction in [0, 1); zero disables it."
+$ifE %prodSubRES%<0 $abort "prodSubRES must be non-negative (US$2015/MWh); zero disables it."
+$ifE %scrapFossilPower%<0 $abort "scrapFossilPower must be a fraction in [0, 0.5]; zero disables it."
+$ifE %scrapFossilPower%>0.5 $abort "scrapFossilPower must be a fraction in [0, 0.5]; zero disables it."
+$ifE %ccsStorageSubsidy%<0 $abort "ccsStorageSubsidy must be a fraction in [0, 1]; zero disables it."
+$ifE %ccsStorageSubsidy%>1 $abort "ccsStorageSubsidy must be a fraction in [0, 1]; zero disables it."
 $if set bmswasPriceAdder $abort "Use biomassReferenceEJ (EJ/yr) instead of bmswasPriceAdder."
 $if set ccsAvailabilityCostAdder $abort "Use ccsStorageReferenceGtCO2 (cumulative GtCO2) instead of ccsAvailabilityCostAdder."
 $ifE %biomassReferenceEJ%<0 $abort "biomassReferenceEJ must be non-negative (EJ/yr); zero disables the tax."

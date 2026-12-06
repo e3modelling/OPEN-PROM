@@ -625,8 +625,6 @@ $ondelim
 $include"./iPremScrpFac.csv"
 $offdelim
 ;
-*' Transport: scrapping of non-electric vehicles; scrapNonElecTransp in main.gms
-i01PremScrpFac(runCy, TRANSE, TECH, YTIME)$(not DATAY(YTIME) and SECTTECH(TRANSE,"TELC") and SECTTECH(TRANSE,TECH) and not sameas(TECH,"TELC")) = %scrapNonElecTransp%*i01PremScrpFac(runCy,TRANSE,TECH,YTIME);
 *---
 table iMatrFactorData(allCy,DSBS,TECH,YTIME)          "Maturity factor per technology and subsector (1)"
 $ondelim

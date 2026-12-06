@@ -177,9 +177,9 @@ i08WgtSecAvgPriFueCons(runCy,SBS,EF)$(SECtoEF(SBS,EF) $sum(ef2$SECtoEF(SBS,EF),i
 i08VAT(runCy, YTIME) = 0;
 *---
 *' H2F consumer price subsidy, as a fraction of the unsubsidised price.
-*' It ramps linearly from 0 in the base year 2023 (ord(YTIME) = 14 for the 2010 start) to h2PriceSubsidy (main.gms)
+*' It ramps linearly from 0 in 2025 (ord(YTIME) = 16 for the 2010 start; first step in 2026) to h2PriceSubsidy (main.gms)
 *' in 2050 (ord(YTIME) = 41) and stays there.
-i08SubsH2Shr(YTIME) = %h2PriceSubsidy% * min(1, max(0, (ord(YTIME) - 14) / (41 - 14)));
+i08SubsH2Shr(YTIME) = %h2PriceSubsidy% * min(1, max(0, (ord(YTIME) - 16) / (41 - 16)));
 *---
 imFuelPrice(runCy,SBS,"CRO",YTIME) = i08PrimaryPrice(runCy,"CRO",YTIME);
 *---

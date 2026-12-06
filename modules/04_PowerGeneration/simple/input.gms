@@ -125,8 +125,8 @@ i04MatFacPlaAvailCap(runCy,PGALL,YTIME)$i04MatFacMultSupplyCy(runCy,PGALL,YTIME)
     i04MatFacPlaAvailCap(runCy,PGALL,YTIME) * i04MatFacMultSupplyCy(runCy,PGALL,YTIME);
 
 $ifThen.coalPhaseOut %coalPhaseOut% == on
-*' Coal phase-out (coalPhaseOut in main.gms): unabated coal plants get no share of new capacity in any model year.
-i04MatFacPlaAvailCap(runCy,PGALL,YTIME)$((sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN")) and not DATAY(YTIME)) = 0;
+*' Coal phase-out (coalPhaseOut in main.gms): unabated coal plants get no share of new capacity from 2026.
+i04MatFacPlaAvailCap(runCy,PGALL,YTIME)$((sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN")) and ord(YTIME) >= 17) = 0;
 $endIf.coalPhaseOut
 $ENDIF.calib
 *---
@@ -147,11 +147,17 @@ i04TechLftPlaType(runCy,PGALL) = i04DataTechLftPlaType(PGALL, "LFT");
 i04TechLftPlaType(runCy,"PGH2F") = 20;
 *---
 i04GrossCapCosSubRen(runCy,PGALL,YTIME) = i04GrossCapCosSubRen(runCy,PGALL,YTIME)/1000;
+*' Capital cost subsidies from 2026 (fractions of the capex in main.gms): capexSubSolar (PGSOL, PGCSP),
+*' capexSubWindOn (PGAWND), capexSubWindOff (PGAWNO), capexSubBECCS (ATHBMSCCS)
+i04GrossCapCosSubRen(runCy,PGALL,YTIME)$((sameas(PGALL,"PGSOL") or sameas(PGALL,"PGCSP")) and ord(YTIME) >= 17) = (1 - %capexSubSolar%)*i04GrossCapCosSubRen(runCy,PGALL,YTIME);
+i04GrossCapCosSubRen(runCy,"PGAWND",YTIME)$(ord(YTIME) >= 17) = (1 - %capexSubWindOn%)*i04GrossCapCosSubRen(runCy,"PGAWND",YTIME);
+i04GrossCapCosSubRen(runCy,"PGAWNO",YTIME)$(ord(YTIME) >= 17) = (1 - %capexSubWindOff%)*i04GrossCapCosSubRen(runCy,"PGAWNO",YTIME);
+i04GrossCapCosSubRen(runCy,"ATHBMSCCS",YTIME)$(ord(YTIME) >= 17) = (1 - %capexSubBECCS%)*i04GrossCapCosSubRen(runCy,"ATHBMSCCS",YTIME);
 *---
 i04DecInvPlantSched(runCy,PGALL,YTIME) = i04InvPlants(runCy,PGALL,YTIME);
 $ifThen.coalPhaseOut %coalPhaseOut% == on
-*' Coal phase-out (coalPhaseOut in main.gms): the decided pipeline of unabated coal plants is cancelled in model years.
-i04DecInvPlantSched(runCy,PGALL,YTIME)$((sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN")) and not DATAY(YTIME)) = 0;
+*' Coal phase-out (coalPhaseOut in main.gms): the decided pipeline of unabated coal plants is cancelled from 2026.
+i04DecInvPlantSched(runCy,PGALL,YTIME)$((sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN")) and ord(YTIME) >= 17) = 0;
 $endIf.coalPhaseOut
 *---
 i04MxmShareChpElec(runCy,YTIME) = 0.2;

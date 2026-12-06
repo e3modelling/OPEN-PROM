@@ -33,8 +33,9 @@ imTransChar(runCy,"RES_MEXTV",YTIME) = 0.04;
 *---
 VmCarVal.FX(runCy,"TRADE",YTIME) = iCarbValYrExog(runCy,YTIME);
 *---
-VmCstCO2SeqCsts.LO(runCy,YTIME) = i06ElastCO2Seq(runCy,"seq_min");
-VmCstCO2SeqCsts.L(runCy,YTIME) = i06ElastCO2Seq(runCy,"seq_min");
+*' The lower bound follows the CO2 storage subsidy (ccsStorageSubsidy in main.gms) from 2026
+VmCstCO2SeqCsts.LO(runCy,YTIME) = (1 - %ccsStorageSubsidy%$(ord(YTIME) >= 17)) * i06ElastCO2Seq(runCy,"seq_min");
+VmCstCO2SeqCsts.L(runCy,YTIME) = (1 - %ccsStorageSubsidy%$(ord(YTIME) >= 17)) * i06ElastCO2Seq(runCy,"seq_min");
 VmCstCO2SeqCsts.FX(runCy,YTIME)$DATAY(YTIME) = i06ElastCO2Seq(runCy,"seq_min");
 *---
 VmPriceCarbon.FX(runCy,SBS,EFS,YTIME)$DATAY(YTIME) = 1e-3 * iCarbValYrExog(runCy,YTIME)$INDSE1(SBS) * imCo2EmiFac(runCy,SBS,EFS,YTIME);
