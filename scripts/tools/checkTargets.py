@@ -52,6 +52,7 @@ Usage:
     python scripts/tools/checkTargets.py --list "Industry"     # find variable names containing a text
     python scripts/tools/checkTargets.py --compare             # numbered list of runs, then choose
     python scripts/tools/checkTargets.py --compare 1 3 5-8     # check these runs side by side
+    python scripts/tools/checkTargets.py --compare 4           # one run: full breakdown, as without --compare
     python scripts/tools/checkTargets.py --compare all         # every run folder with a reporting.mif
 
 --compare numbers the run folders in Runs/ that have a reporting.mif, oldest first (by the
@@ -461,6 +462,34 @@ def compare_runs(folders, config, region):
     return 0
 
 
+# ---------------------------------------------------------------- one run, full breakdown
+def report_run(mif, config, region, list_text=None):
+    """Print the full check of one run (every target with its values). Returns the exit code."""
+    data = read_mif(mif, needed_regions(config.get("targets", []), region), region)
+    scenario = ""
+    with open(mif, encoding="utf-8", errors="ignore") as f:
+        f.readline()
+        row = f.readline().split(";" if ";" in first_line(mif) else ",")
+        scenario = row[1] if len(row) > 1 else ""
+    print(f"File:     {mif}")
+    print(f"Scenario: {scenario}")
+    print(f"Region:   {region}\n")
+
+    if list_text is not None:
+        text = list_text.lower()
+        for var, (unit, _) in sorted(data.view([region]).items()):
+            if text in var.lower():
+                print(f"{var} [{unit}]")
+        return 0
+
+    start_year = model_start_year(mif)
+    results = [check_group(t, data, start_year) if "group" in t else check_target(t, data, start_year)
+               for t in config.get("targets", [])]
+    n_pass = sum(results)
+    print(f"{n_pass}/{len(results)} checks passed (a group counts as one check).")
+    return 0 if results and all(results) else 1
+
+
 # ---------------------------------------------------------------- main
 def main():
     parser = argparse.ArgumentParser(description="Check OPEN-PROM reporting results against targets.")
@@ -489,33 +518,15 @@ def main():
         print()
         choice = " ".join(args.compare) or input("Runs to check (e.g. 1 2 5-8, or all): ")
         chosen = [runs[i - 1] for i in parse_selection(choice, len(runs))]
-        print(f"\nTargets file: {targets_file}\nRegion:       {region}\n")
+        print(f"\nTargets file: {targets_file}\n")
+        if len(chosen) == 1:
+            # One run chosen: show the full breakdown, as without --compare.
+            report_run(chosen[0] / "reporting.mif", config, region)
+            return 0
+        print(f"Region:       {region}\n")
         return compare_runs(chosen, config, region)
 
-    mif = resolve_mif(args.run, Path(args.runs_dir))
-    data = read_mif(mif, needed_regions(config.get("targets", []), region), region)
-    scenario = ""
-    with open(mif, encoding="utf-8", errors="ignore") as f:
-        f.readline()
-        row = f.readline().split(";" if ";" in first_line(mif) else ",")
-        scenario = row[1] if len(row) > 1 else ""
-    print(f"File:     {mif}")
-    print(f"Scenario: {scenario}")
-    print(f"Region:   {region}\n")
-
-    if args.list is not None:
-        text = args.list.lower()
-        for var, (unit, _) in sorted(data.view([region]).items()):
-            if text in var.lower():
-                print(f"{var} [{unit}]")
-        return 0
-
-    start_year = model_start_year(mif)
-    results = [check_group(t, data, start_year) if "group" in t else check_target(t, data, start_year)
-               for t in config.get("targets", [])]
-    n_pass = sum(results)
-    print(f"{n_pass}/{len(results)} checks passed (a group counts as one check).")
-    return 0 if results and all(results) else 1
+    return report_run(resolve_mif(args.run, Path(args.runs_dir)), config, region, args.list)
 
 
 if __name__ == "__main__":
