@@ -691,6 +691,7 @@ TEW
 BOF       "Blast furnace basic oxygen furnace for primary steel production"
 EAF     "Direct reduction electric arc furnace for primary steel production"
 BF
+BFCCS
 COKEOV
 CONVDRI
 GREENDRI

@@ -1,6 +1,12 @@
 *' @title Industry Inputs
 *' @code
 *---
+table i02ActIS(allCy,YTIME)	      "(1)"	
+$ondelim
+$include"./tIronAndSteel.csv"
+$offdelim
+;
+*---
 parameter i02ratioMaterialCons(IND_SERVS,TECH,MATERIALS)      "Material consumption: (ton/ton of steel)"/
 PRIM_STEEL.EAF.SPNGIRN 0.99
 PRIM_STEEL.EAF.SCRAP 0.19
@@ -230,6 +236,7 @@ SUM(runCy2,i03DataCap(runCy2,IS_TRANSF,IS_TRANSF_TECH,YTIME));
 * Add extra consumption for CCS 
 i02SFC(runCy,"IS","SPNGIRN", "CONVDRICCS",EFS,YTIME) = i02SFC(runCy,"IS","SPNGIRN", "CONVDRI",EFS,YTIME) + 0.00573$sameas("ELC",EFS);
 i02SFC(runCy,"IS","SPNGIRN", "GREENDRI",EFS,YTIME) = (6.6 * 0.02388 * i05H2Production("INOUT_ELC","weg",YTIME))$sameas("ELC",EFS);
+i02SFC(runCy,"IS","PIGIRON", "BFCCS",EFS,YTIME) = i02SFC(runCy,"IS","PIGIRON", "BF",EFS,YTIME) + 0.0193$sameas("ELC",EFS);
 
 * Efficiency improvements
 i02ratioOwnEnergyTransfIS(runCy,IS_TRANSF,IS_TRANSF_TECH,EFS,YTIME)$(ord(YTIME) < 42 and not DATAY(YTIME)) = 
