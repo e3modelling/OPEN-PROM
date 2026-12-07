@@ -12,6 +12,8 @@ AG_power_industry,1,2,"Final: Slim PowerIndustry: coal phase-out (power, CHP, he
 AG_renewable,1,2,Final: Offshore generation-cost subsidy 83% + solar capex subsidy 50%,,,,,,,,,,,,,,,,,,,,,,,,,,0.5,,,0.83,,,,,,
 AG_shipping,1,2,"Final: NPi default, no extra levers (the maritime low-carbon fuel target is already met under NPi)",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 AG_vehicles,1,2,Final: EV and FCEV car purchase subsidy 2.5 kUSD + transport electricity and H2 price -20% + ZE bus/truck running-cost support 15%,,,,,,,,,,2.5,0.15,0.2,,,,,,,,,,,,,,,,,,,,,,,
+AG_NPi,1,2,"NPi reference: current policies, all levers off",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+AG_all,1,2,All final packages at once; where two packages share a lever the higher value is used,on,on,0.72,steps,3,250,300,100,0.5,2.5,0.15,0.55,,0.5,100,0.55,,,0.55,0.5,0.5,0.5,2026,0.2,0.23,0.5,,,0.83,,300,,,1,0.62
 ACHIEVE-NPi-TransportSales-Policy,0,2,EV and FCEV car purchase subsidy 2.5 kUS$ + transport electricity and H2 price -20% + ZE bus/truck running-cost support 25%,,,,,,,,,,2.5,0.25,0.2,,,,,,,,,,,,,,,,,,,,,,,
 ACHIEVE-NPi-TransportSales-Policy-v2,0,2,EV and FCEV car purchase subsidy 2.5 kUSD + transport electricity and H2 price -20% + ZE bus/truck running-cost support 15%,,,,,,,,,,2.5,0.15,0.2,,,,,,,,,,,,,,,,,,,,,,,
 ACHIEVE-NPi-TransportSales-Policy-fb,0,2,TransportSales first try + road CO2 cost 100 US$/t,,,,,,,,,,2.5,0.25,0.2,100,,,,,,,,,,,,,,,,,,,,,,
