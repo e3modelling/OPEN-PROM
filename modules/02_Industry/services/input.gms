@@ -3,7 +3,7 @@
 *---
 table i02ActIS(allCy,YTIME)	      "(1)"	
 $ondelim
-$include"./tIronAndSteel.csv"
+$include"../targets/tIronAndSteel.csv"
 $offdelim
 ;
 *---
