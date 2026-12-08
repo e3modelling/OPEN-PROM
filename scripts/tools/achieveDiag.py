@@ -119,6 +119,16 @@ def brief(folder, topics, year_override, region):
         for label, kind, pattern in spec:
             v = leaf_sum(d, pattern, year) if kind == "leaf" else d.get(pattern, ("", {}))[1].get(year)
             cells.append(f"{label}={fmt(v)}")
+        if topic == "industry":  # industry as in making_figures.ipynb: direct + processes + share of power CO2
+            direct = d.get("Emissions|CO2|Energy|Demand|Industry", ("", {}))[1].get(year)
+            proc = d.get("Emissions|CO2|Industrial Processes", ("", {}))[1].get(year)
+            ind_el = leaf_sum(d, r"Final Energy\|Industry\|[^|]+\|Electricity", year)
+            fe_el = d.get("Final Energy|Electricity", ("", {}))[1].get(year)
+            pw = d.get("Emissions|CO2|Energy|Supply|Electricity", ("", {}))[1].get(year)
+            if None not in (direct, proc, ind_el, fe_el, pw) and fe_el:
+                alloc = ind_el / fe_el * pw
+                cells += [f"Proc={fmt(proc)}", f"ElecShare={ind_el / fe_el:.2f}", f"PowerCO2={fmt(pw)}",
+                          f"ElecAlloc={fmt(alloc)}", f"NotebookIndustry={fmt(direct + proc + alloc)}"]
         if topic == "offshore":  # the five regions with the most offshore wind
             var = "Capacity|Electricity|Wind|Offshore"
             regs = sorted(((r, rd[var][1].get(year) or 0) for r, rd in data.items() if r != region and var in rd),

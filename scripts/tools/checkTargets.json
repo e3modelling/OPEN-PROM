@@ -196,12 +196,13 @@
       ]
     },
     {
-      "name": "Electrification: electricity share of final energy at least 35% by 2035",
+      "name": "Electrification: electricity share of final energy (excluding non-energy use) at least 35% by 2035",
       "numerator": [
         "Final Energy|Electricity"
       ],
       "denominator": [
-        "Final Energy"
+        "Final Energy",
+        "-Final Energy|Non-Energy Use"
       ],
       "op": ">=",
       "value": 0.35,
