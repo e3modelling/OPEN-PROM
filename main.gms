@@ -312,6 +312,12 @@ $if not set capexSubIndCCS $setglobal capexSubIndCCS 0
 $if not set fossilBanLightInd $setglobal fossilBanLightInd 0
 $if not set retireFossilLightInd $setglobal retireFossilLightInd 0
 $if not set retireFossilHeavyInd $setglobal retireFossilHeavyInd 0
+*' *** elecMandate: minimum share of electric technologies (TELC, THEATPUMP) in new equipment in every industrial and
+*' ***   tertiary subsector (INDDOM), from 2026 (e.g. 0.8 = at least 80% of new useful-energy equipment is electric). Where
+*' ***   the cost-based share is already higher it is kept. Electric and non-electric technologies keep their relative
+*' ***   cost-based shares within each group. With fossilBanBldg or fossilBanLightInd, banned fossil technologies get no
+*' ***   share and the non-electric part goes to the remaining ones (biomass, steam, hydrogen, solar, geothermal).
+$if not set elecMandate $setglobal elecMandate 0
 *' *** Power generation (module 04):
 *' *** capexSubSolar (PGSOL, PGCSP), capexSubWindOn (PGAWND), capexSubWindOff (PGAWNO), capexSubBECCS (ATHBMSCCS):
 *' ***   capital cost subsidy, as a fraction of the capex.
@@ -383,6 +389,8 @@ $ifE %retireFossilLightInd%<0 $abort "retireFossilLightInd must be a fraction in
 $ifE %retireFossilLightInd%>0.5 $abort "retireFossilLightInd must be a fraction in [0, 0.5]; zero disables it."
 $ifE %retireFossilHeavyInd%<0 $abort "retireFossilHeavyInd must be a fraction in [0, 0.5]; zero disables it."
 $ifE %retireFossilHeavyInd%>0.5 $abort "retireFossilHeavyInd must be a fraction in [0, 0.5]; zero disables it."
+$ifE %elecMandate%<0 $abort "elecMandate must be a fraction in [0, 0.95]; zero disables it."
+$ifE %elecMandate%>0.95 $abort "elecMandate must be a fraction in [0, 0.95]; zero disables it."
 $ifE %capexSubSolar%<0 $abort "capexSubSolar must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubSolar%>=1 $abort "capexSubSolar must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubWindOn%<0 $abort "capexSubWindOn must be a fraction in [0, 1); zero disables it."

@@ -8,6 +8,7 @@ i02numtechnologiesUsingEF(DSBS,EF)                         "Number of technologu
 imCO2CaptRateIndustry(allCy,ITECH,YTIME)	               "Industry CO2 capture rate (1)"
 i02ShareBlend(allCy,DSBS,ITECH,EF,YTIME)                   "Share of each energy form in a technology"
 i02ShareElcHP(allCy,DSBS,YTIME)                            "Share of final electricity consumption of HeatPumps in substitutable electricity consumption (1)"
+i02NewFossilBan(allCy,DSBS,ITECH,YTIME)                    "1 where new fossil equipment is banned (fossilBanBldg, fossilBanLightInd in main.gms)"
 ;
 
 Equations

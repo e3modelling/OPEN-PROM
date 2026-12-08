@@ -145,24 +145,36 @@ Q02CostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS))$S
 Q02ShareTechNewEquipUseful(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME) $SECTTECH(DSBS,ITECH)$(INDDOM(DSBS) or NENSE(DSBS)) $runCy(allCy))..
     V02ShareTechNewEquipUseful(allCy,DSBS,ITECH,YTIME)
         =E=
-    imMatrFactor(allCy,DSBS,ITECH,YTIME) *
-$ifThenE.fossilBan (%fossilBanBldg%>0)or(%fossilBanLightInd%>0)
-*' No new fossil equipment (fuel with a CO2 emission factor, not CCS) in buildings (HOU, SE) from fossilBanBldg and in
-*' light industry (FD, EN, TX, OI) from fossilBanLightInd (years in main.gms; ord(YTIME) = year - 2009 for the 2010 start).
-    (1 - 1$((not CCSTECH(ITECH)) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(allCy,DSBS,EF,YTIME)) and
-            (((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and %fossilBanBldg% > 0 and ord(YTIME) >= %fossilBanBldg% - 2009) or
-             ((sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) and %fossilBanLightInd% > 0 and ord(YTIME) >= %fossilBanLightInd% - 2009)))) *
-$endIf.fossilBan
+*' Banned new fossil equipment (i02NewFossilBan, from fossilBanBldg and fossilBanLightInd in main.gms) gets no share.
+    imMatrFactor(allCy,DSBS,ITECH,YTIME) * (1 - i02NewFossilBan(allCy,DSBS,ITECH,YTIME)) *
     V02CostTech(allCy,DSBS,ITECH,YTIME-1) ** (-i02ElaSub(allCy,DSBS)) /
-    sum(ITECH2$SECTTECH(DSBS,ITECH2),
-      imMatrFactor(allCy,DSBS,ITECH2,YTIME) *
-$ifThenE.fossilBan2 (%fossilBanBldg%>0)or(%fossilBanLightInd%>0)
-      (1 - 1$((not CCSTECH(ITECH2)) and sum(EF$ITECHtoEF(ITECH2,EF), imCo2EmiFac(allCy,DSBS,EF,YTIME)) and
-              (((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and %fossilBanBldg% > 0 and ord(YTIME) >= %fossilBanBldg% - 2009) or
-               ((sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) and %fossilBanLightInd% > 0 and ord(YTIME) >= %fossilBanLightInd% - 2009)))) *
-$endIf.fossilBan2
-      V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))
-    );
+    sum(ITECH2$(SECTTECH(DSBS,ITECH2) and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME)),
+      imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))
+    )
+$ifThenE.elecMandate %elecMandate%>0
+*' Electric mandate (elecMandate in main.gms) from 2026 in industrial and tertiary subsectors with an electric technology
+*' (TELC, THEATPUMP: fuel ELC). With w = maturity factor x lagged cost^-elasticity as above (banned technologies left out;
+*' electric technologies are never banned), the cost-based electric share is Se = sum(electric w) / sum(all w). If Se is
+*' below elecMandate, the gap D = max(0, elecMandate - Se) is moved from the non-electric to the electric technologies,
+*' pro rata to w within each group, so the shares still sum to 1. The max is written as (a + sqrt(sqr(a)))/2; it only
+*' uses lagged costs, which are fixed in the solve year.
+    + imMatrFactor(allCy,DSBS,ITECH,YTIME) * (1 - i02NewFossilBan(allCy,DSBS,ITECH,YTIME)) *
+    V02CostTech(allCy,DSBS,ITECH,YTIME-1) ** (-i02ElaSub(allCy,DSBS)) *
+    (
+      (%elecMandate% -
+        sum(ITECH2$(SECTTECH(DSBS,ITECH2) and ITECHtoEF(ITECH2,"ELC")), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))) /
+        sum(ITECH2$(SECTTECH(DSBS,ITECH2) and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))) +
+      sqrt(sqr(%elecMandate% -
+        sum(ITECH2$(SECTTECH(DSBS,ITECH2) and ITECHtoEF(ITECH2,"ELC")), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))) /
+        sum(ITECH2$(SECTTECH(DSBS,ITECH2) and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS)))))
+      ) / 2 *
+      (
+        (1 / sum(ITECH2$(SECTTECH(DSBS,ITECH2) and ITECHtoEF(ITECH2,"ELC")), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))))$ITECHtoEF(ITECH,"ELC") -
+        (1 / sum(ITECH2$(SECTTECH(DSBS,ITECH2) and not ITECHtoEF(ITECH2,"ELC") and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))))$(not ITECHtoEF(ITECH,"ELC"))
+      )
+    )$(INDDOM(DSBS) and ord(YTIME) >= 17 and sum(ITECH2$(SECTTECH(DSBS,ITECH2) and ITECHtoEF(ITECH2,"ELC")), imMatrFactor(allCy,DSBS,ITECH2,YTIME)))
+$endIf.elecMandate
+    ;
 
 *' This equation computes the equipment capacity of each technology in each subsector
 *'Check if Tech exists in main.gms
