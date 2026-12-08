@@ -304,7 +304,9 @@ $if not set retireFossilBldg $setglobal retireFossilBldg 0
 *' ***   remaining fossil stock retired each year (e.g. 0.1 = 10% per year on top of normal retirement).
 *' *** retireFossilHeavyInd: the same phase-out for unabated fossil equipment (not CCS) in heavy industry (IS, NF, CH, BM, PP, OE).
 $if not set elecPriceCutInd $setglobal elecPriceCutInd 0
+*' *** capexSubLightIndElec: the same electric-technology capex subsidy for light industry only (FD, EN, TX, OI).
 $if not set capexSubIndElec $setglobal capexSubIndElec 0
+$if not set capexSubLightIndElec $setglobal capexSubLightIndElec 0
 $if not set capexSubIndH2 $setglobal capexSubIndH2 0
 $if not set capexSubIndCCS $setglobal capexSubIndCCS 0
 $if not set fossilBanLightInd $setglobal fossilBanLightInd 0
@@ -370,6 +372,8 @@ $ifE %elecPriceCutInd%<0 $abort "elecPriceCutInd must be a fraction in [0, 1); z
 $ifE %elecPriceCutInd%>=1 $abort "elecPriceCutInd must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubIndElec%<0 $abort "capexSubIndElec must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubIndElec%>=1 $abort "capexSubIndElec must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubLightIndElec%<0 $abort "capexSubLightIndElec must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubLightIndElec%>=1 $abort "capexSubLightIndElec must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubIndH2%<0 $abort "capexSubIndH2 must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubIndH2%>=1 $abort "capexSubIndH2 must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubIndCCS%<0 $abort "capexSubIndCCS must be a fraction in [0, 1); zero disables it."

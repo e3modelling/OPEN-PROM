@@ -28,6 +28,8 @@ imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME)$((sameas(DSBS,"HOU") or sameas(DSBS,
 *' Industry (all INDSE subsectors): capital cost subsidies from 2026 for electric technologies (capexSubIndElec),
 *' hydrogen (capexSubIndH2) and fossil technologies with CCS (capexSubIndCCS); fractions of the capex in main.gms
 imCapCostTech(runCy,INDSE,ITECH,YTIME)$((sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17) = (1 - %capexSubIndElec%)*imCapCostTech(runCy,INDSE,ITECH,YTIME);
+*' Light industry only (FD, EN, TX, OI): capital cost subsidy from 2026 for electric technologies (capexSubLightIndElec in main.gms)
+imCapCostTech(runCy,INDSE,ITECH,YTIME)$((sameas(INDSE,"FD") or sameas(INDSE,"EN") or sameas(INDSE,"TX") or sameas(INDSE,"OI")) and (sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17) = (1 - %capexSubLightIndElec%)*imCapCostTech(runCy,INDSE,ITECH,YTIME);
 imCapCostTech(runCy,INDSE,"TH2F",YTIME)$(ord(YTIME) >= 17) = (1 - %capexSubIndH2%)*imCapCostTech(runCy,INDSE,"TH2F",YTIME);
 imCapCostTech(runCy,INDSE,ITECH,YTIME)$(CCSTECH(ITECH) and ord(YTIME) >= 17) = (1 - %capexSubIndCCS%)*imCapCostTech(runCy,INDSE,ITECH,YTIME);
 *---
