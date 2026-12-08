@@ -24,9 +24,6 @@ V14Imp.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = i12MaterialsTrade(runCy,"Import"
 *---
 V14NetTradeMaterials.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME) - i12MaterialsTrade(runCy,"Export",MATERIALS,YTIME);
 *---
-V14DemandMaterials.LO(runCy,IND_SERVS,MATERIALS,YTIME) = 0;
-V14DemandMaterials.FX(runCy,IND_SERVS,MATERIALS,YTIME)$DATAY(YTIME) = i02InputMaterials(runCy,IND_SERVS,MATERIALS,YTIME);
-*---
 V14CostAvgCommodities.LO(runCy,MATERIALS,YTIME) = 0;
 V14CostAvgCommodities.L(runCy,MATERIALS,YTIME) = 1;
 V14CostAvgCommodities.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = i14CostAvgCommodities(runCy,MATERIALS,YTIME);

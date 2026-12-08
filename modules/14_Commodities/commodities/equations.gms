@@ -46,14 +46,6 @@ Q14NetTradeMaterials(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
     V14Imp(allCy,MATERIALS,YTIME) -
     V14Exp(allCy,MATERIALS,YTIME);
 
-Q14InputMaterials(allCy,IND_SERVS,MATERIALS,YTIME)$(TIME(YTIME) and runCy(allCy))..
-    V14DemandMaterials(allCy,IND_SERVS,MATERIALS,YTIME)
-        =E=
-    SUM(INDITECH,
-      i02ratioMaterialCons(IND_SERVS,INDITECH,MATERIALS) *
-      V02Capacity(allCy,"IS",IND_SERVS,INDITECH,YTIME)
-    );
-
 Q14CostAvgCommodities(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy)$ENDGMATERIALS(MATERIALS))..
     V14CostAvgCommodities(allCy,MATERIALS,YTIME)
       =E=

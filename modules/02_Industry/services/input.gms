@@ -3,7 +3,7 @@
 *---
 table i02ActIS(allCy,YTIME)	      "(1)"	
 $ondelim
-$include"./tIronAndSteel.csv"
+$include"../targets/tIronAndSteel.csv"
 $offdelim
 ;
 *---
@@ -76,6 +76,7 @@ CONVDRICCS 0.005
 GREENDRI 0.006
 COKEOV 0.002
 BF 0.003
+BFCCS 0.003
 /;
 
 ** EFF improvement
