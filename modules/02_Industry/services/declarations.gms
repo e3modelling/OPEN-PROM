@@ -28,7 +28,7 @@ Q02ShareTech(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
 Q02ConsFuel(allCy,INDDOM,IND_SERVS,EF,YTIME)
 Q02CostCapital(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
 Q02ScrpRatePrem(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
-Q02ConsFuelNonEnergy(allCy,INDDOM,IND_SERVS,EF,YTIME)
+Q02ConsFuelNonEnergy(allCy,INDDOM,EF,YTIME)
 Q02Activity(allCy,INDDOM,IND_SERVS,YTIME)
 Q02Production(allCy,IND_SERVS,INDITECH,YTIME)
 Q02Utilisation(allCy,IND_SERVS,INDITECH,YTIME)
@@ -49,7 +49,7 @@ V02ConsFuel(allCy,INDDOM,IND_SERVS,EF,YTIME)               "Fuel consumption in 
 V02CostCapital(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)      "Capital cost of technologies in the industry sector (k$/Million tonnes for IS)"
 V02ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)            "Own energy consumption of energy transfer processes in the industry sector (Mtoe)"
 V02ScrpRatePrem(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
-V02ConsFuelNonEnergy(allCy,INDDOM,IND_SERVS,EF,YTIME)
+V02ConsFuelNonEnergy(allCy,INDDOM,EF,YTIME)
 V02Activity(allCy,INDDOM,IND_SERVS,YTIME)
 V02Production(allCy,IND_SERVS,INDITECH,YTIME)
 V02Utilisation(allCy,IND_SERVS,INDITECH,YTIME)

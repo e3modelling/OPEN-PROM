@@ -1,6 +1,12 @@
 *' @title Industry Inputs
 *' @code
 *---
+table i02NonEnergyFuelCons(allCy,DSBS,EF,YTIME)	      "Non-energy fuel consumption (Mtoe)"	
+$ondelim
+$include"./iFuelConsNEN.csv"
+$offdelim
+;
+*---
 table i02ActIS(allCy,YTIME)	      "(1)"	
 $ondelim
 $include"../targets/tIronAndSteel.csv"

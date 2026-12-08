@@ -166,10 +166,10 @@ Q02ScrpRateRetrofit(allCy,INDDOM,IND_SERVS,NOCCSITECH,YTIME)$(TIME(YTIME)$runCy(
       )
     );
     
-Q02ConsFuelNonEnergy(allCy,INDDOM,IND_SERVS,EF,YTIME)$(TIME(YTIME) and runCy(allCy) and INDDOMtoSERVS(INDDOM,IND_SERVS) and IND_SERVStoEF(IND_SERVS,EF))..
-    V02ConsFuelNonEnergy(allCy,INDDOM,IND_SERVS,EF,YTIME)
+Q02ConsFuelNonEnergy(allCy,INDDOM,EF,YTIME)$(TIME(YTIME) and runCy(allCy))..
+    V02ConsFuelNonEnergy(allCy,INDDOM,EF,YTIME)
         =E=
-    0;
+    i02NonEnergyFuelCons(allCy,INDDOM,EF,"%fBaseY%");
 
 Q02BlendNgas(allCy,EF,YTIME)$(TIME(YTIME) and runCy(allCy) and (sameas("NGS",EF) or sameas("BGAS",EF)))..
     V02BlendNgas(allCy,EF,YTIME)

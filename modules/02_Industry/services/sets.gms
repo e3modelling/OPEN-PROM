@@ -8,8 +8,8 @@ ICTSCEN "Scenarios for projected ICT growth" /Lower,Upper,Central,Mean/
 
 IND_SERVS "Industry & Domestic energy services" 
 /
-PRIM_STEEL  "Primary steel"
-SEC_STEEL   "Secondary steel"
+PRIM_STEEL  "Primary Steel"
+SEC_STEEL   "Secondary Steel"
 PIGIRON     "Pig Iron"
 SPNGIRN     "Sponge Iron"
 SHOU
