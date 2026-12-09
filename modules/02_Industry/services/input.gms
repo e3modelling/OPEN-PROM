@@ -6,6 +6,7 @@ $ondelim
 $include"./iFuelConsNEN.csv"
 $offdelim
 ;
+i02NonEnergyFuelCons(allCy,DSBS,EF,YTIME)$(i02NonEnergyFuelCons(allCy,DSBS,EF,YTIME)<0) = 0;
 *---
 table i02ActIS(allCy,YTIME)	      "(1)"	
 $ondelim
@@ -31,10 +32,8 @@ $ondelim
 $include"./iMaterialsTrade.csv"
 $offdelim
 ;
-i12MaterialsTrade(allCy,"Import",MATERIALS,YTIME) = i12MaterialsTrade(allCy,"Import",MATERIALS,YTIME) / 4;
-i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME) = i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME) / 4;
-i12MaterialsTrade(allCy,"Import",MATERIALS,YTIME)$(not sameas("DEU",allCy) and not sameas("USA",allCy)) = 0;
-i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME)$(not sameas("DEU",allCy) and not sameas("USA",allCy)) = 0;
+i12MaterialsTrade(allCy,"Import",MATERIALS,YTIME)$(ord(YTIME) < 10) = 0;
+i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME)$(ord(YTIME) < 10) = 0;
 *---
 table i02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)	      ""	
 $ondelim
@@ -329,3 +328,15 @@ i02Activity(runCy,"IS",STEEL_SECTORS,"%fBaseY%") / SUM(STEEL_SECTORS2, i02Activi
 SUM(MATERIALS$IND_SERVStoMATERIAL(STEEL_SECTORS,MATERIALS), iPriceMaterial(runCy,MATERIALS,"%fBaseY%") ** (2));
 *---
 i02Utilisation(runCy,IND_SERVS,INDITECH,YTIME)$(DATAY(YTIME) and SERVStoTECH(IND_SERVS,INDITECH)) = 1;
+*---
+i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME)$(ENDGMATERIALS(MATERIALS) and
+  i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME) > SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,YTIME))
+) = SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,YTIME));
+
+i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME)$(ENDGMATERIALS(MATERIALS) and
+  i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME) eq SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,YTIME))
+) = i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME) * 0.99;
+
+i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME)$(ENDGMATERIALS(MATERIALS) and
+  i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME) eq 0
+) = 1e-2;

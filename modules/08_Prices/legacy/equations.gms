@@ -237,4 +237,5 @@ Q08PriceMaterials(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
     VmPriceMaterials(allCy,MATERIALS,YTIME)
       =E=
     VmPriceMaterials(allCy,MATERIALS,YTIME-1) *
-    V14CostAvgCommodities(allCy,MATERIALS,YTIME) / V14CostAvgCommodities(allCy,MATERIALS,YTIME-1);
+    ((1-V14ratioImportsMaterial(allCy,MATERIALS,YTIME)) * V14CostAvgCommodities(allCy,MATERIALS,YTIME) + V14ratioImportsMaterial(allCy,MATERIALS,YTIME) * V14CostGlobalAvgMaterial(MATERIALS,YTIME)) / 
+    ((1-V14ratioImportsMaterial(allCy,MATERIALS,YTIME-1)) * V14CostAvgCommodities(allCy,MATERIALS,YTIME-1) + V14ratioImportsMaterial(allCy,MATERIALS,YTIME-1) * V14CostGlobalAvgMaterial(MATERIALS,YTIME-1));

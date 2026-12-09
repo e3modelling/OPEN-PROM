@@ -27,7 +27,7 @@ Q14Exp(allCy,MATERIALS,YTIME)$(TIME(YTIME) $runCy(allCy))..
     V14ratioExportsMaterial(allCy,MATERIALS,YTIME) *
     SUM(runCy2,V14Imp(runCy2,MATERIALS,YTIME-1));
 
-Q14ratioImportsMaterial(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
+Q14ratioImportsMaterial(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy)$ENDGMATERIALS(MATERIALS))..
     V14ratioImportsMaterial(allCy,MATERIALS,YTIME)
       =E=
     1 / (1 + exp(-i14DataSigmoidTrade(allCy,"IMPORTS",MATERIALS,"a") * (V14CostAvgCommodities(allCy,MATERIALS,YTIME-1) / V14CostGlobalAvgMaterial(MATERIALS,YTIME-1) - i14DataSigmoidTrade(allCy,"IMPORTS",MATERIALS,"b"))));

@@ -15,8 +15,8 @@ i14DataSigmoidTrade(runCy,"IMPORTS",MATERIALS,"b") = 1.5;
 i14DataSigmoidTrade(runCy,"IMPORTS",MATERIALS,"a")$ENDGMATERIALS(MATERIALS) = 
 1 / (i14CostAvgCommodities(runCy,MATERIALS,"%fBaseY%") / i14CostGlobalAvgMaterial(MATERIALS,"%fBaseY%") - i14DataSigmoidTrade(runCy,"IMPORTS",MATERIALS,"b")) *
 log(
-  (i12MaterialsTrade(runCy,"Import",MATERIALS,"%fBaseY%") + 1e-3) / SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,"%fBaseY%")) /
-  (1 - (i12MaterialsTrade(runCy,"Import",MATERIALS,"%fBaseY%") + 1e-3) / SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,"%fBaseY%")))
+  (i12MaterialsTrade(runCy,"Import",MATERIALS,"%fBaseY%")) / SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,"%fBaseY%")) /
+  (1 - (i12MaterialsTrade(runCy,"Import",MATERIALS,"%fBaseY%")) / SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,"%fBaseY%")))
 )$(
   SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,"%fBaseY%")) > 1e-3
 );
