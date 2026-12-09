@@ -20,6 +20,8 @@ log(
 )$(
   SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,"%fBaseY%")) > 1e-3
 );
+
+i14DataSigmoidTrade(runCy,"IMPORTS",MATERIALS,"b")$(i14DataSigmoidTrade(runCy,"IMPORTS",MATERIALS,"b") < -200) = -200;
 *---
 i14DataRateExports(runCy,MATERIALS,YTIME)$DATAY(YTIME) = 
 (
