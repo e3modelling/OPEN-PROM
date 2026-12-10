@@ -252,6 +252,9 @@ $if not set coalPhaseOut $setglobal coalPhaseOut off
 *' *** Grid electrolysis (weg, average grid power) and unabated gas and coal (gsr, cgf) get no credit.
 $if not set h2ProdCredit $setglobal h2ProdCredit 0
 $if not set h2ProdCreditLowCarbon $setglobal h2ProdCreditLowCarbon 0
+*' *** capexSubElectrolyser: electrolyser capital cost subsidy from 2026, as a fraction of the capex, for electrolysis with
+*' *** solar or wind power (wes, wew; module 05). Grid electrolysis (weg) gets none. 0 = off.
+$if not set capexSubElectrolyser $setglobal capexSubElectrolyser 0
 
 *' *** ACHIEVE policy levers. Every default switches the lever off.
 *' *** Each lever can be set per run in config.json (scenario.gams_flags) or per row of a batch CSV
@@ -274,9 +277,8 @@ $if not set elecTechCostSubHeavyInd $setglobal elecTechCostSubHeavyInd 0
 
 *' *** ACHIEVE tangible policy levers (subsidies, price support, regulation). Every default switches the lever off.
 *' *** All levers start in 2026 (2025 stays identical to the no-policy run) and stay constant to the end of the horizon.
-*' *** No lever changes end-use energy prices directly (no price cuts or consumer subsidies on electricity or hydrogen).
-*' *** The one exception is bioPriceCut on biofuels (bioenergy section below). The CO2 costs below are added to the fuel
-*' *** price like the carbon price.
+*' *** No lever changes end-use energy prices directly (no price cuts or consumer subsidies on electricity, hydrogen or
+*' *** biofuels). The CO2 costs below are added to the fuel price like the carbon price.
 *' *** Transport (module 01 and 08):
 *' *** evSubsidyPC: purchase subsidy for battery-electric and fuel-cell cars (TELC, TH2F), kUS$2015 per car. It is annualised
 *' ***   with the car discount rate and lifetime (as in Q01CapCostAnnualized) and subtracted from the cost that drives car sales.
@@ -287,11 +289,15 @@ $if not set elecTechCostSubHeavyInd $setglobal elecTechCostSubHeavyInd 0
 *' ***   from 2026; applies to fuel-only combustion technologies, including non-plug-in hybrids, but excludes plug-in hybrids.
 *' *** safMandate: SAF blending mandate, minimum biokerosene share of the aviation kerosene blend (PA, BAV) in 2050,
 *' ***   rising linearly from 0 in 2025 (e.g. 0.55 = 55% in 2050, 13% in 2031).
+*' *** roadBioMandate: road biofuel blending mandate, minimum biogasoline share of the gasoline blend and biodiesel share of
+*' ***   the diesel blend in road transport (PC, PB, GU) in 2050, rising linearly from 0 in 2025 like safMandate. It binds only
+*' ***   where the price-driven bio share is lower; the blended fuel price enters the vehicle fuel cost.
 $if not set evSubsidyPC $setglobal evSubsidyPC 0
 $if not set zevOpexSupport $setglobal zevOpexSupport 0
 $if not set costTransp $setglobal costTransp 0
 $if not set retireFossilTransportPC $setglobal retireFossilTransportPC 0
 $if not set safMandate $setglobal safMandate 0
+$if not set roadBioMandate $setglobal roadBioMandate 0
 *' *** Buildings (HOU, SE; modules 02 and 08):
 *' *** costBldg: climate policy cost on heating fuels, US$2015/tCO2, on top of the carbon price.
 *' *** fossilBanBldg: year from which no new fossil heating equipment is installed (0 = off). Existing equipment retires as usual.
@@ -334,18 +340,21 @@ $if not set scrapFossilPower $setglobal scrapFossilPower 0
 *' *** CO2 storage (module 06): ccsStorageSubsidy = fraction of the CO2 transport and storage cost paid by the state
 *' *** (1 = storage free for every CCS user: industry, power, heat, H2, DAC). The storage tax is not subsidised.
 $if not set ccsStorageSubsidy $setglobal ccsStorageSubsidy 0
-*' *** Bioenergy (module 08): bioPriceCut = consumer subsidy on biofuels from 2026. Solid biomass (BMSWAS) in all demand
-*' *** sectors: this fraction of the market price, while the sustainability tax (biomassReferenceEJ) is paid in full.
-*' *** Liquid biofuels (BGSL, BGDO, BKRS, BGAS) in transport: a fixed amount per toe, this fraction of the base-year price,
-*' *** so later price increases, including the tax, are paid in full. Power, heat and H2 production pay the full biomass
-*' *** price (biomass power is supported by capexSubBECCS and cdrPayBECCS).
-$if not set bioPriceCut $setglobal bioPriceCut 0
+*' *** Bioenergy (module 02; the road and aviation biofuel mandates are in the transport section above):
+*' *** capexSubBiomass: capital cost subsidy for biomass boilers and furnaces (TBMSWAS) in industry and buildings from 2026,
+*' ***   as a fraction of the capex. 0 = off.
+*' *** bioMethaneMandate: biomethane blending obligation, minimum biogas share of the gas used by gas equipment (TNGS) in
+*' ***   industry and buildings in 2050, rising linearly from 0 in 2025 (e.g. 0.2 = 20% in 2050). 0 = off.
+$if not set capexSubBiomass $setglobal capexSubBiomass 0
+$if not set bioMethaneMandate $setglobal bioMethaneMandate 0
 
 $if not "%methanePledge%" == "on" $if not "%methanePledge%" == "off" $abort "methanePledge must be on or off."
 $if not "%coalPhaseOut%" == "on" $if not "%coalPhaseOut%" == "off" $abort "coalPhaseOut must be on or off."
 $if "%coalPhaseOut%" == "on" $if "%Calibration%" == "MatCalibration" $abort "coalPhaseOut cannot be used during maturity calibration."
 $ifE %h2ProdCredit%<0 $abort "h2ProdCredit must be non-negative (US$2015/kg H2); zero disables it."
 $ifE %h2ProdCreditLowCarbon%<0 $abort "h2ProdCreditLowCarbon must be non-negative (US$2015/kg H2); zero disables it."
+$ifE %capexSubElectrolyser%<0 $abort "capexSubElectrolyser must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubElectrolyser%>=1 $abort "capexSubElectrolyser must be a fraction in [0, 1); zero disables it."
 $ifE %costLightInd%<0 $abort "costLightInd must be non-negative (US$2015/tCO2); zero disables it."
 $ifE %costHeavyInd%<0 $abort "costHeavyInd must be non-negative (US$2015/tCO2); zero disables it."
 $ifE %costSteam%<0 $abort "costSteam must be non-negative (US$2015/tCO2); zero disables it."
@@ -364,6 +373,8 @@ $ifE %retireFossilTransportPC%<0 $abort "retireFossilTransportPC must be a fract
 $ifE %retireFossilTransportPC%>0.5 $abort "retireFossilTransportPC must be a fraction in [0, 0.5]; zero disables it."
 $ifE %safMandate%<0 $abort "safMandate must be a fraction in [0, 1]; zero disables it."
 $ifE %safMandate%>1 $abort "safMandate must be a fraction in [0, 1]; zero disables it."
+$ifE %roadBioMandate%<0 $abort "roadBioMandate must be a fraction in [0, 1]; zero disables it."
+$ifE %roadBioMandate%>1 $abort "roadBioMandate must be a fraction in [0, 1]; zero disables it."
 $ifE %costBldg%<0 $abort "costBldg must be non-negative (US$2015/tCO2); zero disables it."
 $ifE (%fossilBanBldg%<>0)and((%fossilBanBldg%<2026)or(%fossilBanBldg%>2100)) $abort "fossilBanBldg must be 0 (off) or a year from 2026."
 $ifE %retireFossilBldg%<0 $abort "retireFossilBldg must be a fraction in [0, 0.5]; zero disables it."
@@ -388,8 +399,10 @@ $ifE %costSubWindOff%>=1 $abort "costSubWindOff must be a fraction in [0, 1); ze
 $ifE %capexSubBECCS%<0 $abort "capexSubBECCS must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubBECCS%>=1 $abort "capexSubBECCS must be a fraction in [0, 1); zero disables it."
 $ifE %cdrPayBECCS%<0 $abort "cdrPayBECCS must be non-negative (US$2015/tCO2); zero disables it."
-$ifE %bioPriceCut%<0 $abort "bioPriceCut must be a fraction in [0, 0.8]; zero disables it."
-$ifE %bioPriceCut%>0.8 $abort "bioPriceCut must be a fraction in [0, 0.8]; a fixed subsidy above 80% of the base-year price could turn liquid biofuel prices negative."
+$ifE %capexSubBiomass%<0 $abort "capexSubBiomass must be a fraction in [0, 1); zero disables it."
+$ifE %capexSubBiomass%>=1 $abort "capexSubBiomass must be a fraction in [0, 1); zero disables it."
+$ifE %bioMethaneMandate%<0 $abort "bioMethaneMandate must be a fraction in [0, 1]; zero disables it."
+$ifE %bioMethaneMandate%>1 $abort "bioMethaneMandate must be a fraction in [0, 1]; zero disables it."
 $ifE %prodSubRES%<0 $abort "prodSubRES must be non-negative (US$2015/MWh); zero disables it."
 $ifE %scrapFossilPower%<0 $abort "scrapFossilPower must be a fraction in [0, 0.5]; zero disables it."
 $ifE %scrapFossilPower%>0.5 $abort "scrapFossilPower must be a fraction in [0, 0.5]; zero disables it."
@@ -433,8 +446,6 @@ $else.coupling
 $setglobal bmswasPriceMode curve
 $setglobal landEmiMode curve
 $endIf.coupling
-*' *** bioPriceCut scales the level of the solid biomass price, so it needs a backend that sets that level each year.
-$ifE %bioPriceCut%>0 $if not "%bmswasPriceMode%" == "softlink" $if not "%landUseEmulator%" == "magpie" $abort "bioPriceCut needs landUseEmulator magpie or the MAgPIE soft link."
 
 *' *** Maximum number of solver attempts
 $evalGlobal SolverTryMax 4

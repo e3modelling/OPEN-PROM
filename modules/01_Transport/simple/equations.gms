@@ -326,38 +326,47 @@ Q01ShareBlend(allCy,TRANSE,EFS,YTIME)$(TIME(YTIME)$SECtoEF(TRANSE,EFS)$runCy(all
     SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
       i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2)
     )
-$ifThenE.safMandate %safMandate%>0
-*' SAF blending mandate (safMandate in main.gms): minimum biokerosene share M in the aviation kerosene blend (PA, BAV),
-*' rising linearly from 0 in 2025 (ord(YTIME) = 16) to safMandate in 2050 (ord(YTIME) = 41) and held after.
-*' Where the price-driven share L is below M, biokerosene gets max(0, M - L) more and kerosene the same amount less,
-*' so the two shares still sum to 1. The blend has only KRS and BKRS, so kerosene's L is 1 - L(BKRS).
+$ifThenE.blendMandate (%safMandate%>0)or(%roadBioMandate%>0)
+*' Biofuel blending mandates (main.gms): minimum bio share M in a fossil/bio blend, rising linearly from 0 in 2025
+*' (ord(YTIME) = 16) to the 2050 value (ord(YTIME) = 41) and held after.
+*' safMandate: biokerosene in the aviation kerosene blend (PA, BAV).
+*' roadBioMandate: biogasoline in the gasoline blend and biodiesel in the diesel blend of road transport (ROAD: PC, PB, GU).
+*' Where the price-driven bio share L is below M, the biofuel gets max(0, M - L) more and its fossil pair the same amount
+*' less, so the two shares still sum to 1. Each blend has only the fossil fuel and its bio pair, so the fossil L is 1 - L(bio).
+*' The blended price enters the vehicle fuel cost (Q01CostFuel), so consumers pay the mandate's extra cost.
     + (
-        (%safMandate% * min(1, max(0, (ord(YTIME) - 16) / (41 - 16))) -
+        ((%safMandate%$(sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) + %roadBioMandate%$ROAD(TRANSE)) *
+          min(1, max(0, (ord(YTIME) - 16) / (41 - 16))) -
          i01calibweibul(allCy,TRANSE,EFS,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS,YTIME-1) + 1e-6) ** (-2) /
          SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
            i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2))
         ) +
         sqrt(sqr(
-          %safMandate% * min(1, max(0, (ord(YTIME) - 16) / (41 - 16))) -
+          (%safMandate%$(sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) + %roadBioMandate%$ROAD(TRANSE)) *
+            min(1, max(0, (ord(YTIME) - 16) / (41 - 16))) -
           i01calibweibul(allCy,TRANSE,EFS,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS,YTIME-1) + 1e-6) ** (-2) /
           SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
             i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2))
         ))
-      )$((sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) and sameas(EFS,"BKRS")) / 2
+      )$(((%safMandate% > 0) and (sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) and sameas(EFS,"BKRS")) or
+         ((%roadBioMandate% > 0) and ROAD(TRANSE) and (sameas(EFS,"BGSL") or sameas(EFS,"BGDO")))) / 2
     - (
         (i01calibweibul(allCy,TRANSE,EFS,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS,YTIME-1) + 1e-6) ** (-2) /
          SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
            i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2)) -
-         1 + %safMandate% * min(1, max(0, (ord(YTIME) - 16) / (41 - 16)))
+         1 + (%safMandate%$(sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) + %roadBioMandate%$ROAD(TRANSE)) *
+          min(1, max(0, (ord(YTIME) - 16) / (41 - 16)))
         ) +
         sqrt(sqr(
           i01calibweibul(allCy,TRANSE,EFS,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS,YTIME-1) + 1e-6) ** (-2) /
           SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
             i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2)) -
-          1 + %safMandate% * min(1, max(0, (ord(YTIME) - 16) / (41 - 16)))
+          1 + (%safMandate%$(sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) + %roadBioMandate%$ROAD(TRANSE)) *
+            min(1, max(0, (ord(YTIME) - 16) / (41 - 16)))
         ))
-      )$((sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) and sameas(EFS,"KRS")) / 2
-$endIf.safMandate
+      )$(((%safMandate% > 0) and (sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) and sameas(EFS,"KRS")) or
+         ((%roadBioMandate% > 0) and ROAD(TRANSE) and (sameas(EFS,"GSL") or sameas(EFS,"GDO")))) / 2
+$endIf.blendMandate
     ;
 
 $ontext

@@ -81,6 +81,10 @@ i05CostCapH2Prod("CHA","cgf",YTIME) = 0.5 * i05CostCapH2Prod("CHA","cgf",YTIME);
 i05CostCapH2Prod("CHA","cgs",YTIME) = 0.54 * i05CostCapH2Prod("CHA","cgs",YTIME);
 i05CostCapH2Prod(runCy,"wes",YTIME)  = i05H2Production("IC","weg",YTIME);
 i05CostCapH2Prod(runCy,"wew",YTIME)  = i05H2Production("IC","weg",YTIME);
+*' Electrolyser capex subsidy from 2026 (capexSubElectrolyser in main.gms, fraction of the capex) for electrolysis with
+*' solar or wind power (H2TECHREN: wes, wew). The dedicated solar and wind plants keep their own cost (capexSubSolar,
+*' capexSubWindOff); grid electrolysis (weg) gets no subsidy.
+i05CostCapH2Prod(runCy,H2TECH,YTIME)$(H2TECHREN(H2TECH) and ord(YTIME) >= 17) = (1 - %capexSubElectrolyser%) * i05CostCapH2Prod(runCy,H2TECH,YTIME);
 *---
 i05CostFOMH2Prod(runCy,H2TECH,YTIME) = i05H2Production("FC",H2TECH,YTIME);
 i05CostFOMH2Prod(runCy,"wes",YTIME)  = i05H2Production("FC","weg",YTIME);

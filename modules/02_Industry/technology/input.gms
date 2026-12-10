@@ -28,6 +28,9 @@ $offdelim
 *' Q02VarCostTech (elecTechCostSubBldg, elecTechCostSubLightInd, elecTechCostSubHeavyInd).
 imCapCostTech(runCy,INDSE,"TH2F",YTIME)$(ord(YTIME) >= 17) = (1 - %capexSubIndH2%)*imCapCostTech(runCy,INDSE,"TH2F",YTIME);
 imCapCostTech(runCy,INDSE,ITECH,YTIME)$(CCSTECH(ITECH) and ord(YTIME) >= 17) = (1 - %capexSubIndCCS%)*imCapCostTech(runCy,INDSE,ITECH,YTIME);
+*' Industry and buildings (INDSE, DOMSE): capital cost subsidy from 2026 for biomass boilers and furnaces (TBMSWAS);
+*' capexSubBiomass in main.gms, fraction of the capex
+imCapCostTech(runCy,DSBS,"TBMSWAS",YTIME)$((INDSE(DSBS) or DOMSE(DSBS)) and ord(YTIME) >= 17) = (1 - %capexSubBiomass%)*imCapCostTech(runCy,DSBS,"TBMSWAS",YTIME);
 *' No new fossil equipment (fuel with a CO2 emission factor, not CCS) in buildings (HOU, SE) from fossilBanBldg and in
 *' light industry (FD, EN, TX, OI) from fossilBanLightInd (years in main.gms; ord(YTIME) = year - 2009 for the 2010 start).
 *' 1 marks a banned technology; it is left out of the new-equipment shares in Q02ShareTechNewEquipUseful.
@@ -83,6 +86,16 @@ i02ShareBlend(runCy,DSBS,ITECH,EF,YTIME)$(DATAY(YTIME) and SECTTECH(DSBS,ITECH) 
   1$(not SUM(EFS2$ITECHtoEF(ITECH,EFS2), imFuelCons(runCy,DSBS,EFS2,YTIME)) and not BIOFUELS(EF));
   
 i02ShareBlend(runCy,DSBS,ITECH,EF,YTIME)$AN(YTIME) = i02ShareBlend(runCy,DSBS,ITECH,EF,"%fBaseY%");
+$ifThenE.bioMethane %bioMethaneMandate%>0
+*' Biomethane blending obligation (bioMethaneMandate in main.gms): minimum biogas share in the gas used by gas equipment
+*' (TNGS: NGS and BGAS) in industry and buildings, rising linearly from 0 in 2025 (ord(YTIME) = 16) to the 2050 value
+*' (ord(YTIME) = 41) and held after; a higher base-year share is kept. Natural gas takes the rest. The blended price
+*' enters the technology cost (Q02VarCostTech), so gas users pay the obligation's extra cost.
+i02ShareBlend(runCy,DSBS,"TNGS","BGAS",YTIME)$((INDSE(DSBS) or DOMSE(DSBS)) and SECTTECH(DSBS,"TNGS") and ord(YTIME) >= 17) =
+  max(i02ShareBlend(runCy,DSBS,"TNGS","BGAS",YTIME), %bioMethaneMandate% * min(1, (ord(YTIME) - 16) / (41 - 16)));
+i02ShareBlend(runCy,DSBS,"TNGS","NGS",YTIME)$((INDSE(DSBS) or DOMSE(DSBS)) and SECTTECH(DSBS,"TNGS") and ord(YTIME) >= 17) =
+  1 - i02ShareBlend(runCy,DSBS,"TNGS","BGAS",YTIME);
+$endIf.bioMethane
 i02ShareElcHP(runCy,"HOU",YTIME) = 0.1;
 i02ShareElcHP(runCy,"SE",YTIME) = 0.1;
 *---
