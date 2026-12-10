@@ -34,6 +34,10 @@ $offdelim
 ;
 i12MaterialsTrade(allCy,"Import",MATERIALS,YTIME)$(ord(YTIME) < 10) = 0;
 i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME)$(ord(YTIME) < 10) = 0;
+
+i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME)$DATAY(YTIME) = 
+SUM(runcy2, i12MaterialsTrade(runcy2,"Import",MATERIALS,YTIME)) /
+SUM(runcy2, i12MaterialsTrade(runcy2,"Export",MATERIALS,YTIME)) * i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME);
 *---
 table i02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)	      ""	
 $ondelim
@@ -241,7 +245,7 @@ SUM(runCy2,i03DataCap(runCy2,IS_TRANSF,IS_TRANSF_TECH,YTIME));
 
 * Add extra consumption for CCS 
 i02SFC(runCy,"IS","SPNGIRN", "CONVDRICCS",EFS,YTIME) = i02SFC(runCy,"IS","SPNGIRN", "CONVDRI",EFS,YTIME) + 0.00573$sameas("ELC",EFS);
-i02SFC(runCy,"IS","SPNGIRN", "GREENDRI",EFS,YTIME) = (6.6 * 0.02388 * i05H2Production("INOUT_ELC","weg",YTIME))$sameas("ELC",EFS);
+i02SFC(runCy,"IS","SPNGIRN", "GREENDRI",EFS,YTIME) = (6.6 * 0.02388)$sameas("H2F",EFS); !!* i05H2Production("INOUT_ELC","weg",YTIME)
 i02SFC(runCy,"IS","PIGIRON", "BFCCS",EFS,YTIME) = i02SFC(runCy,"IS","PIGIRON", "BF",EFS,YTIME) + 0.0193$sameas("ELC",EFS);
 
 * Efficiency improvements

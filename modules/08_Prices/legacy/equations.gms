@@ -233,7 +233,7 @@ Q08CostAvgProd(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
       (1 - 0.005$BIOFUELS(EFS))
     )$(not (sameas(EFS,"STE") or sameas(EFS,"H2F") or sameas(EFS,"ELC") or sameas("GSL",EFS) or sameas("GDO",EFS) or sameas("COKE",EFS) or sameas("COG",EFS)));
 
-Q08PriceMaterials(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
+Q08PriceMaterials(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy)$ENDGMATERIALS(MATERIALS))..
     VmPriceMaterials(allCy,MATERIALS,YTIME)
       =E=
     VmPriceMaterials(allCy,MATERIALS,YTIME-1) *

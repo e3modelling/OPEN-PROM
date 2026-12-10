@@ -85,3 +85,4 @@ VmGDPPartGlob.FX(runCy,YTIME)$(DATAY(YTIME)) = i01GDP(YTIME,runCy) / sum(runCy2,
 *---
 VmPriceMaterials.LO(runCy,MATERIALS,YTIME) = 0;
 VmPriceMaterials.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = iPriceMaterial(runCy,MATERIALS,YTIME);
+VmPriceMaterials.FX(runCy,MATERIALS,YTIME)$(not ENDGMATERIALS(MATERIALS)) = iPriceMaterial(runCy,MATERIALS,"%fBaseY%");
