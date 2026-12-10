@@ -268,6 +268,9 @@ $if not set costHeavyInd $setglobal costHeavyInd 0
 $if not set costSteam $setglobal costSteam 0
 *' *** Heat-pump capital cost subsidy in buildings (HOU, SE) from 2026, as a fraction of the capex (0.5 = 50%; 0 = off).
 $if not set hpSubsidy $setglobal hpSubsidy 0
+*' *** elecTechCostSubsidy: fraction of capital, fixed O&M and non-fuel variable technology costs subsidised for
+*' ***   electric technologies (TELC, THEATPUMP) in industry and buildings from 2026; fuel and electricity prices are unchanged.
+$if not set elecTechCostSubsidy $setglobal elecTechCostSubsidy 0
 
 *' *** ACHIEVE tangible policy levers (subsidies, price support, regulation). Every default switches the lever off.
 *' *** All levers start in 2026 (2025 stays identical to the no-policy run) and stay constant to the end of the horizon.
@@ -278,22 +281,27 @@ $if not set hpSubsidy $setglobal hpSubsidy 0
 *' ***   their fixed O&M + fuel cost (e.g. toll exemptions for zero-emission trucks).
 *' *** transpPriceCut: cut in the electricity and hydrogen end-use prices in all transport modes, as a fraction of the price.
 *' *** costTransp: climate policy cost on road fuels (PC, PB, GU), US$2015/tCO2, on top of the carbon price.
+*' *** retireFossilTransportPC: extra annual retirement fraction for remaining fossil-fuelled passenger-car stock (PC)
+*' ***   from 2026; applies to fuel-only combustion technologies, including non-plug-in hybrids, but excludes plug-in hybrids.
 *' *** safMandate: SAF blending mandate, minimum biokerosene share of the aviation kerosene blend (PA, BAV) in 2050,
 *' ***   rising linearly from 0 in 2025 (e.g. 0.55 = 55% in 2050, 13% in 2031).
 $if not set evSubsidyPC $setglobal evSubsidyPC 0
 $if not set zevOpexSupport $setglobal zevOpexSupport 0
 $if not set transpPriceCut $setglobal transpPriceCut 0
 $if not set costTransp $setglobal costTransp 0
+$if not set retireFossilTransportPC $setglobal retireFossilTransportPC 0
 $if not set safMandate $setglobal safMandate 0
 *' *** Buildings (HOU, SE; modules 02 and 08):
 *' *** costBldg: climate policy cost on heating fuels, US$2015/tCO2, on top of the carbon price.
 *' *** elecPriceCutBldg: cut in the electricity end-use price, as a fraction of the price.
 *' *** fossilBanBldg: year from which no new fossil heating equipment is installed (0 = off). Existing equipment retires as usual.
+*' *** solGeoBanBldg: year from which no new solar or geothermal equipment is installed in HOU and SE (0 = off).
 *' *** retireFossilBldg: phase-out of existing fossil heating equipment, as the extra fraction of the remaining fossil stock
 *' ***   retired each year (e.g. 0.1 = 10% per year on top of normal retirement). Use with fossilBanBldg, so it is replaced cleanly.
 $if not set costBldg $setglobal costBldg 0
 $if not set elecPriceCutBldg $setglobal elecPriceCutBldg 0
 $if not set fossilBanBldg $setglobal fossilBanBldg 0
+$if not set solGeoBanBldg $setglobal solGeoBanBldg 0
 $if not set retireFossilBldg $setglobal retireFossilBldg 0
 *' *** Industry (all industrial subsectors unless stated; modules 02 and 08):
 *' *** elecPriceCutInd: cut in the electricity end-use price, as a fraction of the price.
@@ -313,10 +321,10 @@ $if not set fossilBanLightInd $setglobal fossilBanLightInd 0
 $if not set retireFossilLightInd $setglobal retireFossilLightInd 0
 $if not set retireFossilHeavyInd $setglobal retireFossilHeavyInd 0
 *' *** elecMandate: minimum share of electric technologies (TELC, THEATPUMP) in new equipment in every industrial and
-*' ***   tertiary subsector (INDDOM), from 2026 (e.g. 0.8 = at least 80% of new useful-energy equipment is electric). Where
+*' ***   tertiary subsector (INDDOM), from 2026 through 2035 (e.g. 0.8 = at least 80% of new useful-energy equipment is electric). Where
 *' ***   the cost-based share is already higher it is kept. Electric and non-electric technologies keep their relative
 *' ***   cost-based shares within each group. With fossilBanBldg or fossilBanLightInd, banned fossil technologies get no
-*' ***   share and the non-electric part goes to the remaining ones (biomass, steam, hydrogen, solar, geothermal).
+*' ***   share; solGeoBanBldg similarly excludes solar and geothermal in buildings.
 $if not set elecMandate $setglobal elecMandate 0
 *' *** Power generation (module 04):
 *' *** capexSubSolar (PGSOL, PGCSP), capexSubWindOn (PGAWND), capexSubWindOff (PGAWNO), capexSubBECCS (ATHBMSCCS):
@@ -359,6 +367,8 @@ $ifE %costHeavyInd%<0 $abort "costHeavyInd must be non-negative (US$2015/tCO2); 
 $ifE %costSteam%<0 $abort "costSteam must be non-negative (US$2015/tCO2); zero disables it."
 $ifE %hpSubsidy%<0 $abort "hpSubsidy must be a fraction in [0, 1); zero disables it."
 $ifE %hpSubsidy%>=1 $abort "hpSubsidy must be a fraction in [0, 1); zero disables it."
+$ifE %elecTechCostSubsidy%<0 $abort "elecTechCostSubsidy must be a fraction in [0, 1); zero disables it."
+$ifE %elecTechCostSubsidy%>=1 $abort "elecTechCostSubsidy must be a fraction in [0, 1); zero disables it."
 $ifE %evSubsidyPC%<0 $abort "evSubsidyPC must be non-negative (kUS$2015 per car); zero disables it."
 $ifE %evSubsidyPC%>10 $abort "evSubsidyPC above 10 kUS$2015 per car could turn the car cost negative."
 $ifE %zevOpexSupport%<0 $abort "zevOpexSupport must be a fraction in [0, 0.8]; zero disables it."
@@ -366,12 +376,15 @@ $ifE %zevOpexSupport%>0.8 $abort "zevOpexSupport must be a fraction in [0, 0.8];
 $ifE %transpPriceCut%<0 $abort "transpPriceCut must be a fraction in [0, 1); zero disables it."
 $ifE %transpPriceCut%>=1 $abort "transpPriceCut must be a fraction in [0, 1); zero disables it."
 $ifE %costTransp%<0 $abort "costTransp must be non-negative (US$2015/tCO2); zero disables it."
+$ifE %retireFossilTransportPC%<0 $abort "retireFossilTransportPC must be a fraction in [0, 0.5]; zero disables it."
+$ifE %retireFossilTransportPC%>0.5 $abort "retireFossilTransportPC must be a fraction in [0, 0.5]; zero disables it."
 $ifE %safMandate%<0 $abort "safMandate must be a fraction in [0, 1]; zero disables it."
 $ifE %safMandate%>1 $abort "safMandate must be a fraction in [0, 1]; zero disables it."
 $ifE %costBldg%<0 $abort "costBldg must be non-negative (US$2015/tCO2); zero disables it."
 $ifE %elecPriceCutBldg%<0 $abort "elecPriceCutBldg must be a fraction in [0, 1); zero disables it."
 $ifE %elecPriceCutBldg%>=1 $abort "elecPriceCutBldg must be a fraction in [0, 1); zero disables it."
 $ifE (%fossilBanBldg%<>0)and((%fossilBanBldg%<2026)or(%fossilBanBldg%>2100)) $abort "fossilBanBldg must be 0 (off) or a year from 2026."
+$ifE (%solGeoBanBldg%<>0)and((%solGeoBanBldg%<2026)or(%solGeoBanBldg%>2100)) $abort "solGeoBanBldg must be 0 (off) or a year from 2026."
 $ifE %retireFossilBldg%<0 $abort "retireFossilBldg must be a fraction in [0, 0.5]; zero disables it."
 $ifE %retireFossilBldg%>0.5 $abort "retireFossilBldg must be a fraction in [0, 0.5]; zero disables it."
 $ifE %elecPriceCutInd%<0 $abort "elecPriceCutInd must be a fraction in [0, 1); zero disables it."
