@@ -689,6 +689,9 @@ imMatrFactor(runCy,DSBS,TECH,YTIME)$(iMatFacMultDemand(DSBS,TECH,YTIME)
     imMatrFactor(runCy,DSBS,TECH,YTIME) * iMatFacMultDemand(DSBS,TECH,YTIME);
 imMatrFactor(runCy,DSBS,TECH,YTIME)$iMatFacMultDemandCy(runCy,DSBS,TECH,YTIME) =
     imMatrFactor(runCy,DSBS,TECH,YTIME) * iMatFacMultDemandCy(runCy,DSBS,TECH,YTIME);
+*' Keep residential and services solar/geothermal maturity low in every non-calibration scenario.
+imMatrFactor(runCy,DOMSE,"TGEO",YTIME) = 0.01;
+imMatrFactor(runCy,DOMSE,"TSOL",YTIME) = 0.01;
 $ELSE.calib
 variable imMatrFactor(allCy,DSBS,TECH,YTIME)    "Maturity factor per technology and subsector for all countries (1)";
 imMatrFactor.LO(runCy,DSBS,TECH,YTIME) = 1e-2;                                          
@@ -802,6 +805,8 @@ imVarCostTech(runCy,DOMSE,TECH,YTIME) = imDataDomTech(DOMSE,TECH,"VC");
 imVarCostTech(runCy,DOMSE,"TSOL",YTIME) = 1e-3;
 imVarCostTech(runCy,DOMSE,"TGEO",YTIME) = 1e-3;
 imUsfEneConvSubTech(runCy,DOMSE,TECH,YTIME) = imDataDomTech(DOMSE,TECH,"USC");
+imCapCostTech(runCy,DOMSE,"TSOL",YTIME) = 2*imCapCostTech(runCy,DOMSE,"TELC",YTIME);
+imCapCostTech(runCy,DOMSE,"TGEO",YTIME) = 2*imCapCostTech(runCy,DOMSE,"TELC",YTIME);
 *---
 **  Non Energy Sector and Bunkers
 imFixOMCostTech(runCy,NENSE,TECH,YTIME)= imDataNonEneSec(NENSE,TECH,"FC");
