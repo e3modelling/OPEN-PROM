@@ -9,6 +9,7 @@ imCO2CaptRateIndustry(allCy,ITECH,YTIME)	               "Industry CO2 capture ra
 i02ShareBlend(allCy,DSBS,ITECH,EF,YTIME)                   "Share of each energy form in a technology"
 i02ShareElcHP(allCy,DSBS,YTIME)                            "Share of final electricity consumption of HeatPumps in substitutable electricity consumption (1)"
 i02NewFossilBan(allCy,DSBS,ITECH,YTIME)                    "1 where new fossil equipment is banned (fossilBanBldg, fossilBanLightInd in main.gms)"
+i02NewSolGeoBan(allCy,DSBS,ITECH,YTIME)                    "1 where new solar or geothermal equipment is banned (solGeoBanBldg in main.gms)"
 ;
 
 Equations

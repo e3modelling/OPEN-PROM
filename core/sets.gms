@@ -441,7 +441,6 @@ NENSE1(SBS)       Non Energy                    /PCH,NEN/
 
 INDDOM(DSBS)      Industry and Tertiary         /IS,NF,CH,BM,PP,FD,EN,TX,OE,OI,SE,HOU/
 
-RESCOM(DSBS)      Residential and Commercial    /SE,HOU/
 * The following sets are used in price equation for electricity
 HOU1(SBS)         Households                     /HOU/
 SERV(SBS)         Services                       /SE,AG/

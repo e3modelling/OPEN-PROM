@@ -100,10 +100,13 @@ Q02CapCostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS)
     V02CapCostTech(allCy,DSBS,ITECH,YTIME) 
         =E=
     (
+      (1 - %elecTechCostSubsidy%$((sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17)) *
+      (
       imDisc(allCy,DSBS,YTIME) * exp(imDisc(allCy,DSBS,YTIME) * VmLft(allCy,DSBS,ITECH,YTIME)) /
       (exp(imDisc(allCy,DSBS,YTIME) * VmLft(allCy,DSBS,ITECH,YTIME)) - 1) * 
       imCapCostTech(allCy,DSBS,ITECH,YTIME) * imCGI(allCy,YTIME) +
       imFixOMCostTech(allCy,DSBS,ITECH,YTIME) / sUnitToKUnit
+      )
     ) / imUsfEneConvSubTech(allCy,DSBS,ITECH,YTIME)
 ;
 
@@ -128,6 +131,7 @@ Q02VarCostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS)
         )
       )
     ) +
+    (1 - %elecTechCostSubsidy%$((sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17)) *
     imVarCostTech(allCy,DSBS,ITECH,YTIME) / sUnitToKUnit
   ) / imUsfEneConvSubTech(allCy,DSBS,ITECH,YTIME);
 
@@ -145,34 +149,37 @@ Q02CostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS))$S
 Q02ShareTechNewEquipUseful(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME) $SECTTECH(DSBS,ITECH)$(INDDOM(DSBS) or NENSE(DSBS)) $runCy(allCy))..
     V02ShareTechNewEquipUseful(allCy,DSBS,ITECH,YTIME)
         =E=
-*' Banned new fossil equipment (i02NewFossilBan, from fossilBanBldg and fossilBanLightInd in main.gms) gets no share.
+*' Banned new fossil or solar/geothermal equipment gets no share.
     imMatrFactor(allCy,DSBS,ITECH,YTIME) * (1 - i02NewFossilBan(allCy,DSBS,ITECH,YTIME)) *
+    (1 - i02NewSolGeoBan(allCy,DSBS,ITECH,YTIME)) *
     V02CostTech(allCy,DSBS,ITECH,YTIME-1) ** (-i02ElaSub(allCy,DSBS)) /
-    sum(ITECH2$(SECTTECH(DSBS,ITECH2) and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME)),
+    sum(ITECH2$(SECTTECH(DSBS,ITECH2) and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME)
+      and not i02NewSolGeoBan(allCy,DSBS,ITECH2,YTIME)),
       imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))
     )
 $ifThenE.elecMandate %elecMandate%>0
-*' Electric mandate (elecMandate in main.gms) from 2026 in industrial and tertiary subsectors with an electric technology
+*' Electric mandate (elecMandate in main.gms) from 2026 through 2035 in industrial and tertiary subsectors with an electric technology
 *' (TELC, THEATPUMP: fuel ELC). With w = maturity factor x lagged cost^-elasticity as above (banned technologies left out;
 *' electric technologies are never banned), the cost-based electric share is Se = sum(electric w) / sum(all w). If Se is
 *' below elecMandate, the gap D = max(0, elecMandate - Se) is moved from the non-electric to the electric technologies,
 *' pro rata to w within each group, so the shares still sum to 1. The max is written as (a + sqrt(sqr(a)))/2; it only
 *' uses lagged costs, which are fixed in the solve year.
     + imMatrFactor(allCy,DSBS,ITECH,YTIME) * (1 - i02NewFossilBan(allCy,DSBS,ITECH,YTIME)) *
+    (1 - i02NewSolGeoBan(allCy,DSBS,ITECH,YTIME)) *
     V02CostTech(allCy,DSBS,ITECH,YTIME-1) ** (-i02ElaSub(allCy,DSBS)) *
     (
       (%elecMandate% -
-        sum(ITECH2$(SECTTECH(DSBS,ITECH2) and ITECHtoEF(ITECH2,"ELC")), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))) /
-        sum(ITECH2$(SECTTECH(DSBS,ITECH2) and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))) +
+        sum(ITECH2$(SECTTECH(DSBS,ITECH2) and ITECHtoEF(ITECH2,"ELC") and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME) and not i02NewSolGeoBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))) /
+        sum(ITECH2$(SECTTECH(DSBS,ITECH2) and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME) and not i02NewSolGeoBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))) +
       sqrt(sqr(%elecMandate% -
-        sum(ITECH2$(SECTTECH(DSBS,ITECH2) and ITECHtoEF(ITECH2,"ELC")), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))) /
-        sum(ITECH2$(SECTTECH(DSBS,ITECH2) and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS)))))
+        sum(ITECH2$(SECTTECH(DSBS,ITECH2) and ITECHtoEF(ITECH2,"ELC") and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME) and not i02NewSolGeoBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))) /
+        sum(ITECH2$(SECTTECH(DSBS,ITECH2) and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME) and not i02NewSolGeoBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS)))))
       ) / 2 *
       (
-        (1 / sum(ITECH2$(SECTTECH(DSBS,ITECH2) and ITECHtoEF(ITECH2,"ELC")), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))))$ITECHtoEF(ITECH,"ELC") -
-        (1 / sum(ITECH2$(SECTTECH(DSBS,ITECH2) and not ITECHtoEF(ITECH2,"ELC") and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))))$(not ITECHtoEF(ITECH,"ELC"))
+        (1 / sum(ITECH2$(SECTTECH(DSBS,ITECH2) and ITECHtoEF(ITECH2,"ELC") and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME) and not i02NewSolGeoBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))))$ITECHtoEF(ITECH,"ELC") -
+        (1 / sum(ITECH2$(SECTTECH(DSBS,ITECH2) and not ITECHtoEF(ITECH2,"ELC") and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME) and not i02NewSolGeoBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME) * V02CostTech(allCy,DSBS,ITECH2,YTIME-1) ** (-i02ElaSub(allCy,DSBS))))$(not ITECHtoEF(ITECH,"ELC"))
       )
-    )$(INDDOM(DSBS) and ord(YTIME) >= 17 and sum(ITECH2$(SECTTECH(DSBS,ITECH2) and ITECHtoEF(ITECH2,"ELC")), imMatrFactor(allCy,DSBS,ITECH2,YTIME)))
+    )$(INDDOM(DSBS) and ord(YTIME) >= 17 and ord(YTIME) <= 26 and sum(ITECH2$(SECTTECH(DSBS,ITECH2) and ITECHtoEF(ITECH2,"ELC") and not i02NewFossilBan(allCy,DSBS,ITECH2,YTIME) and not i02NewSolGeoBan(allCy,DSBS,ITECH2,YTIME)), imMatrFactor(allCy,DSBS,ITECH2,YTIME)))
 $endIf.elecMandate
     ;
 
@@ -203,7 +210,7 @@ Q02UsefulElecNonSubIndTert(allCy,INDDOM,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     );
 
 *' NEW EQUATION - Useful Electricity to Final Electricity (Check if needed to add equipment of electricity)
-Q02FinalElecNonSubIndTert(allCy,DSBS,YTIME)$(TIME(YTIME) and runCy(allCy) and (INDSE(DSBS) or RESCOM(DSBS)))..
+Q02FinalElecNonSubIndTert(allCy,DSBS,YTIME)$(TIME(YTIME) and runCy(allCy) and (INDSE(DSBS) or DOMSE(DSBS)))..
     V02FinalElecNonSubIndTert(allCy,DSBS,YTIME) 
         =E=
     V02UsefulElecNonSubIndTert(allCy,DSBS,YTIME) / 
