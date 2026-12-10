@@ -100,7 +100,13 @@ Q02CapCostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS)
     V02CapCostTech(allCy,DSBS,ITECH,YTIME) 
         =E=
     (
-      (1 - %elecTechCostSubsidy%$((sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17)) *
+*' Electric equipment cost subsidy from 2026, set per sector group in main.gms: elecTechCostSubBldg (HOU, SE),
+*' elecTechCostSubLightInd (FD, EN, TX, OI), elecTechCostSubHeavyInd (IS, NF, CH, BM, PP, OE). Other subsectors get none.
+      (1 - (
+        %elecTechCostSubBldg%$DOMSE(DSBS) +
+        %elecTechCostSubLightInd%$(sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) +
+        %elecTechCostSubHeavyInd%$(sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE"))
+      )$((sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17)) *
       (
       imDisc(allCy,DSBS,YTIME) * exp(imDisc(allCy,DSBS,YTIME) * VmLft(allCy,DSBS,ITECH,YTIME)) /
       (exp(imDisc(allCy,DSBS,YTIME) * VmLft(allCy,DSBS,ITECH,YTIME)) - 1) * 
@@ -131,7 +137,12 @@ Q02VarCostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS)
         )
       )
     ) +
-    (1 - %elecTechCostSubsidy%$((sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17)) *
+*' Electric equipment cost subsidy per sector group, as in Q02CapCostTech
+    (1 - (
+      %elecTechCostSubBldg%$DOMSE(DSBS) +
+      %elecTechCostSubLightInd%$(sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) +
+      %elecTechCostSubHeavyInd%$(sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE"))
+    )$((sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17)) *
     imVarCostTech(allCy,DSBS,ITECH,YTIME) / sUnitToKUnit
   ) / imUsfEneConvSubTech(allCy,DSBS,ITECH,YTIME);
 

@@ -96,9 +96,13 @@ Q08PriceSecondary(allCy,EFS,YTIME)$(TIME(YTIME) and runCy(allCy))..
 Q08PriceFinal(allCy,DSBS,EFS,YTIME)$(TIME(YTIME) and runCy(allCy) and SECtoEF(DSBS,EFS))..
     VmPriceFinal(allCy,DSBS,EFS,YTIME)
       =E=
-    VmPriceFinal(allCy,DSBS,EFS,YTIME-1) *
+*' Liquid biofuel subsidy in transport (bioPriceCut in main.gms): a fixed amount per toe, bioPriceCut times the base-year
+*' price, from 2026. The unsubsidised price (lagged price + last year's subsidy) follows its usual path, so consumers pay
+*' every later increase in full, including the biomass sustainability tax.
+    (VmPriceFinal(allCy,DSBS,EFS,YTIME-1) + %bioPriceCut% * imFuelPrice(allCy,DSBS,EFS,"%fBaseY%")$(TRANSE(DSBS) and BIOFUELS(EFS) and ord(YTIME) >= 18)) *
     (VmCostAvgProd(allCy,EFS,YTIME) / VmCostAvgProd(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) *
-    (1 + ((V08PricePrimary(allCy,EFS,YTIME) / V08PricePrimary(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) - 1)$PRIM_PRICES(EFS));
+    (1 + ((V08PricePrimary(allCy,EFS,YTIME) / V08PricePrimary(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) - 1)$PRIM_PRICES(EFS))
+    - %bioPriceCut% * imFuelPrice(allCy,DSBS,EFS,"%fBaseY%")$(TRANSE(DSBS) and BIOFUELS(EFS) and ord(YTIME) >= 17);
 
 Q08PriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME)$(SECtoEF(SBS,EFS) $(not sameas("CRO",EFS))
    $(not sameas("BMSWAS",EFS)) $TIME(YTIME)
@@ -107,7 +111,11 @@ Q08PriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME)$(SECtoEF(SBS,EFS) $(not sameas("CR
         =E=
 *' Fuel prices follow the preceding value, production-cost or supply indices,
 *' crude-oil pass-through, and the change in carbon cost.
-    VmPriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME-1) *
+*' Liquid biofuel subsidy in transport (bioPriceCut): fixed amount per toe, as in Q08PriceFinal. It acts on transport only,
+*' where the biofuel blend share responds to price (Q01ShareBlend). In industry and buildings liquid biofuels only enter
+*' fossil technologies at fixed base-year blend shares (i02ShareBlend), so a cut there would only make those fossil
+*' technologies cheaper; solid biomass is subsidised in Q08PriceBmswas instead.
+    (VmPriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME-1) + %bioPriceCut% * imFuelPrice(allCy,SBS,EFS,"%fBaseY%")$(TRANS1(SBS) and BIOFUELS(EFS) and ord(YTIME) >= 18)) *
     (1 + (VmCostPowGenAvgLng(allCy,YTIME-1) / VmCostPowGenAvgLng(allCy,YTIME-2) - 1)$sameas("ELC",EFS)) *
     (1 + ((VmCostAvgProdH2(allCy,YTIME-1) / VmCostAvgProdH2(allCy,YTIME-2)) ** 0.7 - 1)$sameas("H2F",EFS)) *
     (1 + (VmCostAvgProdSte(allCy,YTIME-1) / VmCostAvgProdSte(allCy,YTIME-2) - 1)$sameas("STE",EFS)) *
@@ -115,7 +123,8 @@ Q08PriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME)$(SECtoEF(SBS,EFS) $(not sameas("CR
     (1 + ((VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME) / VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME-1)) ** i08PriceTransElast(EFS,"CRO") - 1)$sameas("NGS",EFS)) *
     (1 + ((VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME) / VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME-1)) ** i08PriceTransElast(EFS,"CRO") - 1)$SECtoEFPROD("LQD",EFS)) *
     (1 + ((VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME) / VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME-1)) ** i08PriceTransElast(EFS,"CRO") - 1)$(sameas("HCL",EFS) or sameas("LGN",EFS))) +
-    VmPriceCarbon(allCy,SBS,EFS,YTIME) - VmPriceCarbon(allCy,SBS,EFS,YTIME-1);
+    VmPriceCarbon(allCy,SBS,EFS,YTIME) - VmPriceCarbon(allCy,SBS,EFS,YTIME-1)
+    - %bioPriceCut% * imFuelPrice(allCy,SBS,EFS,"%fBaseY%")$(TRANS1(SBS) and BIOFUELS(EFS) and ord(YTIME) >= 17);
 
 * Select the land-use backend price, then apply the global sustainability tax once.
 Q08PriceBmswas(allCy,SBS,YTIME)$(
@@ -123,6 +132,10 @@ Q08PriceBmswas(allCy,SBS,YTIME)$(
 )..
   VmPriceFuelSubsecCarVal(allCy,SBS,"BMSWAS",YTIME)
     =E=
+*' Biofuel consumer subsidy (bioPriceCut in main.gms) from 2026: demand sectors pay (1 - bioPriceCut) of the solid biomass
+*' market price but the sustainability tax in full, so the 150 EJ reference keeps limiting biomass use. Supply sectors
+*' (power, heat, H2) pay the full price, so the liquid-biofuel price index (V08BmswasPriceFactor, from the PG price) is
+*' not cut twice.
   (
 $IFTHEN.bmswasBackend %bmswasPriceMode% == softlink
     iPricesMagpie(allCy,SBS,YTIME)
@@ -149,7 +162,7 @@ $ENDIF.bmswasEmulatorBackend
 $ELSE.bmswasBackend
     VmPriceFuelSubsecCarVal(allCy,SBS,"BMSWAS",YTIME-1) - i08BmswasPriceAdder(YTIME-1)
 $ENDIF.bmswasBackend
-  ) +
+  ) * (1 - %bioPriceCut%$(DSBS(SBS) and ord(YTIME) >= 17)) +
   i08BmswasPriceAdder(YTIME);
 
 Q08PriceFuelSepCarbonWght(allCy,DSBS,EF,YTIME)$(SECtoEF(DSBS,EF) $TIME(YTIME) $runCy(allCy))..

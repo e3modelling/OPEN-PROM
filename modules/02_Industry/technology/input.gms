@@ -23,13 +23,9 @@ $ondelim
 $include"./iScaleEndogScrap.csv"
 $offdelim
 ;
-*' Buildings (HOU, SE): heat-pump capex subsidy from 2026; hpSubsidy in main.gms
-imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and ord(YTIME) >= 17) = (1 - %hpSubsidy%)*imCapCostTech(runCy,DSBS,"THEATPUMP",YTIME);
-*' Industry (all INDSE subsectors): capital cost subsidies from 2026 for electric technologies (capexSubIndElec),
-*' hydrogen (capexSubIndH2) and fossil technologies with CCS (capexSubIndCCS); fractions of the capex in main.gms
-imCapCostTech(runCy,INDSE,ITECH,YTIME)$((sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17) = (1 - %capexSubIndElec%)*imCapCostTech(runCy,INDSE,ITECH,YTIME);
-*' Light industry only (FD, EN, TX, OI): capital cost subsidy from 2026 for electric technologies (capexSubLightIndElec in main.gms)
-imCapCostTech(runCy,INDSE,ITECH,YTIME)$((sameas(INDSE,"FD") or sameas(INDSE,"EN") or sameas(INDSE,"TX") or sameas(INDSE,"OI")) and (sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17) = (1 - %capexSubLightIndElec%)*imCapCostTech(runCy,INDSE,ITECH,YTIME);
+*' Industry (all INDSE subsectors): capital cost subsidies from 2026 for hydrogen (capexSubIndH2) and fossil technologies
+*' with CCS (capexSubIndCCS); fractions of the capex in main.gms. Electric equipment subsidies are in Q02CapCostTech and
+*' Q02VarCostTech (elecTechCostSubBldg, elecTechCostSubLightInd, elecTechCostSubHeavyInd).
 imCapCostTech(runCy,INDSE,"TH2F",YTIME)$(ord(YTIME) >= 17) = (1 - %capexSubIndH2%)*imCapCostTech(runCy,INDSE,"TH2F",YTIME);
 imCapCostTech(runCy,INDSE,ITECH,YTIME)$(CCSTECH(ITECH) and ord(YTIME) >= 17) = (1 - %capexSubIndCCS%)*imCapCostTech(runCy,INDSE,ITECH,YTIME);
 *' No new fossil equipment (fuel with a CO2 emission factor, not CCS) in buildings (HOU, SE) from fossilBanBldg and in
