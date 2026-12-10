@@ -94,7 +94,17 @@ Q07CostAbateBySrcRegTim(E07SrcMacAbate, allCy, YTIME)$(TIME(YTIME)$(runCy(allCy)
 Q07EmiActBySrcRegTim(E07SrcMacAbate, allCy, YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V07EmiActBySrcRegTim(E07SrcMacAbate, allCy, YTIME)
     =E=
-    i07DataCh4N2OFEmis(allCy, E07SrcMacAbate, YTIME)  - V07RedAbsBySrcRegTim(E07SrcMacAbate, allCy, YTIME);
+    (i07DataCh4N2OFEmis(allCy, E07SrcMacAbate, YTIME)  - V07RedAbsBySrcRegTim(E07SrcMacAbate, allCy, YTIME)) *
+    !! Fugitive CH4: rescale the exogenous baseline (and with it the absolute MAC abatement, so the abatement fraction is
+    !! kept) to the model's own primary production of coal, crude oil and natural gas.
+    (
+      1$(not p07FugBaseRatio(allCy, E07SrcMacAbate, YTIME)) +
+      (
+        p07FugBaseRatio(allCy, E07SrcMacAbate, YTIME) *
+        SUM(EFS$E07FugToEF(E07SrcMacAbate,EFS), V03ProdPrimary(allCy,EFS,YTIME)) /
+        p07FugProdBase(allCy, E07SrcMacAbate)
+      )$p07FugBaseRatio(allCy, E07SrcMacAbate, YTIME)
+    );
 
 *' Calculates an adjusted net CO2 emissions measure by country and year.
 *' Gross supply- and demand-side emissions are reduced by CCS capture and CDR.

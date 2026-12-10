@@ -7,6 +7,11 @@ Q02DemSubUsefulSubsec(allCy,DSBS,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS
         =E=
     (1 + i02CalibUsefulEnergy(allCy,DSBS,YTIME)) *
     V02DemSubUsefulSubsec(allCy,DSBS,YTIME-1) *
+$ifthen.climFB %climFeedback% == on
+* Climate feedback loop 1: change in the HDD index since last year (ratio form, so the effect is
+* cumulative through the recursion without double counting). Guarded: 1 if the lagged index is 0.
+    ((i02ClimIdx(allCy,DSBS,"HDD",YTIME) / i02ClimIdx(allCy,DSBS,"HDD",YTIME-1))$i02ClimIdx(allCy,DSBS,"HDD",YTIME-1) + 1$(not i02ClimIdx(allCy,DSBS,"HDD",YTIME-1))) *
+$endif.climFB
     imActv(YTIME,allCy,DSBS) ** imElastA(allCy,DSBS,"a",YTIME) *
     (VmPriceFuelAvgSub(allCy,DSBS,YTIME)/VmPriceFuelAvgSub(allCy,DSBS,YTIME-1) ) ** imElastA(allCy,DSBS,"b1",YTIME) *
     (VmPriceFuelAvgSub(allCy,DSBS,YTIME-1)/VmPriceFuelAvgSub(allCy,DSBS,YTIME-2) ) ** imElastA(allCy,DSBS,"b2",YTIME) *
@@ -74,25 +79,32 @@ Q02GapUsefulDemSubsec(allCy,DSBS,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS
       SQRT(SQR(V02DemSubUsefulSubsec(allCy,DSBS,YTIME) - V02DemUsefulSubsecRemTech(allCy,DSBS,YTIME)))
     )/2
 ;
-*' Calculates annualized capital and fixed operation and maintenance costs per unit of
-*' useful energy for each technology. Capital expenditure is annualized using the
-*' subsector discount rate and technical lifetime, adjusted by the capital-goods index,
-*' and combined with fixed O&M costs before division by the useful-energy conversion
-*' factor.
+
+*' The equation computes the capital cost and fixed O&M cost of each technology in each subsector
+*' OLD EQUATION: Q02CostTechIntrm(allCy,DSBS,rCon,EF,YTIME) --> NEW EQUATION:Q02CapCostTech(allCy,DSBS,rCon,EF,YTIME)
+*' OLD VARIABLE: V02CostTechIntrm(allCy,DSBS,rCon,EF,YTIME) --> NEW VARIABLE:V02CapCostTech(allCy,DSBS,rCon,EF,YTIME)
+*' Add parameter sUnitToKUnit = 1000
+*' Check ITECH and CHPs
+
+*' Capital and fixed costs are spread over the useful energy the equipment actually delivers, i.e. divided by the
+*' utilisation rate i02util as well as the conversion efficiency. i02util is 1 for all technologies except those
+*' with intermittent output (solar thermal, geothermal direct use; see input.gms), whose capital cost per unit of
+*' useful energy was otherwise understated by 2-8x.
 Q02CapCostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS))$SECTTECH(DSBS,ITECH)$runCy(allCy))..
-    V02CapCostTech(allCy,DSBS,ITECH,YTIME) 
+    V02CapCostTech(allCy,DSBS,ITECH,YTIME)
         =E=
     (
       imDisc(allCy,DSBS,YTIME) * exp(imDisc(allCy,DSBS,YTIME) * VmLft(allCy,DSBS,ITECH,YTIME)) /
-      (exp(imDisc(allCy,DSBS,YTIME) * VmLft(allCy,DSBS,ITECH,YTIME)) - 1) * 
+      (exp(imDisc(allCy,DSBS,YTIME) * VmLft(allCy,DSBS,ITECH,YTIME)) - 1) *
       imCapCostTech(allCy,DSBS,ITECH,YTIME) * imCGI(allCy,YTIME) +
       imFixOMCostTech(allCy,DSBS,ITECH,YTIME) / sUnitToKUnit
-    ) / imUsfEneConvSubTech(allCy,DSBS,ITECH,YTIME)
+    ) / imUsfEneConvSubTech(allCy,DSBS,ITECH,YTIME) * i02util(allCy,DSBS,ITECH,YTIME))
 ;
-*' Calculates variable cost per unit of useful energy for each technology. Fuel prices
-*' are weighted by technology-specific blending shares and supplemented by carbon
-*' capture and sequestration costs and charges on uncaptured CO2 emissions. Non-fuel
-*' variable O&M costs are added before division by the useful-energy conversion factor.
+
+*' The equation computes the variable cost (variable + fuel) of each technology in each subsector - to check about consumer sizes
+*' OLD EQUATION: Q02CostTechIntrm(allCy,DSBS,rCon,EF,YTIME) --> NEW EQUATION:Q02VarCostTech(allCy,DSBS,rCon,ITECH,YTIME)
+*' OLD VARIABLE: V02CostTechIntrm(allCy,DSBS,rCon,EF,YTIME) --> NEW VARIABLE:V02VarCostTech(allCy,DSBS,rCon,ITECH,YTIME)
+*' NEW SET TECHEF
 Q02VarCostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS))$SECTTECH(DSBS,ITECH)$runCy(allCy))..
   V02VarCostTech(allCy,DSBS,ITECH,YTIME) 
       =E=
@@ -147,6 +159,10 @@ Q02UsefulElecNonSubIndTert(allCy,INDDOM,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V02UsefulElecNonSubIndTert(allCy,INDDOM,YTIME) 
         =E=
     V02UsefulElecNonSubIndTert(allCy,INDDOM,YTIME-1) *
+$ifthen.climFB %climFeedback% == on
+* Climate feedback loop 1: change in the CDD index since last year (ratio form, see Q02DemSubUsefulSubsec).
+    ((i02ClimIdx(allCy,INDDOM,"CDD",YTIME) / i02ClimIdx(allCy,INDDOM,"CDD",YTIME-1))$i02ClimIdx(allCy,INDDOM,"CDD",YTIME-1) + 1$(not i02ClimIdx(allCy,INDDOM,"CDD",YTIME-1))) *
+$endif.climFB
     imActv(YTIME,allCy,INDDOM) ** i02ElastNonSubElec(allCy,INDDOM,"a",YTIME) *
     (VmPriceFuelSubsecCarVal(allCy,INDDOM,"ELC",YTIME) / VmPriceFuelSubsecCarVal(allCy,INDDOM,"ELC",YTIME-1)) ** i02ElastNonSubElec(allCy,INDDOM,"b1",YTIME) *
     (VmPriceFuelSubsecCarVal(allCy,INDDOM,"ELC",YTIME-1) / VmPriceFuelSubsecCarVal(allCy,INDDOM,"ELC",YTIME-2)) ** i02ElastNonSubElec(allCy,INDDOM,"b2",YTIME) *
