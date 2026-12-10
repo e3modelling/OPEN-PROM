@@ -186,6 +186,7 @@ imFuelPrice(runCy,"STEAMP",EFS,YTIME) = imFuelPrice(runCy,"PG",EFS,YTIME);
 imFuelPrice(runCy,SBS,"H2F",YTIME) = 1.5 * imFuelPrice(runCy,"OI","ELC",YTIME);
 imFuelPrice(runCy,SBS,"STE",YTIME) = imFuelPrice(runCy,"OI","ELC",YTIME);
 imFuelPrice(runCy,"ICT",EFS,YTIME)$SECtoEF("ICT",EFS) = imFuelPrice(runCy,"SE",EFS,YTIME);
+imFuelPrice(runCy,"IS","BGAS",YTIME) = 3 * imFuelPrice(runCy,"IS","NGS",YTIME);
 imFuelPrice(runCy,SBS,"BFG",YTIME)$(not sameas("IS",SBS)) = 0.9 * imFuelPrice(runCy,SBS,'HCL',YTIME);
 imFuelPrice(runCy,SBS,"COG",YTIME) = 0.6;
 imFuelPrice(runCy,SBS,"COKE",YTIME) = 0.6;

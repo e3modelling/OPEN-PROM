@@ -27,25 +27,28 @@ SPNGIRN.CONVDRICCS.IRONORE 1.38
 SPNGIRN.GREENDRI.IRONORE 1.38
 /;
 *---
+table i02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)	      ""	
+$ondelim
+$include"./iProductionIS.csv"
+$offdelim
+;
+i02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(i02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME) < 1e-6) = 0;
+i02Capacity(allCy,"IS","PIGIRON","BF",YTIME) = i02ratioMaterialCons("PRIM_STEEL","BOF","PIGIRON") * i02Capacity(allCy,"IS","PRIM_STEEL","BOF",YTIME);
+i02Capacity(allCy,"IS","SPNGIRN","CONVDRI",YTIME) = i02ratioMaterialCons("PRIM_STEEL","EAF","SPNGIRN") * i02Capacity(allCy,"IS","PRIM_STEEL","EAF",YTIME);
+*---
 table i12MaterialsTrade(allCy,*,MATERIALS,YTIME)	      ""
 $ondelim
 $include"./iMaterialsTrade.csv"
 $offdelim
 ;
+i12MaterialsTrade(allCy,"Import",MATERIALS,YTIME)$(i12MaterialsTrade(allCy,"Import",MATERIALS,YTIME) < 0) = 0;
+i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME)$(i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME) < 0) = 0;
 i12MaterialsTrade(allCy,"Import",MATERIALS,YTIME)$(ord(YTIME) < 10) = 0;
 i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME)$(ord(YTIME) < 10) = 0;
 
 i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME)$DATAY(YTIME) = 
 SUM(runcy2, i12MaterialsTrade(runcy2,"Import",MATERIALS,YTIME)) /
 SUM(runcy2, i12MaterialsTrade(runcy2,"Export",MATERIALS,YTIME)) * i12MaterialsTrade(allCy,"Export",MATERIALS,YTIME);
-*---
-table i02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)	      ""	
-$ondelim
-$include"./iProductionIS.csv"
-$offdelim
-;
-i02Capacity(allCy,"IS","PIGIRON","BF",YTIME) = i02ratioMaterialCons("PRIM_STEEL","BOF","PIGIRON") * i02Capacity(allCy,"IS","PRIM_STEEL","BOF",YTIME);
-i02Capacity(allCy,"IS","SPNGIRN","CONVDRI",YTIME) = i02ratioMaterialCons("PRIM_STEEL","EAF","SPNGIRN") * i02Capacity(allCy,"IS","PRIM_STEEL","EAF",YTIME);
 *---
 table i02IndCosts(TECH,*,YTIME)	      "Costs for industry technologies (Capex, Opex, OM) in billion $2015/ Million tonnes of steel"	
 $ondelim
@@ -163,7 +166,7 @@ $ENDIF.calib
 *---
 imTotFinEneDemSubBaseYr(runCy,DSBS,YTIME)  = sum(EF$SECtoEF(DSBS,EF),imFuelCons(runCy,DSBS,EF,YTIME));
 *---
-imCO2CaptRateIndustry(runCy,CCSITECH,YTIME) = 0.9;
+imCO2CaptRateIndustry(runCy,CCSITECH,YTIME) = 0.8;
 *---
 i02Activity(runCy,INDDOM,IND_SERVS,YTIME)$INDDOMtoSERVS(INDDOM,IND_SERVS) = 
 SUM(INDITECH,i02Capacity(runCy,INDDOM,IND_SERVS,INDITECH,YTIME)) +
@@ -171,7 +174,8 @@ SUM(MATERIALS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS),
   i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME) - 
   i12MaterialsTrade(runCy,"Export",MATERIALS,YTIME)
 )$sameas("IS",INDDOM);
-*i02Activity(runCy,INDDOM,IND_SERVS,YTIME)$(i02Activity(runCy,INDDOM,IND_SERVS,YTIME) < 0) = 0;
+
+i02Activity(runCy,INDDOM,IND_SERVS,YTIME)$(i02Activity(runCy,INDDOM,IND_SERVS,YTIME) < 0) = 0;
 *---
 imCapCostTech(runCy,"IS",INDITECH,YTIME) = i02IndCosts(INDITECH,'Capex',YTIME); 
 *---
