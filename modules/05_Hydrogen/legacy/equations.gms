@@ -86,12 +86,14 @@ Q05CostProdH2Tech(allCy,H2TECH,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     ) / 
     (i05AvailH2Prod(allCy,H2TECH,YTIME) * smGwToTwhPerYear(YTIME) * smTWhToMtoe) +
     V05CostVarProdH2Tech(allCy,H2TECH,YTIME)
-$ifThenE.h2ProdCredit %h2ProdCredit%>0
-*' Clean hydrogen production credit (h2ProdCredit in main.gms, US$2015/kg H2; 348.9 kg H2 per toe at 120 MJ/kg LHV)
-*' from 2026 for every route except unabated gas and coal (gsr, cgf), capped smoothly at 80% of the production cost:
-*' min(c, 0.8*cost) = (c + 0.8*cost - |c - 0.8*cost|) / 2. The cost stays positive, as the cost shares need.
+$ifThenE.h2ProdCredit (%h2ProdCredit%>0)or(%h2ProdCreditLowCarbon%>0)
+*' Hydrogen production credit from 2026 (main.gms, US$2015/kg H2; 348.9 kg H2 per toe at 120 MJ/kg LHV):
+*' h2ProdCredit for green hydrogen (electrolysis with solar or wind, H2TECHREN: wes, wew) and h2ProdCreditLowCarbon for
+*' gas and coal with CCS and biomass gasification with or without CCS (H2CCS: gss, cgs, bgfls; and bgfl). Grid
+*' electrolysis (weg) and unabated gas and coal (gsr, cgf) get none. The credit c is capped smoothly at 80% of the
+*' production cost: min(c, 0.8*cost) = (c + 0.8*cost - |c - 0.8*cost|) / 2. The cost stays positive, as the cost shares need.
     - (
-        %h2ProdCredit% * 348.9 +
+        (%h2ProdCredit%$H2TECHREN(H2TECH) + %h2ProdCreditLowCarbon%$(H2CCS(H2TECH) or sameas(H2TECH,"bgfl"))) * 348.9 +
         0.8 * (
           (
             imDisc(allCy,"H2P",YTIME) * exp(imDisc(allCy,"H2P",YTIME) * i05ProdLftH2(H2TECH,YTIME)) /
@@ -103,7 +105,7 @@ $ifThenE.h2ProdCredit %h2ProdCredit%>0
           V05CostVarProdH2Tech(allCy,H2TECH,YTIME)
         ) -
         sqrt(sqr(
-          %h2ProdCredit% * 348.9 -
+          (%h2ProdCredit%$H2TECHREN(H2TECH) + %h2ProdCreditLowCarbon%$(H2CCS(H2TECH) or sameas(H2TECH,"bgfl"))) * 348.9 -
           0.8 * (
             (
               imDisc(allCy,"H2P",YTIME) * exp(imDisc(allCy,"H2P",YTIME) * i05ProdLftH2(H2TECH,YTIME)) /
@@ -115,7 +117,7 @@ $ifThenE.h2ProdCredit %h2ProdCredit%>0
             V05CostVarProdH2Tech(allCy,H2TECH,YTIME)
           )
         ))
-      )$(not (sameas(H2TECH,"gsr") or sameas(H2TECH,"cgf")) and ord(YTIME) >= 17) / 2
+      )$((H2TECHREN(H2TECH) or H2CCS(H2TECH) or sameas(H2TECH,"bgfl")) and ord(YTIME) >= 17) / 2
 $endIf.h2ProdCredit
     ;
 

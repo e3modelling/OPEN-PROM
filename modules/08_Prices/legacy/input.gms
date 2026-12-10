@@ -176,18 +176,6 @@ i08WgtSecAvgPriFueCons(runCy,SBS,EF)$(SECtoEF(SBS,EF) $sum(ef2$SECtoEF(SBS,EF),i
 * FIXME: Check if VAT (value added tax) rates are necessary for the model.
 i08VAT(runCy, YTIME) = 0;
 *---
-*' H2F consumer price subsidy, as a fraction of the unsubsidised price (h2PriceSubsidy in main.gms).
-*' h2SubsidyRamp on: it ramps linearly from 0 in 2025 (ord(YTIME) = 16 for the 2010 start; first step in 2026) to
-*' h2PriceSubsidy in 2050 (ord(YTIME) = 41) and stays there. off: the full value applies from 2026.
-*' steps: five-year steps of one fifth each, 2026-2030, 2031-2035, 2036-2040, 2041-2045, full value from 2046.
-$ifThen.h2Ramp %h2SubsidyRamp% == on
-i08SubsH2Shr(YTIME) = %h2PriceSubsidy% * min(1, max(0, (ord(YTIME) - 16) / (41 - 16)));
-$elseIf.h2Ramp %h2SubsidyRamp% == steps
-i08SubsH2Shr(YTIME)$(ord(YTIME) >= 17) = %h2PriceSubsidy% * min(1, ceil((ord(YTIME) - 16) / 5) / 5);
-$else.h2Ramp
-i08SubsH2Shr(YTIME) = %h2PriceSubsidy%$(ord(YTIME) >= 17);
-$endIf.h2Ramp
-*---
 imFuelPrice(runCy,SBS,"CRO",YTIME) = i08PrimaryPrice(runCy,"CRO",YTIME);
 *---
 i08ElastPricePrimary("NGS","CRO") = 0.7;

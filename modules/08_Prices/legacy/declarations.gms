@@ -41,7 +41,6 @@ Parameters
 i08Bioenergy2GEffectiveQMagpie(allCy,YTIME)                "Current regional MAgPIE effective 2G biomass Q (Mtoe)"
 i08Bioenergy2GEffectiveQH12Magpie(allCy,YTIME)             "MAgPIE effective 2G biomass Q used by the mapped H12 land-CO2 curve (Mtoe)"
 i08BmswasPriceAdder(YTIME)                                 "Global BMSWAS sustainability tax (kUS$2015/toe)"
-i08SubsH2Shr(YTIME)                                        "H2F consumer price subsidy share in year YTIME (1)"
 ;
 
 Scalars

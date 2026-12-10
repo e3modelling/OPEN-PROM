@@ -38,10 +38,13 @@ imCapCostTech(runCy,INDSE,ITECH,YTIME)$(CCSTECH(ITECH) and ord(YTIME) >= 17) = (
 i02NewFossilBan(runCy,DSBS,ITECH,YTIME)$(SECTTECH(DSBS,ITECH) and (not CCSTECH(ITECH)) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME)) and
     (((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and %fossilBanBldg% > 0 and ord(YTIME) >= %fossilBanBldg% - 2009) or
      ((sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) and %fossilBanLightInd% > 0 and ord(YTIME) >= %fossilBanLightInd% - 2009))) = 1;
-*' No new solar or geothermal equipment in buildings (HOU, SE) from solGeoBanBldg.
+*' Model correction in every scenario: no new solar or geothermal heating equipment in buildings (HOU, SE) in any
+*' model year. With almost no running cost, their cost-based share of new equipment grows far beyond realistic levels,
+*' so the existing stock only retires. Not applied in maturity calibration.
+$ifThen.solGeoBan not "%Calibration%" == "MatCalibration"
 i02NewSolGeoBan(runCy,DSBS,ITECH,YTIME)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and
-    (sameas(ITECH,"TSOL") or sameas(ITECH,"TGEO")) and %solGeoBanBldg% > 0 and
-    ord(YTIME) >= %solGeoBanBldg% - 2009) = 1;
+    (sameas(ITECH,"TSOL") or sameas(ITECH,"TGEO"))) = 1;
+$endIf.solGeoBan
 *---
 table i02CalibUsefulEnergy(allCy,DSBS,YTIME)      "Calibration parameter for useful energy (1)"
 $ondelim
