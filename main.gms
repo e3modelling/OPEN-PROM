@@ -266,9 +266,9 @@ $if not set capexSubElectrolyser $setglobal capexSubElectrolyser 0
 $if not set costLightInd $setglobal costLightInd 0
 $if not set costHeavyInd $setglobal costHeavyInd 0
 $if not set costSteam $setglobal costSteam 0
-*' *** Electric equipment cost subsidies (module 02), one per sector group so a run subsidises only the sector it targets:
-*' *** the fraction of capital, fixed O&M and non-fuel variable costs of electric technologies (TELC, THEATPUMP) paid by the
-*' *** state from 2026 (0.5 = 50%; 0 = off). Fuel and electricity prices are unchanged.
+*' *** Electric equipment capital cost subsidies (module 02), one per sector group so a run subsidises only the sector it
+*' *** targets: the fraction of the capex of electric technologies (TELC, THEATPUMP) paid by the state from 2026
+*' *** (0.5 = 50%; 0 = off). Operating costs and electricity prices are unchanged.
 *' *** elecTechCostSubBldg in buildings (HOU, SE), elecTechCostSubLightInd in light industry (FD, EN, TX, OI),
 *' *** elecTechCostSubHeavyInd in heavy industry (IS, NF, CH, BM, PP, OE).
 $if not set elecTechCostSubBldg $setglobal elecTechCostSubBldg 0
@@ -302,7 +302,7 @@ $if not set roadBioMandate $setglobal roadBioMandate 0
 *' *** costBldg: climate policy cost on heating fuels, US$2015/tCO2, on top of the carbon price.
 *' *** fossilBanBldg: year from which no new fossil heating equipment is installed (0 = off). Existing equipment retires as usual.
 *' *** retireFossilBldg: phase-out of existing fossil heating equipment, as the extra fraction of the remaining fossil stock
-*' ***   retired each year (e.g. 0.1 = 10% per year on top of normal retirement). Use with fossilBanBldg, so it is replaced cleanly.
+*' ***   retired each year from 2026 to 2030 (e.g. 0.1 = 10% per year on top of normal retirement).
 $if not set costBldg $setglobal costBldg 0
 $if not set fossilBanBldg $setglobal fossilBanBldg 0
 $if not set retireFossilBldg $setglobal retireFossilBldg 0
@@ -311,7 +311,7 @@ $if not set retireFossilBldg $setglobal retireFossilBldg 0
 *' ***   technologies with CCS (TNGSCCS, THCLCCS).
 *' *** fossilBanLightInd: year from which no new fossil equipment is installed in light industry (FD, EN, TX, OI; 0 = off).
 *' *** retireFossilLightInd: phase-out of existing fossil equipment in light industry, as the extra fraction of the
-*' ***   remaining fossil stock retired each year (e.g. 0.1 = 10% per year on top of normal retirement).
+*' ***   remaining fossil stock retired each year from 2026 to 2030 (e.g. 0.1 = 10% per year on top of normal retirement).
 *' *** retireFossilHeavyInd: the same phase-out for unabated fossil equipment (not CCS) in heavy industry (IS, NF, CH, BM, PP, OE).
 $if not set capexSubIndH2 $setglobal capexSubIndH2 0
 $if not set capexSubIndCCS $setglobal capexSubIndCCS 0

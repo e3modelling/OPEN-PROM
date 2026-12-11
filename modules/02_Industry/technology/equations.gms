@@ -42,14 +42,16 @@ Q02RatioRem(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(SECTTECH(DSBS,ITECH) and (INDD
         =E=
     (1 - 1/VmLft(allCy,DSBS,ITECH,YTIME)) *
     (1 - V02PremScrpIndu(allCy,DSBS,ITECH,YTIME))
-*' Phase-out of fossil equipment (main.gms) from 2026: this fraction of the remaining unabated fossil stock (fuel with a
-*' CO2 emission factor, not CCS) retires each year on top of normal and premature scrapping:
+*' Phase-out of fossil equipment (main.gms) from 2026 to 2030, the year of the buildings and industry targets: this
+*' fraction of the remaining unabated fossil stock (fuel with a CO2 emission factor, not CCS) retires each year on top of
+*' normal and premature scrapping. After 2030 only normal and premature scrapping apply.
 *' retireFossilLightInd in FD, EN, TX, OI, retireFossilHeavyInd in IS, NF, CH, BM, PP, OE, retireFossilBldg in HOU, SE.
+*' ord(YTIME) 17 to 21 = 2026 to 2030 (ord(YTIME) = year - 2009 for the 2010 start).
     * (1 - (
              %retireFossilLightInd%$(sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) +
              %retireFossilHeavyInd%$(sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE")) +
              %retireFossilBldg%$(sameas(DSBS,"HOU") or sameas(DSBS,"SE"))
-           )$(not CCSTECH(ITECH) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(allCy,DSBS,EF,YTIME)) and ord(YTIME) >= 17))
+           )$(not CCSTECH(ITECH) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(allCy,DSBS,EF,YTIME)) and ord(YTIME) >= 17 and ord(YTIME) <= 21))
     ;
 
 Q02PremScrpIndu(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(SECTTECH(DSBS,ITECH) and (INDDOM(DSBS) or NENSE(DSBS)))$runCy(allCy))..
@@ -100,19 +102,10 @@ Q02CapCostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS)
     V02CapCostTech(allCy,DSBS,ITECH,YTIME) 
         =E=
     (
-*' Electric equipment cost subsidy from 2026, set per sector group in main.gms: elecTechCostSubBldg (HOU, SE),
-*' elecTechCostSubLightInd (FD, EN, TX, OI), elecTechCostSubHeavyInd (IS, NF, CH, BM, PP, OE). Other subsectors get none.
-      (1 - (
-        %elecTechCostSubBldg%$DOMSE(DSBS) +
-        %elecTechCostSubLightInd%$(sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) +
-        %elecTechCostSubHeavyInd%$(sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE"))
-      )$((sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17)) *
-      (
       imDisc(allCy,DSBS,YTIME) * exp(imDisc(allCy,DSBS,YTIME) * VmLft(allCy,DSBS,ITECH,YTIME)) /
       (exp(imDisc(allCy,DSBS,YTIME) * VmLft(allCy,DSBS,ITECH,YTIME)) - 1) * 
       imCapCostTech(allCy,DSBS,ITECH,YTIME) * imCGI(allCy,YTIME) +
       imFixOMCostTech(allCy,DSBS,ITECH,YTIME) / sUnitToKUnit
-      )
     ) / imUsfEneConvSubTech(allCy,DSBS,ITECH,YTIME)
 ;
 
@@ -137,12 +130,6 @@ Q02VarCostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS)
         )
       )
     ) +
-*' Electric equipment cost subsidy per sector group, as in Q02CapCostTech
-    (1 - (
-      %elecTechCostSubBldg%$DOMSE(DSBS) +
-      %elecTechCostSubLightInd%$(sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) +
-      %elecTechCostSubHeavyInd%$(sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE"))
-    )$((sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17)) *
     imVarCostTech(allCy,DSBS,ITECH,YTIME) / sUnitToKUnit
   ) / imUsfEneConvSubTech(allCy,DSBS,ITECH,YTIME);
 

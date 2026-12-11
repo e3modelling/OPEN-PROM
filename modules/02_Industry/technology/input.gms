@@ -24,10 +24,18 @@ $include"./iScaleEndogScrap.csv"
 $offdelim
 ;
 *' Industry (all INDSE subsectors): capital cost subsidies from 2026 for hydrogen (capexSubIndH2) and fossil technologies
-*' with CCS (capexSubIndCCS); fractions of the capex in main.gms. Electric equipment subsidies are in Q02CapCostTech and
-*' Q02VarCostTech (elecTechCostSubBldg, elecTechCostSubLightInd, elecTechCostSubHeavyInd).
+*' with CCS (capexSubIndCCS); fractions of the capex in main.gms.
 imCapCostTech(runCy,INDSE,"TH2F",YTIME)$(ord(YTIME) >= 17) = (1 - %capexSubIndH2%)*imCapCostTech(runCy,INDSE,"TH2F",YTIME);
 imCapCostTech(runCy,INDSE,ITECH,YTIME)$(CCSTECH(ITECH) and ord(YTIME) >= 17) = (1 - %capexSubIndCCS%)*imCapCostTech(runCy,INDSE,ITECH,YTIME);
+*' Electric equipment (TELC, THEATPUMP): capital cost subsidy from 2026, one per sector group so a run subsidises only the
+*' sector it targets; fractions of the capex in main.gms. elecTechCostSubBldg in buildings (HOU, SE),
+*' elecTechCostSubLightInd in light industry (FD, EN, TX, OI), elecTechCostSubHeavyInd in heavy industry (IS, NF, CH, BM,
+*' PP, OE). Operating costs and electricity prices are unchanged.
+imCapCostTech(runCy,DSBS,ITECH,YTIME)$((INDSE(DSBS) or DOMSE(DSBS)) and (sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17) =
+    (1 - %elecTechCostSubBldg%$DOMSE(DSBS)
+       - %elecTechCostSubLightInd%$(sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI"))
+       - %elecTechCostSubHeavyInd%$(sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE"))
+    ) * imCapCostTech(runCy,DSBS,ITECH,YTIME);
 *' Industry and buildings (INDSE, DOMSE): capital cost subsidy from 2026 for biomass boilers and furnaces (TBMSWAS);
 *' capexSubBiomass in main.gms, fraction of the capex
 imCapCostTech(runCy,DSBS,"TBMSWAS",YTIME)$((INDSE(DSBS) or DOMSE(DSBS)) and ord(YTIME) >= 17) = (1 - %capexSubBiomass%)*imCapCostTech(runCy,DSBS,"TBMSWAS",YTIME);
