@@ -124,6 +124,39 @@ Q03ConsGrssInl(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     VmLossesDistr(allCy,EFS,YTIME) - 
     V03Transfers(allCy,EFS,YTIME); 
 
+Q03IronSteelSector(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
+    V03IronSteelSector(allCy,EFS,YTIME)
+        =E=
+    (VmFinalEnergy(allCy,"IS",EFS,YTIME) +
+    SUM(IS_TRANSF,
+      V03ISTransfInEF(allCy,IS_TRANSF,EFS,YTIME) +
+      V03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)
+    ) -
+    SUM(IS_TRANSF,
+      V03OutputByproductEF(allCy,IS_TRANSF,EFS,YTIME)
+    ) + VmLossesDistr(allCy,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) + 
+    sum(DSBS,VmFinalEnergy(allCy,DSBS,EFS,YTIME)$(not sameas(DSBS,"IS") and (sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")))) +
+    SUM(SSBS,
+      V03InpTotTransf(allCy,SSBS,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) +
+      VmConsFiEneSec(allCy,SSBS,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE"))
+    ) + V03Exp(allCy,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) + 
+    sqrt(sqr(
+       VmFinalEnergy(allCy,"IS",EFS,YTIME) +
+    SUM(IS_TRANSF,
+      V03ISTransfInEF(allCy,IS_TRANSF,EFS,YTIME) +
+      V03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)
+    ) -
+    SUM(IS_TRANSF,
+      V03OutputByproductEF(allCy,IS_TRANSF,EFS,YTIME)
+    ) + VmLossesDistr(allCy,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) + 
+    sum(DSBS,VmFinalEnergy(allCy,DSBS,EFS,YTIME)$(not sameas(DSBS,"IS") and (sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")))) +
+    SUM(SSBS,
+      V03InpTotTransf(allCy,SSBS,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) +
+      VmConsFiEneSec(allCy,SSBS,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE"))
+    ) + V03Exp(allCy,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) 
+    )) + 1e-6    
+    )/2;
+
 *' The equation calculates the primary production for a specific primary production definition in a given scenario and year.
 *' The computation involves different scenarios based on the type of primary production definition:
 *' For primary production definitions the primary production is directly proportional to the rate of primary production in total primary needs,

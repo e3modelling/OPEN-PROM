@@ -209,7 +209,7 @@ $setGlobal Calibration off !! MatCalibration/Calibration/off
 *' *** softLinkMAgPIE: on = task 7 iterative soft-link with MAgPIE
 $setglobal softLinkMAgPIE off  !! on or off
 
-$setglobal OPENGEM off !! on or off
+$setglobal OPENGEM on !! on or off
 
 *' *** Land-use emulator: pre-fitted BMSWAS price and AFOLU-emission responses
 *' *** standing in for a land-use model. One of:

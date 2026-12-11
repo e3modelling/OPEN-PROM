@@ -37,6 +37,7 @@ Q03FinalEnergy(allCy,DSBS,EFS,YTIME)                       "Compute total final 
 Q03OutputByproductEF(allCy,IS_TRANSF,EF,YTIME)
 Q03ISTransfInEF(allCy,IS_TRANSF,EFS,YTIME)
 Q03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)
+Q03IronSteelSector(allCy,EFS,YTIME)
 ;
 
 Variables
@@ -53,6 +54,7 @@ V03Imp(allCy,EFS,YTIME)             	                   "Fake Imports for all fu
 V03OutputByproductEF(allCy,IS_TRANSF,EF,YTIME)
 V03ISTransfInEF(allCy,IS_TRANSF,EFS,YTIME)
 V03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)
+V03IronSteelSector(allCy,EFS,YTIME)
 
 *'                **Interdependent Variables**
 VmImpNetEneBrnch(allCy,EFS,YTIME)	                       "Net Imports (Mtoe)"

@@ -58,3 +58,34 @@ V03ISTransfInEF.FX(runCy,IS_TRANSF,EFS,YTIME)$DATAY(YTIME) = -i02ISTransfInEF(ru
 V03ISownEnergyTransf.LO(runCy,IS_TRANSF,EFS,YTIME) = 0;
 V03ISownEnergyTransf.L(runCy,IS_TRANSF,EFS,YTIME) = i02OwnEnergyTransf(runCy,IS_TRANSF,EFS,"%fBaseY%");
 V03ISownEnergyTransf.FX(runCy,IS_TRANSF,EFS,YTIME)$DATAY(YTIME) = i02OwnEnergyTransf(runCy,IS_TRANSF,EFS,YTIME);
+
+V03IronSteelSector.FX(runCy,EFS,YTIME)$DATAY(YTIME) = 
+(VmFinalEnergy.L(runCy,"IS",EFS,YTIME) +
+    SUM(IS_TRANSF,
+      V03ISTransfInEF.L(runCy,IS_TRANSF,EFS,YTIME) +
+      V03ISownEnergyTransf.L(runCy,IS_TRANSF,EFS,YTIME)
+    ) -
+    SUM(IS_TRANSF,
+      V03OutputByproductEF.L(runCy,IS_TRANSF,EFS,YTIME)
+    ) + VmLossesDistr.L(runCy,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) + 
+    sum(DSBS,VmFinalEnergy.L(runCy,DSBS,EFS,YTIME)$(not sameas(DSBS,"IS") and (sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")))) +
+    SUM(SSBS,
+      V03InpTotTransf.L(runCy,SSBS,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) +
+      VmConsFiEneSec.L(runCy,SSBS,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE"))
+    ) + V03Exp.L(runCy,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) + 
+    sqrt(sqr(
+       VmFinalEnergy.L(runCy,"IS",EFS,YTIME) +
+    SUM(IS_TRANSF,
+      V03ISTransfInEF.L(runCy,IS_TRANSF,EFS,YTIME) +
+      V03ISownEnergyTransf.L(runCy,IS_TRANSF,EFS,YTIME)
+    ) -
+    SUM(IS_TRANSF,
+      V03OutputByproductEF.L(runCy,IS_TRANSF,EFS,YTIME)
+    ) + VmLossesDistr.L(runCy,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) + 
+    sum(DSBS,VmFinalEnergy.L(runCy,DSBS,EFS,YTIME)$(not sameas(DSBS,"IS") and (sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")))) +
+    SUM(SSBS,
+      V03InpTotTransf.L(runCy,SSBS,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) +
+      VmConsFiEneSec.L(runCy,SSBS,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE"))
+    ) + V03Exp.L(runCy,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) 
+    )) + 1e-6    
+    )/2;
