@@ -154,7 +154,7 @@ Q03IronSteelSector(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
       V03InpTotTransf(allCy,SSBS,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) +
       VmConsFiEneSec(allCy,SSBS,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE"))
     ) + V03Exp(allCy,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) 
-    )) + 1e-6    
+    ))   
     )/2;
 
 *' The equation calculates the primary production for a specific primary production definition in a given scenario and year.

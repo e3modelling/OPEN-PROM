@@ -87,5 +87,5 @@ V03IronSteelSector.FX(runCy,EFS,YTIME)$DATAY(YTIME) =
       V03InpTotTransf.L(runCy,SSBS,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) +
       VmConsFiEneSec.L(runCy,SSBS,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE"))
     ) + V03Exp.L(runCy,EFS,YTIME)$(sameas(EFS,"BFG") or sameas(EFS,"COG") or sameas(EFS,"COKE")) 
-    )) + 1e-6    
+    ))    
     )/2;

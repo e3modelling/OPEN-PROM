@@ -131,3 +131,16 @@ i03ratioOwnEnergyIS_TRANSF(runCy,IS_TRANSF,EFS,YTIME)$DATAY(YTIME) =
   SUM(EFS2,i02ISTransfOutEF(runCy,IS_TRANSF,EFS2,YTIME))
 )$SUM(EFS2,i02ISTransfOutEF(runCy,IS_TRANSF,EFS2,YTIME));
 i03ratioOwnEnergyIS_TRANSF("FRA","COKEOVS",EFS,"%fBaseY%") = i03ratioOwnEnergyIS_TRANSF("FRA","COKEOVS",EFS,"2017");
+
+* LINKS with INDUSTRIAL MODELS
+table i03FinalEnergyITOM(allCy,DSBS,EFS,YTIME)	      "Final Energy from ITOM (Mtoe)"	
+$ondelim
+$include"./iFinalEnergyItom.csv"
+$offdelim
+;
+
+table i03FinalEnergyFORECAST(allCy,DSBS,EFS,YTIME)	      "Final Energy from FORECAST (Mtoe)"	
+$ondelim
+$include"./iFinalEnergyForecast.csv"
+$offdelim
+;
