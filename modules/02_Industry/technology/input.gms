@@ -36,6 +36,11 @@ imCapCostTech(runCy,DSBS,ITECH,YTIME)$((INDSE(DSBS) or DOMSE(DSBS)) and (sameas(
        - %elecTechCostSubLightInd%$(sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI"))
        - %elecTechCostSubHeavyInd%$(sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE"))
     ) * imCapCostTech(runCy,DSBS,ITECH,YTIME);
+*' Buildings (HOU, SE): capital cost subsidy from 2026 for every clean technology (no fossil CO2 emission factor, i.e.
+*' what a fossil ban leaves); cleanTechCostSubBldg in main.gms, fraction of the capex. Comparison lever only.
+imCapCostTech(runCy,DSBS,ITECH,YTIME)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and SECTTECH(DSBS,ITECH) and
+    (not sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME))) and ord(YTIME) >= 17) =
+    (1 - %cleanTechCostSubBldg%) * imCapCostTech(runCy,DSBS,ITECH,YTIME);
 *' Industry and buildings (INDSE, DOMSE): capital cost subsidy from 2026 for biomass boilers and furnaces (TBMSWAS);
 *' capexSubBiomass in main.gms, fraction of the capex
 imCapCostTech(runCy,DSBS,"TBMSWAS",YTIME)$((INDSE(DSBS) or DOMSE(DSBS)) and ord(YTIME) >= 17) = (1 - %capexSubBiomass%)*imCapCostTech(runCy,DSBS,"TBMSWAS",YTIME);

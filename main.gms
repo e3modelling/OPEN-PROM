@@ -274,6 +274,11 @@ $if not set costSteam $setglobal costSteam 0
 $if not set elecTechCostSubBldg $setglobal elecTechCostSubBldg 0
 $if not set elecTechCostSubLightInd $setglobal elecTechCostSubLightInd 0
 $if not set elecTechCostSubHeavyInd $setglobal elecTechCostSubHeavyInd 0
+*' *** cleanTechCostSubBldg: clean technology capital cost subsidy in buildings (HOU, SE; module 02), the fraction of the
+*' *** capex paid by the state from 2026 for every technology without a fossil CO2 emission factor (what a fossil ban
+*' *** leaves: electric, heat pumps, biomass, district heat, solar, geothermal) (0 = off). Comparison lever only; use instead
+*' *** of elecTechCostSubBldg (combined, electric technologies get both).
+$if not set cleanTechCostSubBldg $setglobal cleanTechCostSubBldg 0
 
 *' *** ACHIEVE tangible policy levers (subsidies, price support, regulation). Every default switches the lever off.
 *' *** All levers start in 2026 (2025 stays identical to the no-policy run) and stay constant to the end of the horizon.
@@ -364,6 +369,8 @@ $ifE %elecTechCostSubLightInd%<0 $abort "elecTechCostSubLightInd must be a fract
 $ifE %elecTechCostSubLightInd%>=1 $abort "elecTechCostSubLightInd must be a fraction in [0, 1); zero disables it."
 $ifE %elecTechCostSubHeavyInd%<0 $abort "elecTechCostSubHeavyInd must be a fraction in [0, 1); zero disables it."
 $ifE %elecTechCostSubHeavyInd%>=1 $abort "elecTechCostSubHeavyInd must be a fraction in [0, 1); zero disables it."
+$ifE %cleanTechCostSubBldg%<0 $abort "cleanTechCostSubBldg must be a fraction in [0, 1); zero disables it."
+$ifE %cleanTechCostSubBldg%>=1 $abort "cleanTechCostSubBldg must be a fraction in [0, 1); zero disables it."
 $ifE %evSubsidyPC%<0 $abort "evSubsidyPC must be non-negative (kUS$2015 per car); zero disables it."
 $ifE %evSubsidyPC%>10 $abort "evSubsidyPC above 10 kUS$2015 per car could turn the car cost negative."
 $ifE %zevOpexSupport%<0 $abort "zevOpexSupport must be a fraction in [0, 0.8]; zero disables it."
