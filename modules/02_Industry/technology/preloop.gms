@@ -37,6 +37,26 @@ V02DemSubUsefulSubsec.FX(runCy,INDDOM,YTIME)$(not An(YTIME)) = SUM(ITECH$SECTTEC
       imUsfEneConvSubTech(runCy,INDDOM,ITECH,YTIME) *
       i02util(runCy,INDDOM,ITECH,YTIME)
     );
+*' Solar and geothermal heating in buildings (model correction, see input.gms): each model year they get a set share of
+*' the new useful heat that continues the region's own 2016-base year trend.
+*' Data years: their share of the substitutable useful heat.
+i02ShareNewSolGeo(runCy,DSBS,ITECH,YTIME)$(i02SolGeoFixed(runCy,DSBS,ITECH) and DATAY(YTIME) and V02DemSubUsefulSubsec.L(runCy,DSBS,YTIME) > 0) =
+    V02EquipCapTechSubsec.L(runCy,DSBS,ITECH,YTIME) * imUsfEneConvSubTech(runCy,DSBS,ITECH,YTIME) *
+    i02util(runCy,DSBS,ITECH,YTIME) / V02DemSubUsefulSubsec.L(runCy,DSBS,YTIME);
+*' Model years: the base-year share plus the average yearly change from 2016 to the base year, continued as a straight line.
+*' It never falls below the base-year share (regions that have it keep it) and never rises above 30% (solar) or 5%
+*' (geothermal), or the base-year share if that is higher. A region without it in the base year stays at 0.
+*' ord(YTIME) - (%fBaseY% - 2009) = years after the base year (ord(YTIME) = year - 2009 for the 2010 start).
+i02ShareNewSolGeo(runCy,DSBS,ITECH,YTIME)$(i02SolGeoFixed(runCy,DSBS,ITECH) and An(YTIME)) =
+    min(
+      max(0.30$sameas(ITECH,"TSOL") + 0.05$sameas(ITECH,"TGEO"), i02ShareNewSolGeo(runCy,DSBS,ITECH,"%fBaseY%")),
+      max(
+        i02ShareNewSolGeo(runCy,DSBS,ITECH,"%fBaseY%"),
+        i02ShareNewSolGeo(runCy,DSBS,ITECH,"%fBaseY%") +
+        (i02ShareNewSolGeo(runCy,DSBS,ITECH,"%fBaseY%") - i02ShareNewSolGeo(runCy,DSBS,ITECH,"2016")) / (%fBaseY% - 2016) *
+        (ord(YTIME) - (%fBaseY% - 2009))
+      )
+    );
 *V02DemSubUsefulSubsec.FX(runCy,INDDOM,YTIME)$(not An(YTIME)) = max(imTotFinEneDemSubBaseYr(runCy,INDDOM,YTIME) - V02UsefulElecNonSubIndTert.L(runCy,INDDOM,YTIME), 1e-5) * 0.5;
 V02DemSubUsefulSubsec.FX(runCy,NENSE,YTIME)$(not An(YTIME)) = SUM(ITECH$SECTTECH(NENSE,ITECH),
       V02EquipCapTechSubsec.L(runCy,NENSE,ITECH,YTIME) *

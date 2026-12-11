@@ -37,13 +37,15 @@ imCapCostTech(runCy,DSBS,"TBMSWAS",YTIME)$((INDSE(DSBS) or DOMSE(DSBS)) and ord(
 i02NewFossilBan(runCy,DSBS,ITECH,YTIME)$(SECTTECH(DSBS,ITECH) and (not CCSTECH(ITECH)) and sum(EF$ITECHtoEF(ITECH,EF), imCo2EmiFac(runCy,DSBS,EF,YTIME)) and
     (((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and %fossilBanBldg% > 0 and ord(YTIME) >= %fossilBanBldg% - 2009) or
      ((sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) and %fossilBanLightInd% > 0 and ord(YTIME) >= %fossilBanLightInd% - 2009))) = 1;
-*' Model correction in every scenario: no new solar or geothermal heating equipment in buildings (HOU, SE) in any
-*' model year. With almost no running cost, their cost-based share of new equipment grows far beyond realistic levels,
-*' so the existing stock only retires. Not applied in maturity calibration.
-$ifThen.solGeoBan not "%Calibration%" == "MatCalibration"
-i02NewSolGeoBan(runCy,DSBS,ITECH,YTIME)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and
+*' Model correction in every scenario: solar and geothermal heating in buildings (HOU, SE) get a fixed share of new
+*' equipment instead of a cost-based one. With almost no running cost, their cost-based share grows far beyond realistic
+*' levels. The set shares (i02ShareNewSolGeo) continue each region's 2016-base year trend (preloop). Not applied in
+*' maturity calibration.
+i02SolGeoFixed(runCy,DSBS,ITECH) = 0;
+$ifThen.solGeoFixed not "%Calibration%" == "MatCalibration"
+i02SolGeoFixed(runCy,DSBS,ITECH)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and SECTTECH(DSBS,ITECH) and
     (sameas(ITECH,"TSOL") or sameas(ITECH,"TGEO"))) = 1;
-$endIf.solGeoBan
+$endIf.solGeoFixed
 *---
 table i02CalibUsefulEnergy(allCy,DSBS,YTIME)      "Calibration parameter for useful energy (1)"
 $ondelim
