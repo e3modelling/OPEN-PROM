@@ -162,8 +162,8 @@ Q02ShareTechNewEquipUseful(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME) $SECTTECH(DSBS,I
         =E=
 *' Solar and geothermal heating in buildings get their set share (i02ShareNewSolGeo, model correction). The other
 *' technologies split the rest by cost; banned new fossil equipment gets no share.
-    i02ShareNewSolGeo(allCy,DSBS,ITECH,YTIME)$i02SolGeoFixed(allCy,DSBS,ITECH) +
-    (1 - sum(ITECH2$i02SolGeoFixed(allCy,DSBS,ITECH2), i02ShareNewSolGeo(allCy,DSBS,ITECH2,YTIME))) *
+    i02ShareNewSolGeo(allCy,DSBS,ITECH)$i02SolGeoFixed(allCy,DSBS,ITECH) +
+    (1 - sum(ITECH2$i02SolGeoFixed(allCy,DSBS,ITECH2), i02ShareNewSolGeo(allCy,DSBS,ITECH2))) *
     imMatrFactor(allCy,DSBS,ITECH,YTIME) * (1 - i02NewFossilBan(allCy,DSBS,ITECH,YTIME)) *
     (1 - i02SolGeoFixed(allCy,DSBS,ITECH)) *
     V02CostTech(allCy,DSBS,ITECH,YTIME-1) ** (-i02ElaSub(allCy,DSBS)) /

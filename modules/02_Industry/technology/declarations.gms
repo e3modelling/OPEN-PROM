@@ -10,7 +10,7 @@ i02ShareBlend(allCy,DSBS,ITECH,EF,YTIME)                   "Share of each energy
 i02ShareElcHP(allCy,DSBS,YTIME)                            "Share of final electricity consumption of HeatPumps in substitutable electricity consumption (1)"
 i02NewFossilBan(allCy,DSBS,ITECH,YTIME)                    "1 where new fossil equipment is banned (fossilBanBldg, fossilBanLightInd in main.gms)"
 i02SolGeoFixed(allCy,DSBS,ITECH)                           "1 where solar or geothermal heating gets a fixed share of new equipment (buildings, model correction)"
-i02ShareNewSolGeo(allCy,DSBS,ITECH,YTIME)                  "Set share of new useful heat for solar and geothermal heating in buildings (1)"
+i02ShareNewSolGeo(allCy,DSBS,ITECH)                        "Set share of new useful heat for solar and geothermal heating in buildings, their base-year share (1)"
 ;
 
 Equations

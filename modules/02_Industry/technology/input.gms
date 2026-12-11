@@ -39,8 +39,8 @@ i02NewFossilBan(runCy,DSBS,ITECH,YTIME)$(SECTTECH(DSBS,ITECH) and (not CCSTECH(I
      ((sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI")) and %fossilBanLightInd% > 0 and ord(YTIME) >= %fossilBanLightInd% - 2009))) = 1;
 *' Model correction in every scenario: solar and geothermal heating in buildings (HOU, SE) get a fixed share of new
 *' equipment instead of a cost-based one. With almost no running cost, their cost-based share grows far beyond realistic
-*' levels. The set shares (i02ShareNewSolGeo) continue each region's 2016-base year trend (preloop). Not applied in
-*' maturity calibration.
+*' levels. The set share (i02ShareNewSolGeo) is each region's base-year share (preloop). Not applied in maturity
+*' calibration.
 i02SolGeoFixed(runCy,DSBS,ITECH) = 0;
 $ifThen.solGeoFixed not "%Calibration%" == "MatCalibration"
 i02SolGeoFixed(runCy,DSBS,ITECH)$((sameas(DSBS,"HOU") or sameas(DSBS,"SE")) and SECTTECH(DSBS,ITECH) and
