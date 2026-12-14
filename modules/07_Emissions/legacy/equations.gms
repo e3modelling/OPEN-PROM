@@ -61,12 +61,14 @@ Q07GrossEmissCO2Demand(allCy,DSBS,YTIME)$(TIME(YTIME)$runCy(allCy))..
     V07GrossEmissCO2Demand(allCy,DSBS,YTIME)
       =E=   
     SUM(EFS,
-      VmFinalEnergy(allCy,DSBS,EFS,YTIME) *
+      VmFinalEnergy(allCy,DSBS,EFS,YTIME)$(not sameas(DSBS,"IS")) *
       imCo2EmiFac(allCy,DSBS,EFS,YTIME) +
       SUM(IS_TRANSF,
         V03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME) *
         imCo2EmiFac(allCy,"IS",EFS,YTIME)
-      )$sameas("IS",DSBS)
+      )$sameas("IS",DSBS) +
+      ((1-i03RatioITOM(allCy,"IS",EFS,YTIME)) * V03IronSteelSector(allCy,EFS,YTIME) * imCo2EmiFac(allCy,"IS",EFS,YTIME))$sameas("IS",DSBS)
+*'     + emissions industrial
     );
 
 *' The equation calculates gross CO2 emissions from supply-side activities in million tons of CO2 for a given 

@@ -112,17 +112,20 @@ Q03Transfers(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
 Q03ConsGrssInl(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V03ConsGrssInl(allCy,EFS,YTIME)
         =E=
-    SUM(DSBS,VmFinalEnergy(allCy,DSBS,EFS,YTIME)) +
+    SUM(DSBS$(not sameas(DSBS,"IS")),(1-i03RatioITOM(allCy,DSBS,EFS,YTIME)) * VmFinalEnergy(allCy,DSBS,EFS,YTIME)) +
     SUM(SSBS,
       VmConsFiEneSec(allCy,SSBS,EFS,YTIME) +
       V03InpTotTransf(allCy,SSBS,EFS,YTIME)
     ) +
-    SUM(IS_TRANSF,
+    0 * SUM(IS_TRANSF,
       V03ISTransfInEF(allCy,IS_TRANSF,EFS,YTIME) +
       V03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)
-    ) +
+    )  +
+*' (1-1$ord(YTIME)>15) +
     VmLossesDistr(allCy,EFS,YTIME) - 
-    V03Transfers(allCy,EFS,YTIME); 
+    V03Transfers(allCy,EFS,YTIME) + 
+    (1-i03RatioITOM(allCy,"IS",EFS,YTIME)) * V03IronSteelSector(allCy,EFS,YTIME) +
+    i03FinalEnergyITOM(allCy,"IS",EFS,YTIME); 
 
 Q03IronSteelSector(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V03IronSteelSector(allCy,EFS,YTIME)

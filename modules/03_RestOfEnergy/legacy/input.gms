@@ -144,3 +144,22 @@ $ondelim
 $include"./iFinalEnergyForecast.csv"
 $offdelim
 ;
+
+table i03RatioITOM2025(allCy,DSBS,EFS,YTIME);
+i03RatioITOM2025(allCy,DSBS,EFS,YTIME) = 0;
+table i03RatioITOM(allCy,DSBS,EFS,YTIME)	      "Ratio for each sector and energy form (ITOM)"	
+$ondelim
+$include"./iRatioITOM.csv"
+$offdelim
+;
+i03RatioITOM2025(allCy,DSBS,EFS,YTIME)$(ord(YTIME)>15) = min(1,i03RatioITOM(allCy,DSBS,EFS,"2025"));
+
+
+table i03RatioFORECAST2025(allCy,DSBS,EFS,YTIME);
+i03RatioFORECAST2025(allCy,DSBS,EFS,YTIME) = 0;
+table i03RatioFORECAST(allCy,DSBS,EFS,YTIME)	      "Ratio for each sector and energy form (FORECAST)"	
+$ondelim
+$include"./iRatioFORECAST.csv"
+$offdelim
+;
+i03RatioFORECAST2025(allCy,DSBS,EFS,YTIME)$(ord(YTIME)>15) = min(1,i03RatioFORECAST(allCy,DSBS,EFS,"2025"));
