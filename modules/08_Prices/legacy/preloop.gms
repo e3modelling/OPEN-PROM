@@ -56,7 +56,7 @@ VmCostAvgProd.LO(runCy,EFS,YTIME) = 0;
 VmCostAvgProd.L(runCy,EFS,YTIME) = 1;
 VmCostAvgProd.FX(runCy,EFS,YTIME)$DATAY(YTIME) = 
 VmCostPowGenAvgLng.L(runCy,YTIME)$sameas("ELC",EFS) +
-VmCostAvgProdH2.L(runCy,YTIME)$sameas("H2F",EFS) +
+V05CostTotH2.L(runCy,YTIME)$sameas("H2F",EFS) +
 1$sameas("STE",EFS) + !! ERROR
 !!VmCostAvgProdSte.L(runCy,YTIME)$sameas("STE",EFS) +
 (

@@ -211,7 +211,7 @@ Q08CostAvgProd(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     VmCostAvgProd(allCy,EFS,YTIME)
       =E=
     VmCostPowGenAvgLng(allCy,YTIME)$sameas("ELC",EFS) +
-    VmCostAvgProdH2(allCy,YTIME)$sameas("H2F",EFS) +
+    V05CostTotH2(allCy,YTIME)$sameas("H2F",EFS) +
     VmCostAvgProdSte(allCy,YTIME)$sameas("STE",EFS) +
     (
       SUM((SSBS,EFS2)$(SECtoEFPROD(SSBS,EFS) and SECtoEF(SSBS,EFS2)),

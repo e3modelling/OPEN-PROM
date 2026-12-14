@@ -11,7 +11,7 @@ SUM(MATERIALS,
   !!i14ratioMaterialImports(runCy,MATERIALS,YTIME)
 );
 *---
-i14DataSigmoidTrade(runCy,"IMPORTS",MATERIALS,"b") = 1.5;
+i14DataSigmoidTrade(runCy,"IMPORTS",MATERIALS,"b") = 2.0;
 i14DataSigmoidTrade(runCy,"IMPORTS",MATERIALS,"a")$ENDGMATERIALS(MATERIALS) = 
 1 / (i14CostAvgCommodities(runCy,MATERIALS,"%fBaseY%") / i14CostGlobalAvgMaterial(MATERIALS,"%fBaseY%") - i14DataSigmoidTrade(runCy,"IMPORTS",MATERIALS,"b")) *
 log(

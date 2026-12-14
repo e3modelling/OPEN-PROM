@@ -14,6 +14,7 @@ i02DataCostTotal(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
 i14CostAvgCommodities(allCy,MATERIALS,YTIME)
 i14CostGlobalAvgMaterial(MATERIALS,YTIME)
 i02Utilisation(allCy,IND_SERVS,INDITECH,YTIME)
+i02BlendNgas(allCy,EF,YTIME)
 ;
 
 Equations

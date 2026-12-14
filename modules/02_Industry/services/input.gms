@@ -22,6 +22,7 @@ PRIM_STEEL.BOF.PIGIRON 0.9
 PRIM_STEEL.BOF.SCRAP 0.19
 PRIM_STEEL.BOF.IRONORE 0.01
 PIGIRON.BF.IRONORE 1.5891
+PIGIRON.BFCCS.IRONORE 1.5891
 SPNGIRN.CONVDRI.IRONORE 1.38
 SPNGIRN.CONVDRICCS.IRONORE 1.38
 SPNGIRN.GREENDRI.IRONORE 1.38
@@ -348,3 +349,10 @@ i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME)$(ENDGMATERIALS(MATERIALS) and
 i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME)$(ENDGMATERIALS(MATERIALS) and
   i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME) eq 0
 ) = 1e-2;
+*---
+i02BlendNgas(runCy,"NGS",YTIME) = (imFuelCons(runCy,"IS","NGS","%fBaseY%") + 1e-6) / (imFuelCons(runCy,"IS","NGS","%fBaseY%") + 1e-6 + imFuelCons(runCy,"IS","BGAS","%fBaseY%")) *
+imFuelPrice(runCy,"IS","NGS","%fBaseY%") ** (2);
+i02BlendNgas(runCy,"BGAS",YTIME) = imFuelCons(runCy,"IS","BGAS","%fBaseY%") / (imFuelCons(runCy,"IS","NGS","%fBaseY%") + 1e-6 + imFuelCons(runCy,"IS","BGAS","%fBaseY%")) *
+(imFuelPrice(runCy,"IS","BGAS","%fBaseY%")) ** (2);
+i02BlendNgas(runCy,"BGAS",YTIME)$(not DATAY(YTIME) and ord(YTIME) < 31) = i02BlendNgas(runCy,"BGAS","%fBaseY%") + (2010 + ord(YTIME) - %fBaseY% - 1) * (i02BlendNgas(runCy,"NGS","%fBaseY%")-i02BlendNgas(runCy,"BGAS","%fBaseY%")) / (2040 - %fBaseY%);
+i02BlendNgas(runCy,"BGAS",YTIME)$(not DATAY(YTIME) and ord(YTIME) >= 31) = i02BlendNgas(runCy,"NGS","%fBaseY%");

@@ -108,4 +108,4 @@ V05PremRepH2Prod.FX(runCy,H2TECH,YTIME)$(not H2TECHPM(H2TECH)) = 1;
 *---
 V05CostTotH2.LO(runCy,YTIME) = 0;
 V05CostTotH2.L(runCy,YTIME) = VmCostAvgProdH2.L(runCy,"%fBaseY%");
-V05CostTotH2.FX(runCy,YTIME)$DATAY(YTIME) = VmCostAvgProdH2.L(runCy,YTIME);
+V05CostTotH2.FX(runCy,YTIME)$DATAY(YTIME) = 700 + VmCostAvgProdH2.L(runCy,YTIME);

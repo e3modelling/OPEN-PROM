@@ -15,13 +15,13 @@ Q14ratioExportsMaterial(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
     V14ratioExportsMaterial(allCy,MATERIALS,YTIME)
       =E=
     i14CalibrateExports(allCy,MATERIALS) * 
-    V14CostAvgCommodities(allCy,MATERIALS,YTIME-1) ** (-4) /
+    V14CostAvgCommodities(allCy,MATERIALS,YTIME-1) ** (-3) /
     SUM(runCy2,
       i14CalibrateExports(runCy2,MATERIALS) *
-      V14CostAvgCommodities(runCy2,MATERIALS,YTIME-1) ** (-4)
+      V14CostAvgCommodities(runCy2,MATERIALS,YTIME-1) ** (-3)
     );
   
-Q14Exp(allCy,MATERIALS,YTIME)$(TIME(YTIME) $runCy(allCy))..
+Q14Exp(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy)$ENDGMATERIALS(MATERIALS))..
     V14Exp(allCy,MATERIALS,YTIME)
       =E=
     V14ratioExportsMaterial(allCy,MATERIALS,YTIME) *
@@ -30,9 +30,9 @@ Q14Exp(allCy,MATERIALS,YTIME)$(TIME(YTIME) $runCy(allCy))..
 Q14ratioImportsMaterial(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy)$ENDGMATERIALS(MATERIALS))..
     V14ratioImportsMaterial(allCy,MATERIALS,YTIME)
       =E=
-    1 / (1 + exp(-i14DataSigmoidTrade(allCy,"IMPORTS",MATERIALS,"a") * (V14CostAvgCommodities(allCy,MATERIALS,YTIME-1) / V14CostGlobalAvgMaterial(MATERIALS,YTIME-1) - i14DataSigmoidTrade(allCy,"IMPORTS",MATERIALS,"b"))));
+    1 / (1 + exp(-i14DataSigmoidTrade(allCy,"IMPORTS",MATERIALS,"a") * (V14CostAvgCommodities(allCy,MATERIALS,YTIME-1) / V14CostGlobalAvgMaterial(MATERIALS,YTIME) - i14DataSigmoidTrade(allCy,"IMPORTS",MATERIALS,"b"))));
 
-Q14Imp(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy))..
+Q14Imp(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy)$ENDGMATERIALS(MATERIALS))..
     V14Imp(allCy,MATERIALS,YTIME)
         =E=
     V14ratioImportsMaterial(allCy,MATERIALS,YTIME) *
