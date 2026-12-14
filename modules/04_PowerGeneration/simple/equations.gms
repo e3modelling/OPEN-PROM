@@ -56,7 +56,8 @@ Q04CostCapTech(allCy,PGALL,YTIME)$(time(YTIME) $runCy(allCy))..
     (i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME) * 1000)
  !!#UPT   * (imCostCapTechDisc(YTIME)$(sameas(PGALL,"ATHBMSCCS")) + 1$(not sameas(PGALL,"ATHBMSCCS")))
 $ifThenE.prodSubRES %prodSubRES%>0
-*' Production subsidy for solar and wind (prodSubRES in main.gms, US$2015/MWh = 1e-3 kUS$2015/MWh) from 2026,
+*' Production subsidy for solar and wind (prodSubRES in main.gms, US$2015/MWh = 1e-3 kUS$2015/MWh) from 2026 to 2030
+*' (ord(YTIME) 17 to 21, the renewables target year),
 *' capped smoothly at 80% of the capital cost per MWh: min(s, 0.8*cost) = (s + 0.8*cost - |s - 0.8*cost|) / 2.
     - (
         %prodSubRES% * 1e-3 +
@@ -65,14 +66,14 @@ $ifThenE.prodSubRES %prodSubRES%>0
           %prodSubRES% * 1e-3 -
           0.8 * V04CapexRESRate(allCy,PGALL,YTIME) * V04CapexFixCostPG(allCy,PGALL,YTIME) / (i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME) * 1000)
         ))
-      )$(PGRENSW(PGALL) and ord(YTIME) >= 17) / 2
+      )$(PGRENSW(PGALL) and ord(YTIME) >= 17 and ord(YTIME) <= 21) / 2
 $endIf.prodSubRES
     ;
 
 *' Compute the variable cost of each power plant technology for every region,
 *' By utilizing the gross cost, fuel prices, CO2 emission factors & capture, and plant efficiency.
 *' Captured biogenic CO2 (BECCS) earns the carbon price plus the carbon-removal payment cdrPayBECCS (main.gms, US$2015/tCO2)
-*' from 2026. The cost stays non-negative through the max(.,0) form below; Q04CO2CaptRate sees the same payment for ATHBMSCCS.
+*' from 2026 to 2050, the bioenergy target year (ord(YTIME) 17 to 41). The cost stays non-negative through the max(.,0) form below; Q04CO2CaptRate sees the same payment for ATHBMSCCS.
 Q04CostVarTech(allCy,PGALL,YTIME)$(time(YTIME) $runCy(allCy))..
     V04CostVarTech(allCy,PGALL,YTIME)
         =E=
@@ -84,7 +85,7 @@ Q04CostVarTech(allCy,PGALL,YTIME)$(time(YTIME) $runCy(allCy))..
             VmPriceFuelSubsecCarVal(allCy,"PG",PGEF,YTIME) +
             V04CO2CaptRate(allCy,PGALL,YTIME) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 * (imCo2EmiFac(allCy,"PG",PGEF,YTIME) + 4.17$sameas("BMSWAS", PGEF)) +
             (1-V04CO2CaptRate(allCy,PGALL,YTIME)) * 1e-3 * imCo2EmiFac(allCy,"PG",PGEF,YTIME) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) -
-            V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * (sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(ord(YTIME) >= 17))
+            V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * (sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(ord(YTIME) >= 17 and ord(YTIME) <= 41))
           ) * smTWhToMtoe / imPlantEffByType(allCy,PGALL,"effELC",YTIME)
         ) +
         SQRT(SQR(
@@ -95,7 +96,7 @@ Q04CostVarTech(allCy,PGALL,YTIME)$(time(YTIME) $runCy(allCy))..
               VmPriceFuelSubsecCarVal(allCy,"PG",PGEF,YTIME) +
               V04CO2CaptRate(allCy,PGALL,YTIME) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 * (imCo2EmiFac(allCy,"PG",PGEF,YTIME) + 4.17$sameas("BMSWAS", PGEF)) +
               (1-V04CO2CaptRate(allCy,PGALL,YTIME)) * 1e-3 * imCo2EmiFac(allCy,"PG",PGEF,YTIME) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) -
-              V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * (sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(ord(YTIME) >= 17))
+              V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * (sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(ord(YTIME) >= 17 and ord(YTIME) <= 41))
             ) * smTWhToMtoe / imPlantEffByType(allCy,PGALL,"effELC",YTIME)
           )
         ))
@@ -115,10 +116,11 @@ Q04CostHourProdInvDec(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
       sqrt(sqr((V04CostCapTech(allCy,PGALL,YTIME) + V04CostVarTech(allCy,PGALL,YTIME)) -
       (2 * (V04CostCapTech(allCy,PGALL,YTIME) + V04CostVarTech(allCy,PGALL,YTIME)) - i04FIT(allCy,PGALL,YTIME))))
     ) / 2
-*' Offshore wind generation-cost subsidy (costSubWindOff in main.gms) from 2026: the state pays this fraction of the full
+*' Offshore wind generation-cost subsidy (costSubWindOff in main.gms) from 2026 to 2030, the renewables target year
+*' (ord(YTIME) 17 to 21): the state pays this fraction of the full
 *' cost (capital, fixed O&M and variable) of offshore wind, like a contract for difference. It lowers the cost that drives
 *' investment and the scrapping of other plants, not the electricity price paid by consumers.
-    * (1 - %costSubWindOff%$(sameas(PGALL,"PGAWNO") and ord(YTIME) >= 17));
+    * (1 - %costSubWindOff%$(sameas(PGALL,"PGAWNO") and ord(YTIME) >= 17 and ord(YTIME) <= 21));
 
 *' The equation computes the endogenous scrapping index for power generation plants  during the specified year .
 *' The index is calculated as the variable cost of technology excluding power plants flagged as not subject to scrapping 
@@ -304,9 +306,9 @@ Q04CO2CaptRate(allCy,PGALL,YTIME)$(TIME(YTIME) $(runCy(allCy)))..
     (1 + 
       EXP(20 * (
         ([VmCstCO2SeqCsts(allCy,YTIME) /
-        (sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(sameas(PGALL,"ATHBMSCCS") and ord(YTIME) >= 17) + 1)] + 2 -
+        (sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(sameas(PGALL,"ATHBMSCCS") and ord(YTIME) >= 17 and ord(YTIME) <= 41) + 1)] + 2 -
         [SQRT(SQR([VmCstCO2SeqCsts(allCy,YTIME) /
-        (sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(sameas(PGALL,"ATHBMSCCS") and ord(YTIME) >= 17) + 1)] - 2))])/2
+        (sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(sameas(PGALL,"ATHBMSCCS") and ord(YTIME) >= 17 and ord(YTIME) <= 41) + 1)] - 2))])/2
         -1.1)
       )
     );

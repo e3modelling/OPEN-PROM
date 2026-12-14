@@ -276,9 +276,14 @@ $if not set elecTechCostSubLightInd $setglobal elecTechCostSubLightInd 0
 $if not set elecTechCostSubHeavyInd $setglobal elecTechCostSubHeavyInd 0
 
 *' *** ACHIEVE tangible policy levers (subsidies, price support, regulation). Every default switches the lever off.
-*' *** All levers start in 2026 (2025 stays identical to the no-policy run). Most stay constant to the end of the horizon;
-*' *** exceptions: the fossil retirement levers act only to 2030 (cars to 2035), the biofuel and biomethane mandates rise
-*' *** linearly to their 2050 value, and bans and the coal phase-out are permanent from their start year.
+*' *** All levers start in 2026 (2025 stays identical to the no-policy run).
+*' *** Subsidies stop after the year of the target they serve: 2030 for the solar and wind subsidies (capexSubSolar,
+*' *** capexSubWindOn, capexSubWindOff, costSubWindOff, prodSubRES), CCS (capexSubIndCCS, ccsStorageSubsidy), industrial
+*' *** hydrogen (capexSubIndH2), electric equipment (elecTechCostSub*) and vehicles (evSubsidyPC, zevOpexSupport);
+*' *** 2050 for hydrogen (capexSubElectrolyser, h2ProdCredit*) and bioenergy (capexSubBiomass, capexSubBECCS, cdrPayBECCS).
+*' *** CO2 costs stay constant to the end of the horizon. The fossil retirement levers act only to 2030 (cars to 2035).
+*' *** The biofuel and biomethane mandates rise linearly to their 2050 value and then stay there (a lower bound).
+*' *** Bans and the coal phase-out are permanent from their start year.
 *' *** No lever changes end-use energy prices directly (no price cuts or consumer subsidies on electricity, hydrogen or
 *' *** biofuels). The CO2 costs below are added to the fuel price like the carbon price.
 *' *** Transport (module 01 and 08):

@@ -158,20 +158,22 @@ Q01CostTranspPerMeanConsSize(allCy,TRANSE,TTECH,YTIME)$(TIME(YTIME)$runCy(allCy)
     V01CostTranspPerMeanConsSize(allCy,TRANSE,TTECH,YTIME)
         =E=
       0 *V01CapCostAnnualized(allCy,TRANSE,TTECH,YTIME) +
-*' Zero-emission bus and truck running-cost support (zevOpexSupport in main.gms) from 2026: fraction of O&M + fuel cost.
-      (1 - %zevOpexSupport%$((sameas(TRANSE,"PB") or sameas(TRANSE,"GU")) and (sameas(TTECH,"TELC") or sameas(TTECH,"TH2F")) and ord(YTIME) >= 17)) *
+*' Zero-emission bus and truck running-cost support (zevOpexSupport in main.gms) from 2026 to 2030, the vehicles target
+*' year (ord(YTIME) 17 to 21): fraction of O&M + fuel cost.
+      (1 - %zevOpexSupport%$((sameas(TRANSE,"PB") or sameas(TRANSE,"GU")) and (sameas(TTECH,"TELC") or sameas(TTECH,"TH2F")) and ord(YTIME) >= 17 and ord(YTIME) <= 21)) *
       (
         imFixOMCostTech(allCy,TRANSE,TTECH,YTIME) +
         V01CostFuel(allCy,TRANSE,TTECH,YTIME)
       )
 $ifThenE.evSubsidy %evSubsidyPC%>0
-*' Purchase subsidy for electric and fuel-cell cars (evSubsidyPC in main.gms, kUS$2015 per car) from 2026,
+*' Purchase subsidy for electric and fuel-cell cars (evSubsidyPC in main.gms, kUS$2015 per car) from 2026 to 2030, the
+*' vehicles target year (ord(YTIME) 17 to 21),
 *' annualised with the car discount rate and lifetime as in Q01CapCostAnnualized.
       - (
           imDisc(allCy,TRANSE,YTIME) * exp(imDisc(allCy,TRANSE,YTIME) * VmLft(allCy,TRANSE,TTECH,YTIME)) /
           (exp(imDisc(allCy,TRANSE,YTIME) * VmLft(allCy,TRANSE,TTECH,YTIME)) - 1) *
           %evSubsidyPC% * imCGI(allCy,YTIME)
-        )$(sameas(TRANSE,"PC") and (sameas(TTECH,"TELC") or sameas(TTECH,"TH2F")) and ord(YTIME) >= 17)
+        )$(sameas(TRANSE,"PC") and (sameas(TTECH,"TELC") or sameas(TTECH,"TH2F")) and ord(YTIME) >= 17 and ord(YTIME) <= 21)
 $endIf.evSubsidy
       ;
 

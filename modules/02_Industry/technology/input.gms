@@ -23,22 +23,25 @@ $ondelim
 $include"./iScaleEndogScrap.csv"
 $offdelim
 ;
-*' Industry (all INDSE subsectors): capital cost subsidies from 2026 for hydrogen (capexSubIndH2) and fossil technologies
-*' with CCS (capexSubIndCCS); fractions of the capex in main.gms.
-imCapCostTech(runCy,INDSE,"TH2F",YTIME)$(ord(YTIME) >= 17) = (1 - %capexSubIndH2%)*imCapCostTech(runCy,INDSE,"TH2F",YTIME);
-imCapCostTech(runCy,INDSE,ITECH,YTIME)$(CCSTECH(ITECH) and ord(YTIME) >= 17) = (1 - %capexSubIndCCS%)*imCapCostTech(runCy,INDSE,ITECH,YTIME);
-*' Electric equipment (TELC, THEATPUMP): capital cost subsidy from 2026, one per sector group so a run subsidises only the
+*' Industry (all INDSE subsectors): capital cost subsidies from 2026 to 2030, the industry and CCS target year
+*' (ord(YTIME) 17 to 21), for hydrogen (capexSubIndH2) and fossil technologies with CCS (capexSubIndCCS); fractions of
+*' the capex in main.gms.
+imCapCostTech(runCy,INDSE,"TH2F",YTIME)$(ord(YTIME) >= 17 and ord(YTIME) <= 21) = (1 - %capexSubIndH2%)*imCapCostTech(runCy,INDSE,"TH2F",YTIME);
+imCapCostTech(runCy,INDSE,ITECH,YTIME)$(CCSTECH(ITECH) and ord(YTIME) >= 17 and ord(YTIME) <= 21) = (1 - %capexSubIndCCS%)*imCapCostTech(runCy,INDSE,ITECH,YTIME);
+*' Electric equipment (TELC, THEATPUMP): capital cost subsidy from 2026 to 2030, the buildings and industry target year
+*' (ord(YTIME) 17 to 21), one per sector group so a run subsidises only the
 *' sector it targets; fractions of the capex in main.gms. elecTechCostSubBldg in buildings (HOU, SE),
 *' elecTechCostSubLightInd in light industry (FD, EN, TX, OI), elecTechCostSubHeavyInd in heavy industry (IS, NF, CH, BM,
 *' PP, OE). Operating costs and electricity prices are unchanged.
-imCapCostTech(runCy,DSBS,ITECH,YTIME)$((INDSE(DSBS) or DOMSE(DSBS)) and (sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17) =
+imCapCostTech(runCy,DSBS,ITECH,YTIME)$((INDSE(DSBS) or DOMSE(DSBS)) and (sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP")) and ord(YTIME) >= 17 and ord(YTIME) <= 21) =
     (1 - %elecTechCostSubBldg%$DOMSE(DSBS)
        - %elecTechCostSubLightInd%$(sameas(DSBS,"FD") or sameas(DSBS,"EN") or sameas(DSBS,"TX") or sameas(DSBS,"OI"))
        - %elecTechCostSubHeavyInd%$(sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE"))
     ) * imCapCostTech(runCy,DSBS,ITECH,YTIME);
-*' Industry and buildings (INDSE, DOMSE): capital cost subsidy from 2026 for biomass boilers and furnaces (TBMSWAS);
+*' Industry and buildings (INDSE, DOMSE): capital cost subsidy from 2026 to 2050, the bioenergy target year
+*' (ord(YTIME) 17 to 41), for biomass boilers and furnaces (TBMSWAS);
 *' capexSubBiomass in main.gms, fraction of the capex
-imCapCostTech(runCy,DSBS,"TBMSWAS",YTIME)$((INDSE(DSBS) or DOMSE(DSBS)) and ord(YTIME) >= 17) = (1 - %capexSubBiomass%)*imCapCostTech(runCy,DSBS,"TBMSWAS",YTIME);
+imCapCostTech(runCy,DSBS,"TBMSWAS",YTIME)$((INDSE(DSBS) or DOMSE(DSBS)) and ord(YTIME) >= 17 and ord(YTIME) <= 41) = (1 - %capexSubBiomass%)*imCapCostTech(runCy,DSBS,"TBMSWAS",YTIME);
 *' No new fossil equipment (fuel with a CO2 emission factor, not CCS) in buildings (HOU, SE) from fossilBanBldg and in
 *' light industry (FD, EN, TX, OI) from fossilBanLightInd (years in main.gms; ord(YTIME) = year - 2009 for the 2010 start).
 *' 1 marks a banned technology; it is left out of the new-equipment shares in Q02ShareTechNewEquipUseful.
