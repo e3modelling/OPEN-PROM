@@ -10,6 +10,7 @@ Usage (from the repository root, like checkTargets.py):
     python scripts/tools/achieveDiag.py --compare 12 --years 2030 2035 2050
     python scripts/tools/achieveDiag.py --brief Bioenergy-Policy-v2-fb --topic bio     # one short line to retype
     python scripts/tools/achieveDiag.py --brief PowerIndustry-Policy-v2 --topic heat industry --years 2030
+    python scripts/tools/achieveDiag.py --h2regions AG_NPi AG_power_industry_real --years 2030   # hydrogen by region
 
 Topics: elec (electricity share), heat (heat supply CO2, steam use), industry (industry CO2), bio (biomass),
 h2 (hydrogen), ccs (carbon capture), offshore (offshore wind by region), cars (car sales by technology),
@@ -163,6 +164,29 @@ def brief(folder, topics, year_override, region):
         print(f"  {topic} {year}: " + " ".join(cells))
 
 
+H2, H2SOL = "Secondary Energy|Hydrogen", "Secondary Energy|Hydrogen|Solar"
+
+
+def h2_regions(folder_a, folder_b, year, top=4):
+    """Is a change in world solar hydrogen a shift of hydrogen demand between regions, or a change of the
+    production mix inside regions? Prints run B's world solar hydrogen as it would be if every region kept
+    run A's solar share of its own hydrogen, and the regions whose solar hydrogen changes most."""
+    runs = []
+    for folder in (folder_a, folder_b):
+        data = read_mif(folder / "reporting.mif", AllRegions(), "World")
+        regs = {r: (d.get(H2, ("", {}))[1].get(year) or 0.0, d.get(H2SOL, ("", {}))[1].get(year) or 0.0)
+                for r, d in data.items() if r not in ("World", "EU")}  # model regions only (EU = sum of members)
+        runs.append((short_name(folder), regs))
+    (na, a), (nb, b) = runs
+    total = lambda regs, i: sum(v[i] for v in regs.values())
+    cf = sum(h2b * (a[r][1] / a[r][0] if r in a and a[r][0] > 0 else 0.0) for r, (h2b, _) in b.items())
+    print(f"Hydrogen by region {year}, {na} -> {nb} (TWh)")
+    print(f"  World: H2 {fmt(total(a, 0))} -> {fmt(total(b, 0))}, solar {fmt(total(a, 1))} -> {fmt(total(b, 1))}, "
+          f"solar if each region kept its {na} solar share: {fmt(cf)}")
+    for r in sorted(set(a) & set(b), key=lambda r: -abs(b[r][1] - a[r][1]))[:top]:
+        print(f"  {r}: H2 {fmt(a[r][0])} -> {fmt(b[r][0])}, solar {fmt(a[r][1])} -> {fmt(b[r][1])}")
+
+
 class AllRegions:
     def __contains__(self, item):
         return True
@@ -221,7 +245,16 @@ def main():
     parser.add_argument("--brief", nargs="+", metavar="NAME",
                         help="short mode: runs given by part of their folder name (newest match), "
                              "a few key numbers per topic on one line")
+    parser.add_argument("--h2regions", nargs=2, metavar="NAME",
+                        help="two runs (as in --brief): did hydrogen demand move between regions, or did the "
+                             "production mix change inside regions? (first --years value, default 2030)")
     args = parser.parse_args()
+
+    if args.h2regions:
+        runs = list_runs(Path(args.runs_dir))
+        year = args.years[0] if args.years != parser.get_default("years") else 2030
+        h2_regions(*(find_run(runs, f) for f in args.h2regions), year)
+        return 0
 
     if args.brief:
         runs = list_runs(Path(args.runs_dir))
