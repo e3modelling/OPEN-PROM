@@ -133,6 +133,8 @@ i03ratioOwnEnergyIS_TRANSF(runCy,IS_TRANSF,EFS,YTIME)$DATAY(YTIME) =
 i03ratioOwnEnergyIS_TRANSF("FRA","COKEOVS",EFS,"%fBaseY%") = i03ratioOwnEnergyIS_TRANSF("FRA","COKEOVS",EFS,"2017");
 
 * LINKS with INDUSTRIAL MODELS
+p03LinkITOM = 0;
+
 table i03FinalEnergyITOM(allCy,DSBS,EFS,YTIME)	      "Final Energy from ITOM (Mtoe)"	
 $ondelim
 $include"./iFinalEnergyItom.csv"
