@@ -300,13 +300,7 @@ Q01RateScrPcTot(allCy,TRANSE,TTECH,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V01RateScrPcTot(allCy,TRANSE,TTECH,YTIME)
         =E=
     1 - (1 - 1 / i01TechLft(allCy,TRANSE,TTECH,YTIME)) *
-    (1 - V01PremScrp(allCy,TRANSE,TTECH,YTIME)) *
-    (1 - %retireFossilTransportPC%$(
-      sameas(TRANSE,"PC") and
-      (sameas(TTECH,"TGSL") or sameas(TTECH,"TLPG") or sameas(TTECH,"TGDO") or
-       sameas(TTECH,"TNGS") or sameas(TTECH,"TCHEVGSL") or sameas(TTECH,"TCHEVGDO")) and
-      ord(YTIME) >= 17 and ord(YTIME) <= 26
-    ));
+    (1 - V01PremScrp(allCy,TRANSE,TTECH,YTIME));
     
 Q01PremScrp(allCy,TRANSE,TTECH,YTIME)$(TIME(YTIME)$SECTTECH(TRANSE,TTECH)$runCy(allCy))..
     V01PremScrp(allCy,TRANSE,TTECH,YTIME)

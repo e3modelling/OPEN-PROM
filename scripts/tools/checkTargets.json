@@ -209,7 +209,7 @@
       "by": 2035
     },
     {
-      "name": "Hydrogen production at least 523 Mt H2 in 2050 (= 17,433 TWh at 33.33 TWh/Mt, LHV)",
+      "name": "Hydrogen production at least 10,500 TWh in 2050 (about 315 Mt H2 at 33.33 TWh/Mt, LHV)",
       "variables": [
         "Secondary Energy|Hydrogen"
       ],

@@ -147,12 +147,12 @@ i04TechLftPlaType(runCy,PGALL) = i04DataTechLftPlaType(PGALL, "LFT");
 i04TechLftPlaType(runCy,"PGH2F") = 20;
 *---
 i04GrossCapCosSubRen(runCy,PGALL,YTIME) = i04GrossCapCosSubRen(runCy,PGALL,YTIME)/1000;
-*' Capital cost subsidies (fractions of the capex in main.gms): capexSubSolar (PGSOL, PGCSP), capexSubWindOn (PGAWND)
-*' and capexSubWindOff (PGAWNO) from 2026 to 2030, the renewables target year (ord(YTIME) 17 to 21); capexSubBECCS
-*' (ATHBMSCCS) from 2026 to 2050, the bioenergy target year (ord(YTIME) 41). After that the full capex applies.
+*' Capital cost subsidies (fractions of the capex in main.gms): capexSubSolar (PGSOL, PGCSP) and capexSubWindOn (PGAWND)
+*' from 2026 to 2030, the renewables target year (ord(YTIME) 17 to 21); capexSubBECCS (ATHBMSCCS) from 2026 to 2050,
+*' the bioenergy target year (ord(YTIME) 41). After that the full capex applies. Offshore wind is supported through
+*' costSubWindOff (module 04 equations) instead.
 i04GrossCapCosSubRen(runCy,PGALL,YTIME)$((sameas(PGALL,"PGSOL") or sameas(PGALL,"PGCSP")) and ord(YTIME) >= 17 and ord(YTIME) <= 21) = (1 - %capexSubSolar%)*i04GrossCapCosSubRen(runCy,PGALL,YTIME);
 i04GrossCapCosSubRen(runCy,"PGAWND",YTIME)$(ord(YTIME) >= 17 and ord(YTIME) <= 21) = (1 - %capexSubWindOn%)*i04GrossCapCosSubRen(runCy,"PGAWND",YTIME);
-i04GrossCapCosSubRen(runCy,"PGAWNO",YTIME)$(ord(YTIME) >= 17 and ord(YTIME) <= 21) = (1 - %capexSubWindOff%)*i04GrossCapCosSubRen(runCy,"PGAWNO",YTIME);
 i04GrossCapCosSubRen(runCy,"ATHBMSCCS",YTIME)$(ord(YTIME) >= 17 and ord(YTIME) <= 41) = (1 - %capexSubBECCS%)*i04GrossCapCosSubRen(runCy,"ATHBMSCCS",YTIME);
 *---
 i04DecInvPlantSched(runCy,PGALL,YTIME) = i04InvPlants(runCy,PGALL,YTIME);
