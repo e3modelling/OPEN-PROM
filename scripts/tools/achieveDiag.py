@@ -102,6 +102,7 @@ BRIEF = {
                   ("Cars", "var", "Final Energy|Transportation|Passenger Transport - Cars|Hydrogen"),
                   ("Ships", "var", "Final Energy|Bunkers|Bunkers maritime|Hydrogen"),
                   ("ElecFromH2", "var", "Secondary Energy|Electricity|Hydrogen"),
+                  ("HeatFromH2", "var", "Secondary Energy|Heat|Hydrogen"),  # hydrogen fuel-cell CHP (TSTE1AH2F)
                   ("pBiomass", "var", "Price|Primary Energy|Biomass and Waste")]),
     "ccs": (2030, [("CCS", "var", "Carbon Capture|Energy"), ("Demand", "var", "Carbon Capture|Energy|Demand"),
                    ("Supply", "var", "Carbon Capture|Energy|Supply"), ("DAC", "var", "Carbon Capture|Direct Air Capture"),
