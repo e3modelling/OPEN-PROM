@@ -12,7 +12,8 @@ Usage (from the repository root, like checkTargets.py):
     python scripts/tools/achieveDiag.py --brief PowerIndustry-Policy-v2 --topic heat industry --years 2030
 
 Topics: elec (electricity share), heat (heat supply CO2, steam use), industry (industry CO2), bio (biomass),
-h2 (hydrogen), ccs (carbon capture), offshore (offshore wind by region), cars (car sales by technology).
+h2 (hydrogen), ccs (carbon capture), offshore (offshore wind by region), cars (car sales by technology),
+avi (aviation: CO2, fuel use and prices of fossil kerosene, biokerosene and hydrogen, hydrogen vs kerosene aircraft).
 """
 import argparse
 import re
@@ -25,6 +26,8 @@ from checkTargets import DEFAULT_RUNS_DIR, list_runs, parse_selection, read_mif,
 SECTORS = ["Industry", "Residential", "Commercial", "Transportation", "Bunkers",
            "Agriculture, Fishing, Forestry", "Non-Energy Use"]
 BIO = "(Biomass and Waste|Biodiesel|Biogasoline|Biokerosene|Biogas)"
+AVI = r"(Transportation\|Passenger Transport - Aviation|Bunkers\|Bunkers aviation)"  # PA and BAV, as in checkTargets
+AVIFUEL = "(Fossil Kerosene|Biokerosene|Hydrogen)"
 
 # Each topic: (label, kind, pattern). kind "var" = one variable (exact name), "each" = every variable matching
 # the regex, "leaf" = sum of the most detailed variables matching the regex.
@@ -53,6 +56,10 @@ TOPICS = {
     "cars": [("", "each", r"Capacity Additions\|Passenger Cars(\|[^|]+)?"),
              ("", "each", r"Capacity Additions\|(Passenger Transport - Busses|Goods Transport - Trucks)"
                           r"(\|(Pure Electirc Engine|Fuel Cells: Hydrogen))?")],
+    "avi": [("", "each", rf"Emissions\|CO2\|Energy\|Demand\|{AVI}"),
+            ("", "each", rf"Final Energy\|{AVI}(\|{AVIFUEL})?"),
+            ("", "each", rf"Price\|Final Energy\|{AVI}\|{AVIFUEL}"),
+            ("", "each", r"Capacity\|Passenger Transport - Aviation\|(Fuel Cells: Hydrogen|Gas Turbine fueled by Kerosene)")],
 }
 
 
@@ -87,12 +94,24 @@ BRIEF = {
     "h2": (2050, [("H2", "var", "Secondary Energy|Hydrogen"), ("fromElec", "var", "Secondary Energy|Hydrogen|Electricity"),
                   ("fromWind", "var", "Secondary Energy|Hydrogen|Wind"), ("fromSolar", "var", "Secondary Energy|Hydrogen|Solar"),
                   ("fromGas", "var", "Secondary Energy|Hydrogen|Gas"), ("Tra", "leaf", _leaf("Transportation", "Hydrogen")),
-                  ("Ind", "leaf", _leaf("Industry", "Hydrogen")), ("Bun", "leaf", _leaf("Bunkers", "Hydrogen"))]),
+                  ("Ind", "leaf", _leaf("Industry", "Hydrogen")), ("Bun", "leaf", _leaf("Bunkers", "Hydrogen")),
+                  ("Avi", "leaf", rf"Final Energy\|{AVI}\|Hydrogen"),
+                  ("Trucks", "var", "Final Energy|Transportation|Goods Transport - Trucks|Hydrogen"),
+                  ("pH2avi", "var", "Price|Final Energy|Bunkers|Bunkers aviation|Hydrogen")]),
     "ccs": (2030, [("CCS", "var", "Carbon Capture|Energy"), ("Demand", "var", "Carbon Capture|Energy|Demand"),
                    ("Supply", "var", "Carbon Capture|Energy|Supply"), ("DAC", "var", "Carbon Capture|Direct Air Capture"),
                    ("BECCS", "var", "Carbon Capture|Geological Storage|Biomass")]),
     "offshore": (2030, [("Offshore", "var", "Capacity|Electricity|Wind|Offshore"), ("Solar", "var", "Capacity|Electricity|Solar"),
                         ("Wind", "var", "Capacity|Electricity|Wind")]),
+    # Aviation = PA + BAV. Prices are those of bunker aviation (PA has the same World prices).
+    "avi": (2050, [("CO2", "leaf", rf"Emissions\|CO2\|Energy\|Demand\|{AVI}"),
+                   ("FE", "leaf", rf"Final Energy\|{AVI}"),
+                   ("Ker", "leaf", rf"Final Energy\|{AVI}\|Fossil Kerosene"),
+                   ("Bio", "leaf", rf"Final Energy\|{AVI}\|Biokerosene"),
+                   ("H2", "leaf", rf"Final Energy\|{AVI}\|Hydrogen"),
+                   ("pKer", "var", "Price|Final Energy|Bunkers|Bunkers aviation|Fossil Kerosene"),
+                   ("pBio", "var", "Price|Final Energy|Bunkers|Bunkers aviation|Biokerosene"),
+                   ("pH2", "var", "Price|Final Energy|Bunkers|Bunkers aviation|Hydrogen")]),
 }
 
 
