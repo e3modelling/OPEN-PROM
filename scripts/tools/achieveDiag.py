@@ -11,6 +11,7 @@ Usage (from the repository root, like checkTargets.py):
     python scripts/tools/achieveDiag.py --brief Bioenergy-Policy-v2-fb --topic bio     # one short line to retype
     python scripts/tools/achieveDiag.py --brief PowerIndustry-Policy-v2 --topic heat industry --years 2030
     python scripts/tools/achieveDiag.py --h2regions AG_NPi AG_power_industry_real --years 2030   # hydrogen by region
+    python scripts/tools/achieveDiag.py --h2path AG_NPi AG_power_industry_real                   # hydrogen 2026-2030
 
 Topics: elec (electricity share), heat (heat supply CO2, steam use), industry (industry CO2), bio (biomass),
 h2 (hydrogen), ccs (carbon capture), offshore (offshore wind by region), cars (car sales by technology),
@@ -187,6 +188,17 @@ def h2_regions(folder_a, folder_b, year, top=4):
         print(f"  {r}: H2 {fmt(a[r][0])} -> {fmt(b[r][0])}, solar {fmt(a[r][1])} -> {fmt(b[r][1])}")
 
 
+def h2_path(folder_a, folder_b, years):
+    """World hydrogen production and its solar part, year by year, for two runs."""
+    (na, a), (nb, b) = [(short_name(f), read_mif(f / "reporting.mif", {"World"}, "World")["World"])
+                        for f in (folder_a, folder_b)]
+    get = lambda d, var, y: d.get(var, ("", {}))[1].get(y)
+    print(f"World hydrogen, {na} / {nb} (TWh)")
+    for y in years:
+        print(f"  {y}: H2 {fmt(get(a, H2, y))} / {fmt(get(b, H2, y))}, "
+              f"solar {fmt(get(a, H2SOL, y))} / {fmt(get(b, H2SOL, y))}")
+
+
 class AllRegions:
     def __contains__(self, item):
         return True
@@ -248,7 +260,16 @@ def main():
     parser.add_argument("--h2regions", nargs=2, metavar="NAME",
                         help="two runs (as in --brief): did hydrogen demand move between regions, or did the "
                              "production mix change inside regions? (first --years value, default 2030)")
+    parser.add_argument("--h2path", nargs=2, metavar="NAME",
+                        help="two runs (as in --brief): world hydrogen and solar hydrogen year by year "
+                             "(the --years given, default 2026-2030)")
     args = parser.parse_args()
+
+    if args.h2path:
+        runs = list_runs(Path(args.runs_dir))
+        years = args.years if args.years != parser.get_default("years") else list(range(2026, 2031))
+        h2_path(*(find_run(runs, f) for f in args.h2path), years)
+        return 0
 
     if args.h2regions:
         runs = list_runs(Path(args.runs_dir))
