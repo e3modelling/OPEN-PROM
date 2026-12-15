@@ -163,3 +163,9 @@ $include"./iRatioFORECAST.csv"
 $offdelim
 ;
 i03RatioFORECAST2025(allCy,DSBS,EFS,YTIME)$(ord(YTIME)>15) = min(1,i03RatioFORECAST(allCy,DSBS,EFS,"2025"));
+
+table i03ITOMCO2IS(allCy,DSBS,YTIME)           "Marginal abatement cost curve (MACC) data for non-CO₂ emission sources"
+$ondelim
+$include"./iCO2EmissionsITOMIS.csv"
+$offdelim
+;

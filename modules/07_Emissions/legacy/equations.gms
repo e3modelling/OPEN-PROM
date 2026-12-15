@@ -61,15 +61,15 @@ Q07GrossEmissCO2Demand(allCy,DSBS,YTIME)$(TIME(YTIME)$runCy(allCy))..
     V07GrossEmissCO2Demand(allCy,DSBS,YTIME)
       =E=   
     SUM(EFS,
-      VmFinalEnergy(allCy,DSBS,EFS,YTIME)$(not sameas(DSBS,"IS")) *
+      VmFinalEnergy(allCy,DSBS,EFS,YTIME)$(not (sameas(DSBS,"IS") and ISITOM2025(allCy))) *
       imCo2EmiFac(allCy,DSBS,EFS,YTIME) +
       SUM(IS_TRANSF,
         V03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME) *
         imCo2EmiFac(allCy,"IS",EFS,YTIME)
-      )$sameas("IS",DSBS) +
-      ((1-i03RatioITOM(allCy,"IS",EFS,YTIME)) * V03IronSteelSector(allCy,EFS,YTIME) * imCo2EmiFac(allCy,"IS",EFS,YTIME))$sameas("IS",DSBS)
-*'     + emissions industrial
-    );
+      )$(sameas("IS",DSBS) and not ISITOM2025(allCy)) +
+      ((1-i03RatioITOM2025(allCy,"IS",EFS,YTIME)) * p03ISFinal(allCy,EFS,YTIME) * imCo2EmiFac(allCy,"IS",EFS,YTIME))$(sameas(DSBS,"IS") and ISITOM2025(allCy))
+    )
+    + (i03ITOMCO2IS(allCy,"IS",YTIME))$(sameas(DSBS,"IS") and ISITOM2025(allCy));
 
 *' The equation calculates gross CO2 emissions from supply-side activities in million tons of CO2 for a given 
 *' country, supply sector, and year. Gross emissions are determined by summing total transformed inputs and 

@@ -15,7 +15,7 @@ i03RateExpTotImp(allCy,EFS,YTIME)                  "Share of exports in total wo
 i03RateImpGrossInlCons(allCy,EFS,YTIME)            "Rate of Imports in Gross inland consumption (1)"
 i03ratioTransfInputIS_TRANSF(allCy,IS_TRANSF,EFS,YTIME)
 i03ratioOwnEnergyIS_TRANSF(allCy,IS_TRANSF,EFS,YTIME)
-;
+p03ISFinal(allCy,EFS,YTIME);
 
 Equations
 *' *** REST OF ENERGY BALANCE SECTORS EQUATIONS
