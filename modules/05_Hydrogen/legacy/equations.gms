@@ -87,9 +87,43 @@ Q05CostProdH2Tech(allCy,H2TECH,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
       ) +
       (V04CapexFixCostPG(allCy,"PGSOL",YTIME) + ((V04CapexFixCostPG(allCy,"PGSOL",YTIME) - i04FixOandMCost(allCy,"PGSOL",YTIME)) * %capexSubSolar% / (1 - %capexSubSolar%))$(ord(YTIME) >= 17 and ord(YTIME) <= 21))$sameas(H2TECH,"wes") + 
       V04CapexFixCostPG(allCy,"PGAWNO",YTIME)$sameas(H2TECH,"wew")
-    ) / 
+    ) /
     (i05AvailH2Prod(allCy,H2TECH,YTIME) * smGwToTwhPerYear(YTIME) * smTWhToMtoe) +
     V05CostVarProdH2Tech(allCy,H2TECH,YTIME)
+$ifThenE.h2ProdCredit %h2ProdCredit%>0
+*' Green hydrogen production credit from 2026 to 2050, the hydrogen target year (ord(YTIME) 17 to 41; h2ProdCredit in
+*' main.gms, US$2015/kg H2; 348.9 kg H2 per toe at 120 MJ/kg LHV), for electrolysis with solar or wind power
+*' (H2TECHREN: wes, wew). Grid electrolysis (weg) and the fossil and biomass routes get none. The credit c is capped
+*' at 80% of the production cost C above: min(c, 0.8*C) = (c + 0.8*C - |c - 0.8*C|) / 2, with |x| = sqrt(sqr(x)).
+*' The cost thus stays at least 20% of C: the technology shares use C^-2 and the H2 price follows the ratio of average
+*' costs^0.7, which both need a positive cost.
+    - (
+        %h2ProdCredit% * 348.9 +
+        0.8 * (
+          (
+            imDisc(allCy,"H2P",YTIME) * exp(imDisc(allCy,"H2P",YTIME) * i05ProdLftH2(H2TECH,YTIME)) /
+            (exp(imDisc(allCy,"H2P",YTIME) * i05ProdLftH2(H2TECH,YTIME))-1) *
+            (i05CostCapH2Prod(allCy,H2TECH,YTIME) + i05CostFOMH2Prod(allCy,H2TECH,YTIME)) +
+            (V04CapexFixCostPG(allCy,"PGSOL",YTIME) + ((V04CapexFixCostPG(allCy,"PGSOL",YTIME) - i04FixOandMCost(allCy,"PGSOL",YTIME)) * %capexSubSolar% / (1 - %capexSubSolar%))$(ord(YTIME) >= 17 and ord(YTIME) <= 21))$sameas(H2TECH,"wes") +
+            V04CapexFixCostPG(allCy,"PGAWNO",YTIME)$sameas(H2TECH,"wew")
+          ) / (i05AvailH2Prod(allCy,H2TECH,YTIME) * smGwToTwhPerYear(YTIME) * smTWhToMtoe) +
+          V05CostVarProdH2Tech(allCy,H2TECH,YTIME)
+        ) -
+        sqrt(sqr(
+          %h2ProdCredit% * 348.9 -
+          0.8 * (
+            (
+              imDisc(allCy,"H2P",YTIME) * exp(imDisc(allCy,"H2P",YTIME) * i05ProdLftH2(H2TECH,YTIME)) /
+              (exp(imDisc(allCy,"H2P",YTIME) * i05ProdLftH2(H2TECH,YTIME))-1) *
+              (i05CostCapH2Prod(allCy,H2TECH,YTIME) + i05CostFOMH2Prod(allCy,H2TECH,YTIME)) +
+              (V04CapexFixCostPG(allCy,"PGSOL",YTIME) + ((V04CapexFixCostPG(allCy,"PGSOL",YTIME) - i04FixOandMCost(allCy,"PGSOL",YTIME)) * %capexSubSolar% / (1 - %capexSubSolar%))$(ord(YTIME) >= 17 and ord(YTIME) <= 21))$sameas(H2TECH,"wes") +
+              V04CapexFixCostPG(allCy,"PGAWNO",YTIME)$sameas(H2TECH,"wew")
+            ) / (i05AvailH2Prod(allCy,H2TECH,YTIME) * smGwToTwhPerYear(YTIME) * smTWhToMtoe) +
+            V05CostVarProdH2Tech(allCy,H2TECH,YTIME)
+          )
+        ))
+      )$(H2TECHREN(H2TECH) and ord(YTIME) >= 17 and ord(YTIME) <= 41) / 2
+$endIf.h2ProdCredit
     ;
 
 *' This equation models the variable costs associated with hydrogen production, factoring in fuel prices (e.g., electricity or natural gas),

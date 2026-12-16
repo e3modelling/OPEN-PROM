@@ -245,6 +245,10 @@ $if not set methanePledge $setglobal methanePledge off
 *' *** retrofits, stay allowed. Coal CHP and coal heat-only (district heating) plants (module 09) follow the same schedule. off = no phase-out.
 $if not set coalPhaseOut $setglobal coalPhaseOut off
 
+*' *** h2ProdCredit: production credit for green hydrogen, electrolysis with solar or wind power (wes, wew; module 05),
+*' *** US$2015 per kg H2 from 2026 to 2050. It covers at most 80% of the production cost, and the lower cost passes through
+*' *** to the H2 consumer price. Grid electrolysis (weg) and the fossil and biomass routes get none. 0 = off.
+$if not set h2ProdCredit $setglobal h2ProdCredit 0
 *' *** capexSubElectrolyser: electrolyser capital cost subsidy from 2026, as a fraction of the capex, for electrolysis with
 *' *** solar or wind power (wes, wew; module 05). Grid electrolysis (weg) gets none. 0 = off.
 $if not set capexSubElectrolyser $setglobal capexSubElectrolyser 0
@@ -268,7 +272,7 @@ $if not set elecTechCostSubBldg $setglobal elecTechCostSubBldg 0
 *' *** All levers start in 2026 (2025 stays identical to the no-policy run).
 *' *** Subsidies stop after the year of the target they serve: 2030 for the solar and wind subsidies (capexSubSolar,
 *' *** capexSubWindOn, costSubWindOff), CCS (capexSubIndCCS, ccsStorageSubsidy), electric heating in buildings
-*' *** (elecTechCostSubBldg) and vehicles (evSubsidyPC, zevOpexSupport); 2050 for hydrogen (capexSubElectrolyser) and
+*' *** (elecTechCostSubBldg) and vehicles (evSubsidyPC, zevOpexSupport); 2050 for hydrogen (capexSubElectrolyser, h2ProdCredit) and
 *' *** bioenergy (capexSubBiomass, capexSubBECCS, cdrPayBECCS).
 *' *** CO2 costs stay constant to the end of the horizon. The fossil retirement levers act only to 2030.
 *' *** The biofuel and biomethane mandates rise linearly to their 2050 value and then stay there (a lower bound).
@@ -342,6 +346,7 @@ $if not set bioPriceCut $setglobal bioPriceCut 0
 $if not "%methanePledge%" == "on" $if not "%methanePledge%" == "off" $abort "methanePledge must be on or off."
 $if not "%coalPhaseOut%" == "on" $if not "%coalPhaseOut%" == "off" $abort "coalPhaseOut must be on or off."
 $if "%coalPhaseOut%" == "on" $if "%Calibration%" == "MatCalibration" $abort "coalPhaseOut cannot be used during maturity calibration."
+$ifE %h2ProdCredit%<0 $abort "h2ProdCredit must be non-negative (US$2015/kg H2); zero disables it."
 $ifE %capexSubElectrolyser%<0 $abort "capexSubElectrolyser must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubElectrolyser%>=1 $abort "capexSubElectrolyser must be a fraction in [0, 1); zero disables it."
 $ifE %costLightInd%<0 $abort "costLightInd must be non-negative (US$2015/tCO2); zero disables it."
