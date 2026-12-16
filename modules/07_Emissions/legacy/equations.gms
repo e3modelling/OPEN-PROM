@@ -66,7 +66,7 @@ Q07GrossEmissCO2Demand(allCy,DSBS,YTIME)$(TIME(YTIME)$runCy(allCy))..
       SUM(IS_TRANSF,
         V03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME) *
         imCo2EmiFac(allCy,"IS",EFS,YTIME)
-      )$(p03LinkITOM = 0 or (sameas("IS",DSBS) and not ISITOM2025(allCy))) +
+      )$(sameas(DSBS,"IS") and (p03LinkITOM = 0 or not ISITOM2025(allCy))) +
       ((1-i03RatioITOM2025(allCy,"IS",EFS,YTIME)) * p03ISFinal(allCy,EFS,YTIME) * imCo2EmiFac(allCy,"IS",EFS,YTIME))$(sameas(DSBS,"IS") and ISITOM2025(allCy) and p03LinkITOM = 1)
     )
     + (i03ITOMCO2IS(allCy,"IS",YTIME))$(sameas(DSBS,"IS") and ISITOM2025(allCy) and p03LinkITOM = 1);
