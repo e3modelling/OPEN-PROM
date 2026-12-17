@@ -285,16 +285,6 @@
       ]
     },
     {
-      "name": "Energy efficiency improvement: Efficiency|Primary Energy (GDP per primary energy) up at least 4% per year in 2030",
-      "variables": [
-        "Efficiency|Primary Energy"
-      ],
-      "rate": true,
-      "op": ">=",
-      "value": 0.04,
-      "year": 2030
-    },
-    {
       "name": "Global Methane Pledge: energy CH4 in 2030 at least 30% below 2020 (134.35 Mt -> 94.05 Mt)",
       "variables": [
         "Emissions|CH4|Energy"
