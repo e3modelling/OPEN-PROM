@@ -29,6 +29,11 @@ to run against a Windows GAMS installation:
 - `docker/config.windows-container.json`
 - `docker/.env.windows.example`
  
+## Querying results from an AI assistant
+
+[`mcp-server/`](mcp-server/README.md) contains a read-only MCP server that lets assistants such as Microsoft Copilot
+or Claude look up and compare the results of finished runs.
+
 ## Acknowledgements
 OPEN-PROM was originally developed within the context of the European Union’s Horizon programme under Grant Agreement No. 101081179 ([DIAMOND](https://climate-diamond.eu/)) project and has been further advanced in the European Union’s Horizon programme under Grant Agreement No. 101137606 ([TRANSIENCE](https://www.transience.eu/)) to enhance its industrial representation and account for circular economy policies and impacts.
 The responsibility for the content lies solely with the contributors.
