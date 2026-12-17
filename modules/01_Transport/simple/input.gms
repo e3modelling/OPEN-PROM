@@ -246,7 +246,6 @@ i01TechLft(runCy,INDSE,INDITECH,YTIME) = imDataIndTechnology(INDSE,INDITECH,"LFT
 i01TechLft(runCy,DOMSE,ITECH,YTIME) = imDataDomTech(DOMSE,ITECH,"LFT");
 *---
 **  Non Energy Sector and Bunkers
-i01TechLft(runCy,NENSE,ITECH,YTIME) = imDataNonEneSec(NENSE,ITECH,"LFT");
 i01TechLft(runCy,BUN1,TTECH,YTIME) = 30;
 *---
 **  CDR Sector

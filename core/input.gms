@@ -55,7 +55,6 @@ $ENDIF.calibCheck
     "ERROR: iElastA.csv contains no nonzero activity elasticities. Execution stopped.";
 *---
 parameter iDiscData(SBS) "Discount rates per subsector ()" /
-PCH     0.12
 IS      0.12
 NF      0.12
 CH      0.12
@@ -79,7 +78,6 @@ GT      0.08
 GN      0.12
 BMAR    0.12
 BAV     0.12
-NEN     0.08
 PG      0.1
 H2P     0.08
 H2INFR  0.08
@@ -117,12 +115,10 @@ COKE 5
 iPriceMaterial(allCy,"SCRAP",YTIME) = 0.333;
 iPriceMaterial(allCy,"IRONORE",YTIME) = 0.141;
 *---
-imCo2EmiFac(runCy,SBS,EF,YTIME)$(not (sameas("NEN",SBS) or sameas("PCH",SBS))) = iCo2EmiFacAllSbs(EF);
 imCo2EmiFac(runCy,"IS","HCL",YTIME) = 4.5;
 imCo2EmiFac(runCy,"IS","LGN",YTIME) = 4.5;
 *---
 parameter imElaSubData(DSBS)       "Elasticities by subsector (1)" /
-PCH	2
 IS	2.57
 NF	1.99
 CH	2.23
@@ -138,7 +134,6 @@ AG	1.82
 HOU	2.41
 BMAR	2
 BAV	2
-NEN	2
 /;
 *---
 parameter iConsSizeDistHeat(conSet)               "Consumer sizes for district heating (1)"
@@ -431,32 +426,6 @@ imDataDomTech(DOMSE,TECH,"VC") = imDataDomTech(DOMSE,TECH,"VC") * 1.3;
 imDataIndTechnology(INDSE,"TGSL",ECONCHAR) = imDataDomTech("SE","TGSL",ECONCHAR);
 imDataDomTech(DOMSE,"TSTE",ECONCHAR) = imDataDomTech(DOMSE,"THCL",ECONCHAR);
 *---
-table imDataNonEneSec(NENSE,TECH,ECONCHAR)              "Technical data of non energy uses and bunkers (various)"
-        IC      FC      VC      LFT USC
-PCH.THCL 0.26227 45.22   2.37209 20  0.65
-PCH.TLGN 0.26227 47.6    2.37209 20  0.5
-PCH.TLPG 0.18088 20.4    2.37209 20  0.72
-PCH.TGDO 0.18088 9.044   2.37209 20  0.72
-PCH.TRFO 0.18088 18.088  2.37209 20  0.72
-PCH.TOLQ 0.18088 20.4    2.37209 20  0.72
-PCH.TNGS 0.18088 0.9044  2.37209 20  0.8
-PCH.TOGS 0.18088 1.36    2.37209 20  0.8
-NEN.THCL 0.26227 45.22   2.37209 20  0.65
-NEN.TLGN 0.26227 47.6    2.37209 20  0.5
-NEN.TLPG 0.612   20.4    2.37209 20  0.72
-NEN.TGDO 0.18088 9.044   2.37209 20  0.72
-NEN.TRFO 0.18088 18.088  2.37209 20  0.72
-NEN.TOLQ 0.612   20.4    2.37209 20  0.72
-NEN.TNGS 0.18088 0.9044  2.37209 20  0.8
-NEN.TOGS 0.18088 1.36    2.37209 20  0.8
-;
-*---
-* Converting EUR05 to US2015
-imDataNonEneSec(NENSE,TECH,"IC") = imDataNonEneSec(NENSE,TECH,"IC") * 1.3;
-imDataNonEneSec(NENSE,TECH,"FC") = imDataNonEneSec(NENSE,TECH,"FC") * 1.3;
-imDataNonEneSec(NENSE,TECH,"VC") = imDataNonEneSec(NENSE,TECH,"VC") * 1.3;
-imDataNonEneSec(NENSE,"TSTE",ECONCHAR) = imDataNonEneSec(NENSE,"THCL",ECONCHAR);
-*---
 * FIXME: check if country-specific data is needed; move to mrprom
 * author=giannou
 table iIndCharData(INDSE,Indu_Scon_Set)         "Industry sector charactetistics (various)"
@@ -487,7 +456,6 @@ imNcon(TRANSE)$(sameas(TRANSE,"PC") or sameas(TRANSE,"GU")) = 10;      !! 11 dif
 imNcon(TRANSE)$(not (sameas(TRANSE,"PC") or sameas(TRANSE,"GU"))) = 1; !! 2 different consumer size groups for inland navigation, trains, busses and aviation
 imNcon(INDSE) = 10;                                                    !! 11 different consumer size groups for industrial sectors
 imNcon(DOMSE) = 10;                                                    !! 11 different consumer size groups for domestic and tertiary sectors
-imNcon(NENSE) = 10;                                                    !! 11 different consumer size groups for non energy uses                                                     !! ... except bunkers .
 imNcon("DAC") = 1;                                                      !! 
 imNcon("EW") = 1;
 *---
@@ -539,11 +507,6 @@ imAnnCons(runCy,INDSE,"modal")$(not sameas(INDSE,"IS")) = 0.487;
 imAnnCons(runCy,DOMSE,"smallest") = iConsSizeDistHeat("smallest")  ;
 imAnnCons(runCy,DOMSE,"largest") = iConsSizeDistHeat("largest") ;
 imAnnCons(runCy,DOMSE,"modal") = iConsSizeDistHeat("modal");
-*---
-imAnnCons(runCy,NENSE,"smallest") = 0.2  ;
-imAnnCons(runCy,NENSE,"largest")  = 0.9 ;
-* assuming an average utilisation rate of 0.5 for non-energy uses:
-imAnnCons(runCy,NENSE,"modal") = 0.487 ;
 *---
 imAnnCons(runCy,"DAC","smallest") = 0.2 ;
 imAnnCons(runCy,"DAC","largest") = 1 ;
@@ -824,11 +787,6 @@ imVarCostTech(runCy,DOMSE,TECH,YTIME) = imDataDomTech(DOMSE,TECH,"VC");
 imVarCostTech(runCy,DOMSE,"TSOL",YTIME) = 1e-3;
 imVarCostTech(runCy,DOMSE,"TGEO",YTIME) = 1e-3;
 imUsfEneConvSubTech(runCy,DOMSE,TECH,YTIME) = imDataDomTech(DOMSE,TECH,"USC");
-*---
-**  Non Energy Sector and Bunkers
-imFixOMCostTech(runCy,NENSE,TECH,YTIME)= imDataNonEneSec(NENSE,TECH,"FC");
-imVarCostTech(runCy,NENSE,TECH,YTIME) = imDataNonEneSec(NENSE,TECH,"VC");
-imUsfEneConvSubTech(runCy,NENSE,TECH,YTIME) = imDataNonEneSec(NENSE,TECH,"USC");
 *---
 **  CDR
 *- #PARAM_CDR The following imCapCostTechMin are responsible for the secondary parameterization of the CDR technologies.
