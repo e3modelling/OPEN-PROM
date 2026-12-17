@@ -25,8 +25,9 @@ Q09ScrapRate(allCy,TSTEAM,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
 $ifThen.coalPhaseOut %coalPhaseOut% == on
 *' Coal phase-out (coalPhaseOut in main.gms): coal CHP and coal heat-only plants retire linearly from 2026 to zero by 2030
 *' in EU/OECD regions and by 2040 elsewhere, as the coal power plants in Q04ScrpRate.
+*' With leversEndY in main.gms it ends after the region's phase-out year (2030 in EU/USA/JPN/CAZ, 2040 elsewhere) or after leversEndY, whichever is first (endCoal).
     * (1 - (1 / max(1, 31 - 10$(EU28(allCy) or sameas(allCy,"USA") or sameas(allCy,"JPN") or sameas(allCy,"CAZ")) - ord(YTIME) + 1))
-           $((sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH") or sameas(TSTEAM,"TSTE2LGN") or sameas(TSTEAM,"TSTE2OSL")) and ord(YTIME) >= 17))
+           $((sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH") or sameas(TSTEAM,"TSTE2LGN") or sameas(TSTEAM,"TSTE2OSL")) and ord(YTIME) >= 17 and ord(YTIME) <= %endCoal% and (not %leversEndY% or ord(YTIME) <= 31 - 10$(EU28(allCy) or sameas(allCy,"USA") or sameas(allCy,"JPN") or sameas(allCy,"CAZ")))))
 $endIf.coalPhaseOut
     ;
 
@@ -73,7 +74,8 @@ Q09CostVarProdSte(allCy,TSTEAM,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
         (
           sum(NAP$NAPtoALLSBS(NAP,"STEAMP"),VmCarVal(allCy,NAP,YTIME))
 *' Steam/heat production CO2 cost (costSteam in main.gms, US$/tCO2) from 2026, paid only on uncaptured CO2
-          + %costSteam%$(ord(YTIME) >= 17)
+*' The end year moves with leversEndY in main.gms (endCO2cost; no end by default).
+          + %costSteam%$(ord(YTIME) >= 17 and ord(YTIME) <= %endCO2cost%)
         )
       )
     ) / SUM(STECH$sameas(STECH,TSTEAM),imPlantEffByType(allCy,STECH,"effHeat","%fBaseY%")) + !!i09EffSteThrm(TSTEAM,YTIME) +
@@ -123,13 +125,14 @@ Q09GapShareSte(allCy,TSTEAM,YTIME)$(TIME(YTIME)$runCy(allCy)) ..
     !!i04MatFacPlaAvailCap(allCy,TSTEAM,YTIME) *
 $ifThen.coalPhaseOut %coalPhaseOut% == on
 *' Coal phase-out (coalPhaseOut in main.gms): no new coal CHP or coal heat-only plants from 2026.
-    (1 - 1$((sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH") or sameas(TSTEAM,"TSTE2LGN") or sameas(TSTEAM,"TSTE2OSL")) and ord(YTIME) >= 17)) *
+*' With leversEndY in main.gms it ends after the region's phase-out year (2030 in EU/USA/JPN/CAZ, 2040 elsewhere) or after leversEndY, whichever is first (endCoal).
+    (1 - 1$((sameas(TSTEAM,"TSTE1AL") or sameas(TSTEAM,"TSTE1AH") or sameas(TSTEAM,"TSTE2LGN") or sameas(TSTEAM,"TSTE2OSL")) and ord(YTIME) >= 17 and ord(YTIME) <= %endCoal% and (not %leversEndY% or ord(YTIME) <= 31 - 10$(EU28(allCy) or sameas(allCy,"USA") or sameas(allCy,"JPN") or sameas(allCy,"CAZ"))))) *
 $endIf.coalPhaseOut
     V09CostProdSte(allCy,TSTEAM,YTIME-1) ** (-2) /
     SUM(TSTEAM2,
       !!i04MatFacPlaAvailCap(allCy,TSTEAM2,YTIME) *
 $ifThen.coalPhaseOut %coalPhaseOut% == on
-      (1 - 1$((sameas(TSTEAM2,"TSTE1AL") or sameas(TSTEAM2,"TSTE1AH") or sameas(TSTEAM2,"TSTE2LGN") or sameas(TSTEAM2,"TSTE2OSL")) and ord(YTIME) >= 17)) *
+      (1 - 1$((sameas(TSTEAM2,"TSTE1AL") or sameas(TSTEAM2,"TSTE1AH") or sameas(TSTEAM2,"TSTE2LGN") or sameas(TSTEAM2,"TSTE2OSL")) and ord(YTIME) >= 17 and ord(YTIME) <= %endCoal% and (not %leversEndY% or ord(YTIME) <= 31 - 10$(EU28(allCy) or sameas(allCy,"USA") or sameas(allCy,"JPN") or sameas(allCy,"CAZ"))))) *
 $endIf.coalPhaseOut
       V09CostProdSte(allCy,TSTEAM2,YTIME-1) ** (-2)
     );
@@ -141,9 +144,9 @@ Q09CaptRateSte(allCy,TSTEAM,YTIME)$(TIME(YTIME) $(runCy(allCy)))..
     (1 + 
       EXP(20 * (
         ([VmCstCO2SeqCsts(allCy,YTIME) /
-        (sum(NAP$NAPtoALLSBS(NAP,"STEAMP"),VmCarVal(allCy,NAP,YTIME)) + %costSteam%$(ord(YTIME) >= 17) + 1)] + 2 -
+        (sum(NAP$NAPtoALLSBS(NAP,"STEAMP"),VmCarVal(allCy,NAP,YTIME)) + %costSteam%$(ord(YTIME) >= 17 and ord(YTIME) <= %endCO2cost%) + 1)] + 2 -
         [SQRT(SQR([VmCstCO2SeqCsts(allCy,YTIME) /
-        (sum(NAP$NAPtoALLSBS(NAP,"STEAMP"),VmCarVal(allCy,NAP,YTIME)) + %costSteam%$(ord(YTIME) >= 17) + 1)] - 2))])/2
+        (sum(NAP$NAPtoALLSBS(NAP,"STEAMP"),VmCarVal(allCy,NAP,YTIME)) + %costSteam%$(ord(YTIME) >= 17 and ord(YTIME) <= %endCO2cost%) + 1)] - 2))])/2
         -1)
       )
     );

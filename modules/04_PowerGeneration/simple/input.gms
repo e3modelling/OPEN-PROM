@@ -126,7 +126,8 @@ i04MatFacPlaAvailCap(runCy,PGALL,YTIME)$i04MatFacMultSupplyCy(runCy,PGALL,YTIME)
 
 $ifThen.coalPhaseOut %coalPhaseOut% == on
 *' Coal phase-out (coalPhaseOut in main.gms): unabated coal plants get no share of new capacity from 2026.
-i04MatFacPlaAvailCap(runCy,PGALL,YTIME)$((sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN")) and ord(YTIME) >= 17) = 0;
+*' With leversEndY in main.gms it ends after the region's phase-out year (2030 in EU/USA/JPN/CAZ, 2040 elsewhere) or after leversEndY, whichever is first (endCoal).
+i04MatFacPlaAvailCap(runCy,PGALL,YTIME)$((sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN")) and ord(YTIME) >= 17 and ord(YTIME) <= %endCoal% and (not %leversEndY% or ord(YTIME) <= 31 - 10$(EU28(runCy) or sameas(runCy,"USA") or sameas(runCy,"JPN") or sameas(runCy,"CAZ")))) = 0;
 $endIf.coalPhaseOut
 $ENDIF.calib
 *---
@@ -148,17 +149,18 @@ i04TechLftPlaType(runCy,"PGH2F") = 20;
 *---
 i04GrossCapCosSubRen(runCy,PGALL,YTIME) = i04GrossCapCosSubRen(runCy,PGALL,YTIME)/1000;
 *' Capital cost subsidies (fractions of the capex in main.gms): capexSubSolar (PGSOL, PGCSP) and capexSubWindOn (PGAWND)
-*' from 2026 to 2030, the renewables target year (ord(YTIME) 17 to 21, or to the end of the run with subsidiesToEnd = 1); capexSubBECCS (ATHBMSCCS) from 2026 to 2050,
+*' from 2026 to 2030, the renewables target year (ord(YTIME) 17 to 21; subsidiesToEnd and leversEndY move the end, see endSub30 in main.gms); capexSubBECCS (ATHBMSCCS) from 2026 to 2050,
 *' the bioenergy target year (ord(YTIME) 41). After that the full capex applies. Offshore wind is supported through
 *' costSubWindOff (module 04 equations) instead.
-i04GrossCapCosSubRen(runCy,PGALL,YTIME)$((sameas(PGALL,"PGSOL") or sameas(PGALL,"PGCSP")) and ord(YTIME) >= 17 and (ord(YTIME) <= 21 or %subsidiesToEnd%)) = (1 - %capexSubSolar%)*i04GrossCapCosSubRen(runCy,PGALL,YTIME);
-i04GrossCapCosSubRen(runCy,"PGAWND",YTIME)$(ord(YTIME) >= 17 and (ord(YTIME) <= 21 or %subsidiesToEnd%)) = (1 - %capexSubWindOn%)*i04GrossCapCosSubRen(runCy,"PGAWND",YTIME);
-i04GrossCapCosSubRen(runCy,"ATHBMSCCS",YTIME)$(ord(YTIME) >= 17 and (ord(YTIME) <= 41 or %subsidiesToEnd%)) = (1 - %capexSubBECCS%)*i04GrossCapCosSubRen(runCy,"ATHBMSCCS",YTIME);
+i04GrossCapCosSubRen(runCy,PGALL,YTIME)$((sameas(PGALL,"PGSOL") or sameas(PGALL,"PGCSP")) and ord(YTIME) >= 17 and ord(YTIME) <= %endSub30%) = (1 - %capexSubSolar%)*i04GrossCapCosSubRen(runCy,PGALL,YTIME);
+i04GrossCapCosSubRen(runCy,"PGAWND",YTIME)$(ord(YTIME) >= 17 and ord(YTIME) <= %endSub30%) = (1 - %capexSubWindOn%)*i04GrossCapCosSubRen(runCy,"PGAWND",YTIME);
+i04GrossCapCosSubRen(runCy,"ATHBMSCCS",YTIME)$(ord(YTIME) >= 17 and ord(YTIME) <= %endSub50%) = (1 - %capexSubBECCS%)*i04GrossCapCosSubRen(runCy,"ATHBMSCCS",YTIME);
 *---
 i04DecInvPlantSched(runCy,PGALL,YTIME) = i04InvPlants(runCy,PGALL,YTIME);
 $ifThen.coalPhaseOut %coalPhaseOut% == on
 *' Coal phase-out (coalPhaseOut in main.gms): the decided pipeline of unabated coal plants is cancelled from 2026.
-i04DecInvPlantSched(runCy,PGALL,YTIME)$((sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN")) and ord(YTIME) >= 17) = 0;
+*' With leversEndY in main.gms it ends after the region's phase-out year (2030 in EU/USA/JPN/CAZ, 2040 elsewhere) or after leversEndY, whichever is first (endCoal).
+i04DecInvPlantSched(runCy,PGALL,YTIME)$((sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN")) and ord(YTIME) >= 17 and ord(YTIME) <= %endCoal% and (not %leversEndY% or ord(YTIME) <= 31 - 10$(EU28(runCy) or sameas(runCy,"USA") or sameas(runCy,"JPN") or sameas(runCy,"CAZ")))) = 0;
 $endIf.coalPhaseOut
 *---
 i04MxmShareChpElec(runCy,YTIME) = 0.2;

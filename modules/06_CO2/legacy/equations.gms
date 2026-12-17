@@ -58,9 +58,9 @@ Q06CaptCummCO2(allCy,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
 Q06CstCO2SeqCsts(allCy,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     VmCstCO2SeqCsts(allCy,YTIME)
         =E=
-*' CO2 storage subsidy (ccsStorageSubsidy in main.gms) from 2026 to 2030, the CCS target year (ord(YTIME) 17 to 21, or to the end of the run with subsidiesToEnd = 1): the state pays this fraction of the physical
+*' CO2 storage subsidy (ccsStorageSubsidy in main.gms) from 2026 to 2030, the CCS target year (ord(YTIME) 17 to 21; subsidiesToEnd and leversEndY move the end, see endSub30 in main.gms): the state pays this fraction of the physical
 *' transport and storage cost; the storage tax is not subsidised. The cost stays non-negative, as the cost shares need.
-   (1 - %ccsStorageSubsidy%$(ord(YTIME) >= 17 and (ord(YTIME) <= 21 or %subsidiesToEnd%))) *
+   (1 - %ccsStorageSubsidy%$(ord(YTIME) >= 17 and ord(YTIME) <= %endSub30%)) *
    (
    i06CO2SeqData("seq_min") +
    (i06CO2SeqData("seq_max") - i06CO2SeqData("seq_min")) / 2 *

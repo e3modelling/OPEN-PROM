@@ -60,7 +60,7 @@ Q04CostCapTech(allCy,PGALL,YTIME)$(time(YTIME) $runCy(allCy))..
 *' Compute the variable cost of each power plant technology for every region,
 *' By utilizing the gross cost, fuel prices, CO2 emission factors & capture, and plant efficiency.
 *' Captured biogenic CO2 (BECCS) earns the carbon price plus the carbon-removal payment cdrPayBECCS (main.gms, US$2015/tCO2)
-*' from 2026 to 2050, the bioenergy target year (ord(YTIME) 17 to 41, or to the end of the run with subsidiesToEnd = 1). The cost stays non-negative through the max(.,0) form below; Q04CO2CaptRate sees the same payment for ATHBMSCCS.
+*' from 2026 to 2050, the bioenergy target year (ord(YTIME) 17 to 41; subsidiesToEnd and leversEndY move the end, see endSub50 in main.gms). The cost stays non-negative through the max(.,0) form below; Q04CO2CaptRate sees the same payment for ATHBMSCCS.
 Q04CostVarTech(allCy,PGALL,YTIME)$(time(YTIME) $runCy(allCy))..
     V04CostVarTech(allCy,PGALL,YTIME)
         =E=
@@ -72,7 +72,7 @@ Q04CostVarTech(allCy,PGALL,YTIME)$(time(YTIME) $runCy(allCy))..
             VmPriceFuelSubsecCarVal(allCy,"PG",PGEF,YTIME) +
             V04CO2CaptRate(allCy,PGALL,YTIME) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 * (imCo2EmiFac(allCy,"PG",PGEF,YTIME) + 4.17$sameas("BMSWAS", PGEF)) +
             (1-V04CO2CaptRate(allCy,PGALL,YTIME)) * 1e-3 * imCo2EmiFac(allCy,"PG",PGEF,YTIME) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) -
-            V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * (sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(ord(YTIME) >= 17 and (ord(YTIME) <= 41 or %subsidiesToEnd%)))
+            V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * (sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(ord(YTIME) >= 17 and ord(YTIME) <= %endSub50%))
           ) * smTWhToMtoe / imPlantEffByType(allCy,PGALL,"effELC",YTIME)
         ) +
         SQRT(SQR(
@@ -83,7 +83,7 @@ Q04CostVarTech(allCy,PGALL,YTIME)$(time(YTIME) $runCy(allCy))..
               VmPriceFuelSubsecCarVal(allCy,"PG",PGEF,YTIME) +
               V04CO2CaptRate(allCy,PGALL,YTIME) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 * (imCo2EmiFac(allCy,"PG",PGEF,YTIME) + 4.17$sameas("BMSWAS", PGEF)) +
               (1-V04CO2CaptRate(allCy,PGALL,YTIME)) * 1e-3 * imCo2EmiFac(allCy,"PG",PGEF,YTIME) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) -
-              V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * (sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(ord(YTIME) >= 17 and (ord(YTIME) <= 41 or %subsidiesToEnd%)))
+              V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * (sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(ord(YTIME) >= 17 and ord(YTIME) <= %endSub50%))
             ) * smTWhToMtoe / imPlantEffByType(allCy,PGALL,"effELC",YTIME)
           )
         ))
@@ -104,10 +104,10 @@ Q04CostHourProdInvDec(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
       (2 * (V04CostCapTech(allCy,PGALL,YTIME) + V04CostVarTech(allCy,PGALL,YTIME)) - i04FIT(allCy,PGALL,YTIME))))
     ) / 2
 *' Offshore wind generation-cost subsidy (costSubWindOff in main.gms) from 2026 to 2030, the renewables target year
-*' (ord(YTIME) 17 to 21, or to the end of the run with subsidiesToEnd = 1): the state pays this fraction of the full
+*' (ord(YTIME) 17 to 21; subsidiesToEnd and leversEndY move the end, see endSub30 in main.gms): the state pays this fraction of the full
 *' cost (capital, fixed O&M and variable) of offshore wind, like a contract for difference. It lowers the cost that drives
 *' investment and the scrapping of other plants, not the electricity price paid by consumers.
-    * (1 - %costSubWindOff%$(sameas(PGALL,"PGAWNO") and ord(YTIME) >= 17 and (ord(YTIME) <= 21 or %subsidiesToEnd%)));
+    * (1 - %costSubWindOff%$(sameas(PGALL,"PGAWNO") and ord(YTIME) >= 17 and ord(YTIME) <= %endSub30%));
 
 *' The equation computes the endogenous scrapping index for power generation plants  during the specified year .
 *' The index is calculated as the variable cost of technology excluding power plants flagged as not subject to scrapping 
@@ -293,9 +293,9 @@ Q04CO2CaptRate(allCy,PGALL,YTIME)$(TIME(YTIME) $(runCy(allCy)))..
     (1 + 
       EXP(20 * (
         ([VmCstCO2SeqCsts(allCy,YTIME) /
-        (sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(sameas(PGALL,"ATHBMSCCS") and ord(YTIME) >= 17 and (ord(YTIME) <= 41 or %subsidiesToEnd%)) + 1)] + 2 -
+        (sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(sameas(PGALL,"ATHBMSCCS") and ord(YTIME) >= 17 and ord(YTIME) <= %endSub50%) + 1)] + 2 -
         [SQRT(SQR([VmCstCO2SeqCsts(allCy,YTIME) /
-        (sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(sameas(PGALL,"ATHBMSCCS") and ord(YTIME) >= 17 and (ord(YTIME) <= 41 or %subsidiesToEnd%)) + 1)] - 2))])/2
+        (sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME)) + %cdrPayBECCS%$(sameas(PGALL,"ATHBMSCCS") and ord(YTIME) >= 17 and ord(YTIME) <= %endSub50%) + 1)] - 2))])/2
         -1.1)
       )
     );
@@ -323,6 +323,7 @@ Q04CCSRetroFit(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy))$(NOCCS(PGALL)))..
 *' year, where T is the phase-out year: 2030 (ord(YTIME) = 21 for the 2010 start) in regions made up only of EU or OECD members
 *' (EU28, USA, JPN, CAZ) and 2040 (ord(YTIME) = 31) elsewhere, including mixed regions. This takes the remaining fleet down
 *' linearly to zero in year T and keeps it there. Retrofits to CCS are still possible until then.
+*' With leversEndY in main.gms it ends after the region's phase-out year (2030 in EU/USA/JPN/CAZ, 2040 elsewhere) or after leversEndY, whichever is first (endCoal).
 Q04ScrpRate(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V04ScrpRate(allCy,PGALL,YTIME)
         =E=
@@ -331,7 +332,7 @@ Q04ScrpRate(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V04CCSRetroFit(allCy,PGALL,YTIME)
 $ifThen.coalPhaseOut %coalPhaseOut% == on
     * (1 - (1 / max(1, 31 - 10$(EU28(allCy) or sameas(allCy,"USA") or sameas(allCy,"JPN") or sameas(allCy,"CAZ")) - ord(YTIME) + 1))
-           $((sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN")) and ord(YTIME) >= 17))
+           $((sameas(PGALL,"ATHCOAL") or sameas(PGALL,"ATHLGN")) and ord(YTIME) >= 17 and ord(YTIME) <= %endCoal% and (not %leversEndY% or ord(YTIME) <= 31 - 10$(EU28(allCy) or sameas(allCy,"USA") or sameas(allCy,"JPN") or sameas(allCy,"CAZ")))))
 $endIf.coalPhaseOut
     ;
 

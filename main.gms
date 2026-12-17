@@ -283,6 +283,20 @@ $if not set elecTechCostSubBldg $setglobal elecTechCostSubBldg 0
 *' *** No lever changes end-use energy prices directly (no price cuts or consumer subsidies on electricity, hydrogen or
 *' *** biofuels). The one exception is bioPriceCut, kept only for the "what it would take" bioenergy runs (off by default).
 $if not set subsidiesToEnd $setglobal subsidiesToEnd 0
+*' *** leversEndY: temporary policies. Every lever ends after its target year and the model goes back to the default,
+*' *** NPi, for that lever: bans and the coal phase-out are lifted, CO2 costs, subsidies, mandates, bioPriceCut and the
+*' *** methane pledge stop. The fossil retirement levers keep their 2026-2030 window. 0 = off (bans and CO2 costs permanent,
+*' *** subsidies as above).
+*' ***   leversEndY = a year (e.g. 2030): every lever in the run ends after that year, the run's target year. Subsidies
+*' ***   then run to that year whatever their own window (e.g. vehicle subsidies to 2035 in an electrification run).
+*' ***   leversEndY = 1: each lever ends after the target year it serves, for the combined runs: the bans after 2035
+*' ***   (electrification); CO2 costs, the 2030 subsidies and the methane pledge after 2030; hydrogen, bioenergy and
+*' ***   aviation levers after 2050.
+*' ***   With either setting the coal phase-out ends after the region's own phase-out year (2030 in EU/USA/JPN/CAZ,
+*' ***   2040 elsewhere) or after leversEndY, whichever comes first. Coal can then be built again (data maturity factors
+*' ***   and the decided pipeline apply again) and the remaining coal stock retires as usual.
+*' *** The model solves one year at a time, so results up to the target year are the same as with 0.
+$if not set leversEndY $setglobal leversEndY 0
 *' *** The CO2 costs below are added to the fuel price like the carbon price.
 *' *** Transport (module 01 and 08):
 *' *** evSubsidyPC: purchase subsidy for battery-electric and fuel-cell cars (TELC, TH2F), kUS$2015 per car. It is annualised
@@ -385,6 +399,38 @@ $ifE %capexSubWindOn%>=1 $abort "capexSubWindOn must be a fraction in [0, 1); ze
 $ifE %costSubWindOff%<0 $abort "costSubWindOff must be a fraction in [0, 1); zero disables it."
 $ifE %costSubWindOff%>=1 $abort "costSubWindOff must be a fraction in [0, 1); zero disables it."
 $ifE (%subsidiesToEnd%<>0)and(%subsidiesToEnd%<>1) $abort "subsidiesToEnd must be 0 (subsidies end at their target year) or 1 (to the end of the run)."
+$ifE (%leversEndY%<>0)and(%leversEndY%<>1)and((%leversEndY%<2026)or(%leversEndY%>2100)) $abort "leversEndY must be 0 (off), 1 (each lever ends after its own target year) or a year from 2026."
+$ifE (%leversEndY%<>0)and(%subsidiesToEnd%<>0) $abort "leversEndY and subsidiesToEnd cannot both be set."
+*' Last year of each lever family as ord(YTIME) (2030 = 21, 2035 = 26, 2050 = 41; 999 = no end), from subsidiesToEnd and
+*' leversEndY. The module conditions use these; nobody sets them directly.
+$setglobal endSub30 21
+$setglobal endSub50 41
+$setglobal endBioPriceCut 41
+$setglobal endBan 999
+$setglobal endCoal 999
+$setglobal endCO2cost 999
+$setglobal endMandate 999
+$setglobal endMethane 999
+$ifThenE.subEnd %subsidiesToEnd%<>0
+$setglobal endSub30 999
+$setglobal endSub50 999
+$endIf.subEnd
+$ifThenE.leversOwn (%leversEndY%>0)and(%leversEndY%<2)
+$setglobal endBan 26
+$setglobal endCO2cost 21
+$setglobal endMandate 41
+$setglobal endMethane 21
+$endIf.leversOwn
+$ifThenE.leversYear %leversEndY%>1
+$evalGlobal endSub30 %leversEndY%-2009
+$evalGlobal endSub50 %leversEndY%-2009
+$evalGlobal endBioPriceCut %leversEndY%-2009
+$evalGlobal endBan %leversEndY%-2009
+$evalGlobal endCoal %leversEndY%-2009
+$evalGlobal endCO2cost %leversEndY%-2009
+$evalGlobal endMandate %leversEndY%-2009
+$evalGlobal endMethane %leversEndY%-2009
+$endIf.leversYear
 $ifE %capexSubBECCS%<0 $abort "capexSubBECCS must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubBECCS%>=1 $abort "capexSubBECCS must be a fraction in [0, 1); zero disables it."
 $ifE %cdrPayBECCS%<0 $abort "cdrPayBECCS must be non-negative (US$2015/tCO2); zero disables it."

@@ -126,7 +126,8 @@ Q02VarCostTech(allCy,DSBS,ITECH,YTIME)$(TIME(YTIME)$(INDDOM(DSBS) or NENSE(DSBS)
         (
           sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME))
 *' Heavy-industry climate policy cost (costHeavyInd in main.gms, US$/tCO2) on IS, NF, CH, BM, PP, OE from 2026, paid only on uncaptured CO2
-          + %costHeavyInd%$((sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE")) and ord(YTIME) >= 17)
+*' The end year moves with leversEndY in main.gms (endCO2cost; no end by default).
+          + %costHeavyInd%$((sameas(DSBS,"IS") or sameas(DSBS,"NF") or sameas(DSBS,"CH") or sameas(DSBS,"BM") or sameas(DSBS,"PP") or sameas(DSBS,"OE")) and ord(YTIME) >= 17 and ord(YTIME) <= %endCO2cost%)
         )
       )
     ) +

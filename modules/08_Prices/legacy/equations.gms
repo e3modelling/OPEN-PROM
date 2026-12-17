@@ -100,10 +100,11 @@ Q08PriceFinal(allCy,DSBS,EFS,YTIME)$(TIME(YTIME) and runCy(allCy) and SECtoEF(DS
 *' price, from 2026 to 2050, the bioenergy target year (ord(YTIME) 17 to 41). The unsubsidised price (lagged price + last
 *' year's subsidy, so ord 18 to 42) follows its usual path, so consumers pay every later increase in full, including the
 *' biomass sustainability tax.
-    (VmPriceFinal(allCy,DSBS,EFS,YTIME-1) + %bioPriceCut% * imFuelPrice(allCy,DSBS,EFS,"%fBaseY%")$(TRANSE(DSBS) and BIOFUELS(EFS) and ord(YTIME) >= 18 and ord(YTIME) <= 42)) *
+*' leversEndY in main.gms can end it earlier (endBioPriceCut; 41 = 2050 by default).
+    (VmPriceFinal(allCy,DSBS,EFS,YTIME-1) + %bioPriceCut% * imFuelPrice(allCy,DSBS,EFS,"%fBaseY%")$(TRANSE(DSBS) and BIOFUELS(EFS) and ord(YTIME) >= 18 and ord(YTIME) <= %endBioPriceCut% + 1)) *
     (VmCostAvgProd(allCy,EFS,YTIME) / VmCostAvgProd(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) *
     (1 + ((V08PricePrimary(allCy,EFS,YTIME) / V08PricePrimary(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) - 1)$PRIM_PRICES(EFS))
-    - %bioPriceCut% * imFuelPrice(allCy,DSBS,EFS,"%fBaseY%")$(TRANSE(DSBS) and BIOFUELS(EFS) and ord(YTIME) >= 17 and ord(YTIME) <= 41);
+    - %bioPriceCut% * imFuelPrice(allCy,DSBS,EFS,"%fBaseY%")$(TRANSE(DSBS) and BIOFUELS(EFS) and ord(YTIME) >= 17 and ord(YTIME) <= %endBioPriceCut%);
 
 Q08PriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME)$(SECtoEF(SBS,EFS) $(not sameas("CRO",EFS))
    $(not sameas("BMSWAS",EFS)) $TIME(YTIME)
@@ -116,7 +117,7 @@ Q08PriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME)$(SECtoEF(SBS,EFS) $(not sameas("CR
 *' where the biofuel blend share responds to price (Q01ShareBlend). In industry and buildings liquid biofuels only enter
 *' fossil technologies at fixed base-year blend shares (i02ShareBlend), so a cut there would only make those fossil
 *' technologies cheaper; solid biomass is subsidised in Q08PriceBmswas instead.
-    (VmPriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME-1) + %bioPriceCut% * imFuelPrice(allCy,SBS,EFS,"%fBaseY%")$(TRANS1(SBS) and BIOFUELS(EFS) and ord(YTIME) >= 18 and ord(YTIME) <= 42)) *
+    (VmPriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME-1) + %bioPriceCut% * imFuelPrice(allCy,SBS,EFS,"%fBaseY%")$(TRANS1(SBS) and BIOFUELS(EFS) and ord(YTIME) >= 18 and ord(YTIME) <= %endBioPriceCut% + 1)) *
     (1 + (VmCostPowGenAvgLng(allCy,YTIME-1) / VmCostPowGenAvgLng(allCy,YTIME-2) - 1)$sameas("ELC",EFS)) *
     (1 + ((VmCostAvgProdH2(allCy,YTIME-1) / VmCostAvgProdH2(allCy,YTIME-2)) ** 0.7 - 1)$sameas("H2F",EFS)) *
     (1 + (VmCostAvgProdSte(allCy,YTIME-1) / VmCostAvgProdSte(allCy,YTIME-2) - 1)$sameas("STE",EFS)) *
@@ -125,7 +126,7 @@ Q08PriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME)$(SECtoEF(SBS,EFS) $(not sameas("CR
     (1 + ((VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME) / VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME-1)) ** i08PriceTransElast(EFS,"CRO") - 1)$SECtoEFPROD("LQD",EFS)) *
     (1 + ((VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME) / VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME-1)) ** i08PriceTransElast(EFS,"CRO") - 1)$(sameas("HCL",EFS) or sameas("LGN",EFS))) +
     VmPriceCarbon(allCy,SBS,EFS,YTIME) - VmPriceCarbon(allCy,SBS,EFS,YTIME-1)
-    - %bioPriceCut% * imFuelPrice(allCy,SBS,EFS,"%fBaseY%")$(TRANS1(SBS) and BIOFUELS(EFS) and ord(YTIME) >= 17 and ord(YTIME) <= 41);
+    - %bioPriceCut% * imFuelPrice(allCy,SBS,EFS,"%fBaseY%")$(TRANS1(SBS) and BIOFUELS(EFS) and ord(YTIME) >= 17 and ord(YTIME) <= %endBioPriceCut%);
 
 * Select the land-use backend price, then apply the global sustainability tax once.
 Q08PriceBmswas(allCy,SBS,YTIME)$(
@@ -137,6 +138,7 @@ Q08PriceBmswas(allCy,SBS,YTIME)$(
 *' market price but the sustainability tax in full, so the 150 EJ reference keeps limiting biomass use. Supply sectors
 *' (power, heat, H2) pay the full price, so the liquid-biofuel price index (V08BmswasPriceFactor, from the PG price) is
 *' not cut twice.
+*' leversEndY in main.gms can end it earlier (endBioPriceCut; 41 = 2050 by default).
   (
 $IFTHEN.bmswasBackend %bmswasPriceMode% == softlink
     iPricesMagpie(allCy,SBS,YTIME)
@@ -163,7 +165,7 @@ $ENDIF.bmswasEmulatorBackend
 $ELSE.bmswasBackend
     VmPriceFuelSubsecCarVal(allCy,SBS,"BMSWAS",YTIME-1) - i08BmswasPriceAdder(YTIME-1)
 $ENDIF.bmswasBackend
-  ) * (1 - %bioPriceCut%$(DSBS(SBS) and ord(YTIME) >= 17 and ord(YTIME) <= 41)) +
+  ) * (1 - %bioPriceCut%$(DSBS(SBS) and ord(YTIME) >= 17 and ord(YTIME) <= %endBioPriceCut%)) +
   i08BmswasPriceAdder(YTIME);
 
 Q08PriceFuelSepCarbonWght(allCy,DSBS,EF,YTIME)$(SECtoEF(DSBS,EF) $TIME(YTIME) $runCy(allCy))..
@@ -180,11 +182,14 @@ Q08PriceCarbon(allCy,SBS,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     1e-3 * (
       VmCarVal(allCy,"TRADE",YTIME)$(INDSE1(SBS) or ((DOMSE1(SBS) or TRANS1(SBS) or BUN(SBS) or sameas("AG",SBS)) and ord(YTIME) > 17))
 *' Light-industry climate policy cost (costLightInd in main.gms, US$/tCO2) on FD, EN, TX, OI from 2026
-      + %costLightInd%$((sameas(SBS,"FD") or sameas(SBS,"EN") or sameas(SBS,"TX") or sameas(SBS,"OI")) and ord(YTIME) >= 17)
+*' The end year moves with leversEndY in main.gms (endCO2cost; no end by default).
+      + %costLightInd%$((sameas(SBS,"FD") or sameas(SBS,"EN") or sameas(SBS,"TX") or sameas(SBS,"OI")) and ord(YTIME) >= 17 and ord(YTIME) <= %endCO2cost%)
 *' Road-transport climate policy cost (costTransp in main.gms, US$/tCO2) on PC, PB, GU from 2026
-      + %costTransp%$((sameas(SBS,"PC") or sameas(SBS,"PB") or sameas(SBS,"GU")) and ord(YTIME) >= 17)
+*' The end year moves with leversEndY in main.gms (endCO2cost; no end by default).
+      + %costTransp%$((sameas(SBS,"PC") or sameas(SBS,"PB") or sameas(SBS,"GU")) and ord(YTIME) >= 17 and ord(YTIME) <= %endCO2cost%)
 *' Buildings climate policy cost (costBldg in main.gms, US$/tCO2) on HOU, SE from 2026
-      + %costBldg%$((sameas(SBS,"HOU") or sameas(SBS,"SE")) and ord(YTIME) >= 17)
+*' The end year moves with leversEndY in main.gms (endCO2cost; no end by default).
+      + %costBldg%$((sameas(SBS,"HOU") or sameas(SBS,"SE")) and ord(YTIME) >= 17 and ord(YTIME) <= %endCO2cost%)
     ) * imFactorEmissEnergyCO2(allCy,SBS,EFS);
 
 *' The equation calculates the average fuel price per subsector. These average prices are used to further compute electricity prices in industry

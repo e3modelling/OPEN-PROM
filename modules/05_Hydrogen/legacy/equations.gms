@@ -71,7 +71,7 @@ Q05DemGapH2(allCy,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
 *' and variable costs (e.g., operational expenses). The costs are typically differentiated by hydrogen production 
 *' technologies such as electrolysis, steam methane reforming (SMR), or coal gasification.
 *' The dedicated solar plants (wes) pay the full, unsubsidised capex: the power-sector solar capex subsidy
-*' (capexSubSolar in main.gms) lowers V04CapexFixCostPG from 2026 to 2030 (ord(YTIME) 17 to 21, or to the end of the run with subsidiesToEnd = 1), so in those years its
+*' (capexSubSolar in main.gms) lowers V04CapexFixCostPG from 2026 to 2030 (ord(YTIME) 17 to 21; subsidiesToEnd and leversEndY move the end, see endSub30 in main.gms), so in those years its
 *' capex part (V04CapexFixCostPG minus fixed O&M) is scaled back up by 1/(1 - subsidy) here. The offshore wind plants
 *' (wew) have no capex subsidy to undo (offshore wind support, costSubWindOff, acts only on the investment decision in module 04).
 Q05CostProdH2Tech(allCy,H2TECH,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
@@ -85,13 +85,13 @@ Q05CostProdH2Tech(allCy,H2TECH,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
         i05CostCapH2Prod(allCy,H2TECH,YTIME) +
         i05CostFOMH2Prod(allCy,H2TECH,YTIME)
       ) +
-      (V04CapexFixCostPG(allCy,"PGSOL",YTIME) + ((V04CapexFixCostPG(allCy,"PGSOL",YTIME) - i04FixOandMCost(allCy,"PGSOL",YTIME)) * %capexSubSolar% / (1 - %capexSubSolar%))$(ord(YTIME) >= 17 and (ord(YTIME) <= 21 or %subsidiesToEnd%)))$sameas(H2TECH,"wes") + 
+      (V04CapexFixCostPG(allCy,"PGSOL",YTIME) + ((V04CapexFixCostPG(allCy,"PGSOL",YTIME) - i04FixOandMCost(allCy,"PGSOL",YTIME)) * %capexSubSolar% / (1 - %capexSubSolar%))$(ord(YTIME) >= 17 and ord(YTIME) <= %endSub30%))$sameas(H2TECH,"wes") + 
       V04CapexFixCostPG(allCy,"PGAWNO",YTIME)$sameas(H2TECH,"wew")
     ) /
     (i05AvailH2Prod(allCy,H2TECH,YTIME) * smGwToTwhPerYear(YTIME) * smTWhToMtoe) +
     V05CostVarProdH2Tech(allCy,H2TECH,YTIME)
 $ifThenE.h2ProdCredit %h2ProdCredit%>0
-*' Green hydrogen production credit from 2026 to 2050, the hydrogen target year (ord(YTIME) 17 to 41, or to the end of the run with subsidiesToEnd = 1; h2ProdCredit in
+*' Green hydrogen production credit from 2026 to 2050, the hydrogen target year (ord(YTIME) 17 to 41; subsidiesToEnd and leversEndY move the end, see endSub50 in main.gms; h2ProdCredit in
 *' main.gms, US$2015/kg H2; 348.9 kg H2 per toe at 120 MJ/kg LHV), for electrolysis with solar or wind power
 *' (H2TECHREN: wes, wew). Grid electrolysis (weg) and the fossil and biomass routes get none. The credit c is capped
 *' at 80% of the production cost C above: min(c, 0.8*C) = (c + 0.8*C - |c - 0.8*C|) / 2, with |x| = sqrt(sqr(x)).
@@ -104,7 +104,7 @@ $ifThenE.h2ProdCredit %h2ProdCredit%>0
             imDisc(allCy,"H2P",YTIME) * exp(imDisc(allCy,"H2P",YTIME) * i05ProdLftH2(H2TECH,YTIME)) /
             (exp(imDisc(allCy,"H2P",YTIME) * i05ProdLftH2(H2TECH,YTIME))-1) *
             (i05CostCapH2Prod(allCy,H2TECH,YTIME) + i05CostFOMH2Prod(allCy,H2TECH,YTIME)) +
-            (V04CapexFixCostPG(allCy,"PGSOL",YTIME) + ((V04CapexFixCostPG(allCy,"PGSOL",YTIME) - i04FixOandMCost(allCy,"PGSOL",YTIME)) * %capexSubSolar% / (1 - %capexSubSolar%))$(ord(YTIME) >= 17 and (ord(YTIME) <= 21 or %subsidiesToEnd%)))$sameas(H2TECH,"wes") +
+            (V04CapexFixCostPG(allCy,"PGSOL",YTIME) + ((V04CapexFixCostPG(allCy,"PGSOL",YTIME) - i04FixOandMCost(allCy,"PGSOL",YTIME)) * %capexSubSolar% / (1 - %capexSubSolar%))$(ord(YTIME) >= 17 and ord(YTIME) <= %endSub30%))$sameas(H2TECH,"wes") +
             V04CapexFixCostPG(allCy,"PGAWNO",YTIME)$sameas(H2TECH,"wew")
           ) / (i05AvailH2Prod(allCy,H2TECH,YTIME) * smGwToTwhPerYear(YTIME) * smTWhToMtoe) +
           V05CostVarProdH2Tech(allCy,H2TECH,YTIME)
@@ -116,13 +116,13 @@ $ifThenE.h2ProdCredit %h2ProdCredit%>0
               imDisc(allCy,"H2P",YTIME) * exp(imDisc(allCy,"H2P",YTIME) * i05ProdLftH2(H2TECH,YTIME)) /
               (exp(imDisc(allCy,"H2P",YTIME) * i05ProdLftH2(H2TECH,YTIME))-1) *
               (i05CostCapH2Prod(allCy,H2TECH,YTIME) + i05CostFOMH2Prod(allCy,H2TECH,YTIME)) +
-              (V04CapexFixCostPG(allCy,"PGSOL",YTIME) + ((V04CapexFixCostPG(allCy,"PGSOL",YTIME) - i04FixOandMCost(allCy,"PGSOL",YTIME)) * %capexSubSolar% / (1 - %capexSubSolar%))$(ord(YTIME) >= 17 and (ord(YTIME) <= 21 or %subsidiesToEnd%)))$sameas(H2TECH,"wes") +
+              (V04CapexFixCostPG(allCy,"PGSOL",YTIME) + ((V04CapexFixCostPG(allCy,"PGSOL",YTIME) - i04FixOandMCost(allCy,"PGSOL",YTIME)) * %capexSubSolar% / (1 - %capexSubSolar%))$(ord(YTIME) >= 17 and ord(YTIME) <= %endSub30%))$sameas(H2TECH,"wes") +
               V04CapexFixCostPG(allCy,"PGAWNO",YTIME)$sameas(H2TECH,"wew")
             ) / (i05AvailH2Prod(allCy,H2TECH,YTIME) * smGwToTwhPerYear(YTIME) * smTWhToMtoe) +
             V05CostVarProdH2Tech(allCy,H2TECH,YTIME)
           )
         ))
-      )$(H2TECHREN(H2TECH) and ord(YTIME) >= 17 and (ord(YTIME) <= 41 or %subsidiesToEnd%)) / 2
+      )$(H2TECHREN(H2TECH) and ord(YTIME) >= 17 and ord(YTIME) <= %endSub50%) / 2
 $endIf.h2ProdCredit
     ;
 

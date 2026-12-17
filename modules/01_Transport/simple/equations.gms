@@ -159,21 +159,21 @@ Q01CostTranspPerMeanConsSize(allCy,TRANSE,TTECH,YTIME)$(TIME(YTIME)$runCy(allCy)
         =E=
       0 *V01CapCostAnnualized(allCy,TRANSE,TTECH,YTIME) +
 *' Zero-emission bus and truck running-cost support (zevOpexSupport in main.gms) from 2026 to 2030, the vehicles target
-*' year (ord(YTIME) 17 to 21, or to the end of the run with subsidiesToEnd = 1): fraction of O&M + fuel cost.
-      (1 - %zevOpexSupport%$((sameas(TRANSE,"PB") or sameas(TRANSE,"GU")) and (sameas(TTECH,"TELC") or sameas(TTECH,"TH2F")) and ord(YTIME) >= 17 and (ord(YTIME) <= 21 or %subsidiesToEnd%))) *
+*' year (ord(YTIME) 17 to 21; subsidiesToEnd and leversEndY move the end, see endSub30 in main.gms): fraction of O&M + fuel cost.
+      (1 - %zevOpexSupport%$((sameas(TRANSE,"PB") or sameas(TRANSE,"GU")) and (sameas(TTECH,"TELC") or sameas(TTECH,"TH2F")) and ord(YTIME) >= 17 and ord(YTIME) <= %endSub30%)) *
       (
         imFixOMCostTech(allCy,TRANSE,TTECH,YTIME) +
         V01CostFuel(allCy,TRANSE,TTECH,YTIME)
       )
 $ifThenE.evSubsidy %evSubsidyPC%>0
 *' Purchase subsidy for electric and fuel-cell cars (evSubsidyPC in main.gms, kUS$2015 per car) from 2026 to 2030, the
-*' vehicles target year (ord(YTIME) 17 to 21, or to the end of the run with subsidiesToEnd = 1),
+*' vehicles target year (ord(YTIME) 17 to 21; subsidiesToEnd and leversEndY move the end, see endSub30 in main.gms),
 *' annualised with the car discount rate and lifetime as in Q01CapCostAnnualized.
       - (
           imDisc(allCy,TRANSE,YTIME) * exp(imDisc(allCy,TRANSE,YTIME) * VmLft(allCy,TRANSE,TTECH,YTIME)) /
           (exp(imDisc(allCy,TRANSE,YTIME) * VmLft(allCy,TRANSE,TTECH,YTIME)) - 1) *
           %evSubsidyPC% * imCGI(allCy,YTIME)
-        )$(sameas(TRANSE,"PC") and (sameas(TTECH,"TELC") or sameas(TTECH,"TH2F")) and ord(YTIME) >= 17 and (ord(YTIME) <= 21 or %subsidiesToEnd%))
+        )$(sameas(TRANSE,"PC") and (sameas(TTECH,"TELC") or sameas(TTECH,"TH2F")) and ord(YTIME) >= 17 and ord(YTIME) <= %endSub30%)
 $endIf.evSubsidy
       ;
 
@@ -330,16 +330,17 @@ $ifThenE.blendMandate (%safMandate%>0)or(%roadBioMandate%>0)
 *' Where the price-driven bio share L is below M, the biofuel gets max(0, M - L) more and its fossil pair the same amount
 *' less, so the two shares still sum to 1. Each blend has only the fossil fuel and its bio pair, so the fossil L is 1 - L(bio).
 *' The blended price enters the vehicle fuel cost (Q01CostFuel), so consumers pay the mandate's extra cost.
+*' The end year moves with leversEndY in main.gms (endMandate; no end by default).
     + (
         ((%safMandate%$(sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) + %roadBioMandate%$ROAD(TRANSE)) *
-          min(1, max(0, (ord(YTIME) - 16) / (41 - 16))) -
+          min(1, max(0, (ord(YTIME) - 16) / (41 - 16)))$(ord(YTIME) <= %endMandate%) -
          i01calibweibul(allCy,TRANSE,EFS,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS,YTIME-1) + 1e-6) ** (-2) /
          SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
            i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2))
         ) +
         sqrt(sqr(
           (%safMandate%$(sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) + %roadBioMandate%$ROAD(TRANSE)) *
-            min(1, max(0, (ord(YTIME) - 16) / (41 - 16))) -
+            min(1, max(0, (ord(YTIME) - 16) / (41 - 16)))$(ord(YTIME) <= %endMandate%) -
           i01calibweibul(allCy,TRANSE,EFS,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS,YTIME-1) + 1e-6) ** (-2) /
           SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
             i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2))
@@ -351,14 +352,14 @@ $ifThenE.blendMandate (%safMandate%>0)or(%roadBioMandate%>0)
          SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
            i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2)) -
          1 + (%safMandate%$(sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) + %roadBioMandate%$ROAD(TRANSE)) *
-          min(1, max(0, (ord(YTIME) - 16) / (41 - 16)))
+          min(1, max(0, (ord(YTIME) - 16) / (41 - 16)))$(ord(YTIME) <= %endMandate%)
         ) +
         sqrt(sqr(
           i01calibweibul(allCy,TRANSE,EFS,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS,YTIME-1) + 1e-6) ** (-2) /
           SUM(EFS2$(BLENDMAP(EFS,EFS2) or BLENDMAP2(EFS,EFS2)),
             i01calibweibul(allCy,TRANSE,EFS2,YTIME) * (VmPriceFinal(allCy,TRANSE,EFS2,YTIME-1) + VmPriceCarbon(allCy,TRANSE,EFS2,YTIME-1) + 1e-6) ** (-2)) -
           1 + (%safMandate%$(sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) + %roadBioMandate%$ROAD(TRANSE)) *
-            min(1, max(0, (ord(YTIME) - 16) / (41 - 16)))
+            min(1, max(0, (ord(YTIME) - 16) / (41 - 16)))$(ord(YTIME) <= %endMandate%)
         ))
       )$(((%safMandate% > 0) and (sameas(TRANSE,"PA") or sameas(TRANSE,"BAV")) and sameas(EFS,"KRS")) or
          ((%roadBioMandate% > 0) and ROAD(TRANSE) and (sameas(EFS,"GSL") or sameas(EFS,"GDO")))) / 2
