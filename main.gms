@@ -274,11 +274,15 @@ $if not set elecTechCostSubBldg $setglobal elecTechCostSubBldg 0
 *' *** capexSubWindOn, costSubWindOff), CCS (capexSubIndCCS, ccsStorageSubsidy), electric heating in buildings
 *' *** (elecTechCostSubBldg) and vehicles (evSubsidyPC, zevOpexSupport); 2050 for hydrogen (capexSubElectrolyser, h2ProdCredit) and
 *' *** bioenergy (capexSubBiomass, capexSubBECCS, cdrPayBECCS).
+*' *** subsidiesToEnd = 1 keeps every one of these subsidies from 2026 to the end of the run instead. Ending a subsidy in
+*' *** every region in the same year causes drops: the CO2 storage subsidy is a running cost, so CCS capture fell sharply
+*' *** in 2031. The model solves one year at a time, so results up to the target year do not change. 0 = end at the target year.
 *' *** CO2 costs stay constant to the end of the horizon. The fossil retirement levers act only to 2030.
 *' *** The biofuel and biomethane mandates rise linearly to their 2050 value and then stay there (a lower bound).
 *' *** Bans and the coal phase-out are permanent from their start year.
 *' *** No lever changes end-use energy prices directly (no price cuts or consumer subsidies on electricity, hydrogen or
 *' *** biofuels). The one exception is bioPriceCut, kept only for the "what it would take" bioenergy runs (off by default).
+$if not set subsidiesToEnd $setglobal subsidiesToEnd 0
 *' *** The CO2 costs below are added to the fuel price like the carbon price.
 *' *** Transport (module 01 and 08):
 *' *** evSubsidyPC: purchase subsidy for battery-electric and fuel-cell cars (TELC, TH2F), kUS$2015 per car. It is annualised
@@ -380,6 +384,7 @@ $ifE %capexSubWindOn%<0 $abort "capexSubWindOn must be a fraction in [0, 1); zer
 $ifE %capexSubWindOn%>=1 $abort "capexSubWindOn must be a fraction in [0, 1); zero disables it."
 $ifE %costSubWindOff%<0 $abort "costSubWindOff must be a fraction in [0, 1); zero disables it."
 $ifE %costSubWindOff%>=1 $abort "costSubWindOff must be a fraction in [0, 1); zero disables it."
+$ifE (%subsidiesToEnd%<>0)and(%subsidiesToEnd%<>1) $abort "subsidiesToEnd must be 0 (subsidies end at their target year) or 1 (to the end of the run)."
 $ifE %capexSubBECCS%<0 $abort "capexSubBECCS must be a fraction in [0, 1); zero disables it."
 $ifE %capexSubBECCS%>=1 $abort "capexSubBECCS must be a fraction in [0, 1); zero disables it."
 $ifE %cdrPayBECCS%<0 $abort "cdrPayBECCS must be non-negative (US$2015/tCO2); zero disables it."
