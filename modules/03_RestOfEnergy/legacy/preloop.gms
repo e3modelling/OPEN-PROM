@@ -93,3 +93,4 @@ V03IronSteelSector.FX(runCy,EFS,YTIME)$DATAY(YTIME) =
 * Iron and Steel Data
 parameter p03ISFinal(allCy,EFS,YTIME);
 execute_load 'C:\Users\rcd_mb107\CODING\OPEN-PROM\blablaIS.gdx', p03ISFinal= V03IronSteelSector.L;
+

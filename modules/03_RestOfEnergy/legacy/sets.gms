@@ -43,7 +43,12 @@ IS_TRANSFtoIS_TRANSF_TECH(IS_TRANSF,IS_TRANSF_TECH)
 COKEOVS.COKEOV
 BLASTFUR.BF
 /
+;
+alias(IS_TRANSF_TECH2,IS_TRANSF_TECH);
 
+*---
+*LINKS with Industrial Models
+sets
 ISITOM2025(allCy) /
 AUT
 BEL
@@ -67,6 +72,51 @@ SVK
 SVN
 SWE
 /
-;
 
-alias(IS_TRANSF_TECH2,IS_TRANSF_TECH);
+ISFORECAST2025(allCy) /
+AUT
+BEL
+BGR
+CYP
+CZE
+DEU
+DNK
+ESP
+EST
+FIN
+FRA
+GBR
+GRC
+HRV
+HUN
+IRL
+ITA
+LTU
+LUX
+LVA
+NLD
+POL
+PRT
+ROU
+SVK
+SVN
+SWE
+/
+
+ISIND2025(allCy)
+/
+/
+;
+parameter p03LinkITOM;
+parameter p03LinkFORECAST;
+parameter p03LinkIND;
+p03LinkITOM = 0;
+p03LinkFORECAST = 1;
+p03LinkIND = max(p03LinkITOM,p03LinkFORECAST);
+loop allCy do
+    if ((p03LinkITOM=1) and ISITOM2025(allCy)) then 
+        ISIND2025(allCy) = yes;
+    elseIf ((p03LinkFORECAST=1) and ISFORECAST2025(allCy)) then
+        ISIND2025(allCy) = yes;
+    endif;
+endloop;

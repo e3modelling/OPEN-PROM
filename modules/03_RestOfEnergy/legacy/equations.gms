@@ -112,7 +112,7 @@ Q03Transfers(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
 Q03ConsGrssInl(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V03ConsGrssInl(allCy,EFS,YTIME)
         =E=
-    SUM(DSBS$(not (sameas(DSBS,"IS") and ISITOM2025(allCy) and p03LinkITOM = 1)),(1-i03RatioITOM2025(allCy,DSBS,EFS,YTIME)$(p03LinkITOM = 1)) * VmFinalEnergy(allCy,DSBS,EFS,YTIME)) +
+    SUM(DSBS$(not (sameas(DSBS,"IS") and ISIND2025(allCy) and p03LinkIND = 1)),(1-i03RatioIND2025(allCy,DSBS,EFS,YTIME)$(p03LinkIND = 1)) * VmFinalEnergy(allCy,DSBS,EFS,YTIME)) +
     SUM(SSBS,
       VmConsFiEneSec(allCy,SSBS,EFS,YTIME) +
       V03InpTotTransf(allCy,SSBS,EFS,YTIME)
@@ -120,11 +120,11 @@ Q03ConsGrssInl(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     SUM(IS_TRANSF,
       V03ISTransfInEF(allCy,IS_TRANSF,EFS,YTIME) +
       V03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)
-    )$(p03LinkITOM = 0 or (not ISITOM2025(allCy)))  +
+    )$(p03LinkIND = 0 or (not ISIND2025(allCy)))  +
     VmLossesDistr(allCy,EFS,YTIME) - 
     V03Transfers(allCy,EFS,YTIME) + 
-    ((1-i03RatioITOM2025(allCy,"IS",EFS,YTIME)) * p03ISFinal(allCy,EFS,YTIME) +
-    i03FinalEnergyITOM(allCy,"IS",EFS,YTIME))$(ISITOM2025(allCy) and p03LinkITOM = 1); 
+    ((1-i03RatioIND2025(allCy,"IS",EFS,YTIME)) * p03ISFinal(allCy,EFS,YTIME) +
+    i03FinalEnergyIND(allCy,"IS",EFS,YTIME))$(ISIND2025(allCy) and p03LinkIND = 1); 
 
 Q03IronSteelSector(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V03IronSteelSector(allCy,EFS,YTIME)
@@ -227,12 +227,12 @@ Q03FinalEnergy(allCy,DSBS,EFS,YTIME)$(TIME(YTIME)$runCy(allCy)$SECtoEF(DSBS,EFS)
     VmFinalEnergy(allCy,DSBS,EFS,YTIME)
         =E= 
     SUM(TRANSE$sameas(TRANSE,DSBS),V01ConsFuelTransport(allCy,TRANSE,EFS,YTIME)) +
-    SUM((INDDOM,IND_SERVS)$(sameas(INDDOM,DSBS) and INDDOMtoSERVS(INDDOM,IND_SERVS)),V02ConsFuel(allCy,INDDOM,IND_SERVS,EFS,YTIME))$(not (sameas(DSBS,"IS") and ISITOM2025(allCy) and p03LinkITOM = 1)) +
+    SUM((INDDOM,IND_SERVS)$(sameas(INDDOM,DSBS) and INDDOMtoSERVS(INDDOM,IND_SERVS)),V02ConsFuel(allCy,INDDOM,IND_SERVS,EFS,YTIME))$(not (sameas(DSBS,"IS") and ISIND2025(allCy) and p03LinkIND = 1)) +
     SUM(AGRI_MODES,V12ConsFuel(allCy,AGRI_MODES,EFS,YTIME))$sameas("AG",DSBS) +
     sum(DACTECH$TECHtoEF(DACTECH,EFS),VmConsFuelTechCDRProd(allCy,DACTECH,EFS,YTIME))$sameas(DSBS,"DAC") +
     VmConsFuelTechCDRProd(allCy,"TEW",EFS,YTIME)$sameas(DSBS,"EW")
-    + ((1-i03RatioITOM2025(allCy,"IS",EFS,YTIME)) * p03ISFinal(allCy,EFS,YTIME) +
-    i03FinalEnergyITOM(allCy,"IS",EFS,YTIME))$(sameas(DSBS,"IS") and ISITOM2025(allCy) and p03LinkITOM = 1);   
+    + ((1-i03RatioIND2025(allCy,"IS",EFS,YTIME)) * p03ISFinal(allCy,EFS,YTIME) +
+    i03FinalEnergyIND(allCy,"IS",EFS,YTIME))$(sameas(DSBS,"IS") and ISIND2025(allCy) and p03LinkIND = 1);   
 
 * ====================== Supplementary transformation sectors (IS) =============================
 

@@ -16,7 +16,7 @@ i03RateImpGrossInlCons(allCy,EFS,YTIME)            "Rate of Imports in Gross inl
 i03ratioTransfInputIS_TRANSF(allCy,IS_TRANSF,EFS,YTIME)
 i03ratioOwnEnergyIS_TRANSF(allCy,IS_TRANSF,EFS,YTIME)
 p03ISFinal(allCy,EFS,YTIME)
-p03LinkITOM;
+;
 
 Equations
 *' *** REST OF ENERGY BALANCE SECTORS EQUATIONS

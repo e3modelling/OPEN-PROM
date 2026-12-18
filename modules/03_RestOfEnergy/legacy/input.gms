@@ -133,7 +133,6 @@ i03ratioOwnEnergyIS_TRANSF(runCy,IS_TRANSF,EFS,YTIME)$DATAY(YTIME) =
 i03ratioOwnEnergyIS_TRANSF("FRA","COKEOVS",EFS,"%fBaseY%") = i03ratioOwnEnergyIS_TRANSF("FRA","COKEOVS",EFS,"2017");
 
 * LINKS with INDUSTRIAL MODELS
-p03LinkITOM = 0;
 
 table i03FinalEnergyITOM(allCy,DSBS,EFS,YTIME)	      "Final Energy from ITOM (Mtoe)"	
 $ondelim
@@ -146,7 +145,13 @@ $ondelim
 $include"./iFinalEnergyForecast.csv"
 $offdelim
 ;
-
+table i03FinalEnergyIND(allCy,DSBS,EFS,YTIME);
+if (p03LinkITOM = 1) then
+  i03FinalEnergyIND(allCy,DSBS,EFS,YTIME) = i03FinalEnergyITOM(allCy,DSBS,EFS,YTIME);
+elseif (p03LinkFORECAST = 1) then
+  i03FinalEnergyIND(allCy,DSBS,EFS,YTIME) = i03FinalEnergyFORECAST(allCy,DSBS,EFS,YTIME);
+endif;
+  
 table i03RatioITOM2025(allCy,DSBS,EFS,YTIME);
 i03RatioITOM2025(allCy,DSBS,EFS,YTIME) = 0;
 table i03RatioITOM(allCy,DSBS,EFS,YTIME)	      "Ratio for each sector and energy form (ITOM)"	
@@ -166,8 +171,28 @@ $offdelim
 ;
 i03RatioFORECAST2025(allCy,DSBS,EFS,YTIME)$(ord(YTIME)>15) = min(1,i03RatioFORECAST(allCy,DSBS,EFS,"2025"));
 
-table i03ITOMCO2IS(allCy,DSBS,YTIME)           "Marginal abatement cost curve (MACC) data for non-CO₂ emission sources"
+table i03RatioIND2025(allCy,DSBS,EFS,YTIME);
+if (p03LinkITOM = 1) then
+  i03RatioIND2025(allCy,DSBS,EFS,YTIME) = i03RatioITOM2025(allCy,DSBS,EFS,YTIME);
+elseif (p03LinkFORECAST = 1) then
+  i03RatioIND2025(allCy,DSBS,EFS,YTIME) = i03RatioFORECAST2025(allCy,DSBS,EFS,YTIME);
+endif;
+
+
+table i03ITOMCO2IS(allCy,DSBS,YTIME)           ""
 $ondelim
 $include"./iCO2EmissionsITOMIS.csv"
 $offdelim
 ;
+
+table i03FORECASTCO2IS(allCy,DSBS,YTIME)           ""
+$ondelim
+$include"./iCO2EmissionsFORECASTEnergyDemand.csv"
+$offdelim
+;
+table i03INDCO2IS(allCy,DSBS,YTIME);
+if (p03LinkITOM = 1) then
+  i03INDCO2IS(allCy,DSBS,YTIME) = i03ITOMCO2IS(allCy,DSBS,YTIME);
+elseif (p03LinkFORECAST = 1) then
+  i03INDCO2IS(allCy,DSBS,YTIME) = i03FORECASTCO2IS(allCy,DSBS,YTIME);
+endif;
