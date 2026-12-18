@@ -84,7 +84,7 @@ Q02GapCapacity(allCy,INDDOM,IND_SERVS,YTIME)$(TIME(YTIME)$runCy(allCy)$INDDOMtoS
         (1-V02ScrpRate(allCy,INDDOM,IND_SERVS,INDITECH,YTIME))
       )
     ))
-  ) / 2 + 1e-6;
+  ) / 2 + 1e-3;
 
 Q02CostCapital(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(TIME(YTIME) and INDDOMtoSERVS(INDDOM,IND_SERVS) and SERVStoTECH(IND_SERVS,INDITECH) and runCy(allCy))..
   V02CostCapital(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)

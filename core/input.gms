@@ -112,6 +112,8 @@ COG 2
 COKE 5
 /;
 *---
+imCo2EmiFac(runCy,SBS,EF,YTIME) = iCo2EmiFacAllSbs(EF);
+*---
 iPriceMaterial(allCy,"SCRAP",YTIME) = 0.333;
 iPriceMaterial(allCy,"IRONORE",YTIME) = 0.141;
 *---
@@ -184,8 +186,8 @@ imFuelPrice(runCy,"ICT",EFS,YTIME)$SECtoEF("ICT",EFS) = imFuelPrice(runCy,"SE",E
 imFuelPrice(runCy,"IS","BGAS",YTIME) = 3 * imFuelPrice(runCy,"IS","NGS",YTIME);
 imFuelPrice(runCy,"IS","HCL",YTIME) = 2 * imFuelPrice(runCy,"IS","HCL",YTIME);
 imFuelPrice(runCy,"IS","LGN",YTIME) = 2 * imFuelPrice(runCy,"IS","LGN",YTIME);
-imFuelPrice("CZE","IS","HCL",YTIME) = 3 * imFuelPrice("CZE","IS","HCL",YTIME);
-imFuelPrice("CZE","IS","LGN",YTIME) = 3 * imFuelPrice("CZE","IS","LGN",YTIME);
+imFuelPrice("CZE",DSBS,"HCL",YTIME) = 2 * imFuelPrice("CZE",DSBS,"HCL",YTIME);
+imFuelPrice("CZE",DSBS,"LGN",YTIME) = 2 * imFuelPrice("CZE",DSBS,"LGN",YTIME);
 imFuelPrice(runCy,"IS","H2F",YTIME) = 1.5;
 imFuelPrice(runCy,SBS,"BFG",YTIME)$(not sameas("IS",SBS)) = 0.9 * imFuelPrice(runCy,SBS,'HCL',YTIME);
 imFuelPrice(runCy,SBS,"COG",YTIME) = 0.6;
