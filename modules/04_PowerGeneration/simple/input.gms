@@ -40,6 +40,7 @@ $ondelim
 $include"./iDataTechLftPlaType.csv"
 $offdelim
 ;
+i04DataTechLftPlaType("PGH2F", "LFT") = 20;
 *---
 table i04GrossCapCosSubRen(allCy,PGALL,YTIME)      "Gross Capital Cost per Plant Type with subsidy for renewables (kUS$2015/KW)"
 $ondelim
@@ -139,7 +140,6 @@ JPN.PGSOL.YTIME 0.06
 $$offtext
 *---
 i04TechLftPlaType(runCy,PGALL) = i04DataTechLftPlaType(PGALL, "LFT");
-i04TechLftPlaType(runCy,"PGH2F") = 20;
 *---
 i04GrossCapCosSubRen(runCy,PGALL,YTIME) = i04GrossCapCosSubRen(runCy,PGALL,YTIME)/1000;
 *---
@@ -157,3 +157,14 @@ i04ShareFuels(runCy,PGALL,PGEF)$PGALLTOEF(PGALL,PGEF) =
 (
   1 / CARD(PGALL)
 )$(not SUM(PGEF2$PGALLTOEF(PGALL,PGEF2),i03InpTotTransfProcess(runCy,"PG",PGEF2,"%fBaseY%")));
+*---
+i04LftParams(PGALL,"b") = 8;
+i04LftParams(PGALL,"eta") = i04DataTechLftPlaType(PGALL, "LFT") / (-log(1-0.7)) ** (1 / i04LftParams(PGALL,"b"));
+*---
+i04ScrpRateLft(PGALL,VINTAGES,YTIME)$(YTIME.val > vintage_mid_time(VINTAGES) + 1 and not DATAY(YTIME)) = 
+1 - 
+( 
+  EXP(-((YTIME.val - vintage_mid_time(VINTAGES)) / i04LftParams(PGALL,"eta")) ** i04LftParams(PGALL,"b")) / 
+  EXP(-((YTIME.val - vintage_mid_time(VINTAGES) - 1) / i04LftParams(PGALL,"eta")) ** i04LftParams(PGALL,"b"))
+)$(EXP(-((YTIME.val - vintage_mid_time(VINTAGES) - 1) / i04LftParams(PGALL,"eta")) ** i04LftParams(PGALL,"b")) > 1e-3)
+;

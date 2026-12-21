@@ -153,7 +153,6 @@ time(ytime)     Model time horizon used in equation definitions   /%fStartY%*%fE
 datay(ytime)    Historical years before the start year of the model /%fStartHorizon%*%fBaseY%/
 hour            "Segments of hours in a year (250,1250,...,8250)" /h0*h8/
 
-
 posElast / a /
 negElast / b1, b2, c, b3, b4, c1, c2, c3, c4, c5 /
 
@@ -166,11 +165,6 @@ modal
 largest
 /
 
-eSet         Electricity consumers used for average electricity price calculations /i,r,c,t/
-iSet(eSet)   Industrial consumer /i/
-rSet(eSet)   Residential consumer /r/
-cSet(eSet)   Commercial consumer /c/
-tSet(eSet)   Transport consumer /t/
 ***       Auxiliary Counters        *
 
 rCon         counter for the number of consumers              /0,1*19/
@@ -180,7 +174,7 @@ rc                                                            /1*3/
 rcc                                                           /rcc1*rcc10/
 
 SSPSCEN "SSP Scenarios" /SSP1,SSP2,SSP3,SSP4,SSP5/
-
+VINTAGES "V" /v1*v10/
 ***       Sectoral Structure        *
 
 ALLSBS   All sectors
@@ -1155,14 +1149,6 @@ TRANSUSE         "Usage (average) data concerning capacity and load factor"
 /
 CAP              "Capacity in tn/vehicle or passengers/vehicle"
 LF               "Load factor"
-/
-
-TOCTSET          "Total Transformation Output and Total District Heating Output"
-/
-TOCT_ELC         "Electricity Total Transformation Output in Mtoe"
-TOCT_STE         "Steam Total Transformation Output in Mtoe"
-TONUC_ELC        "Electricity production from nuclear plants in Mtoe"
-TODH_STE         "Steam produced from District Heating Plants in Mtoe"
 /
 
 

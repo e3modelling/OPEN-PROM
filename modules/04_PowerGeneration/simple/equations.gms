@@ -37,7 +37,7 @@ Q04CapexFixCostPG(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     ( 
       imDisc(allCy,"PG",YTIME) * exp(imDisc(allCy,"PG",YTIME) * i04TechLftPlaType(allCy,PGALL))
       / (exp(imDisc(allCy,"PG",YTIME) * i04TechLftPlaType(allCy,PGALL)) -1)
-    ) * i04GrossCapCosSubRen(allCy,PGALL,YTIME) * 1000 * imCGI(allCy,YTIME) 
+    ) * i04GrossCapCosSubRen(allCy,PGALL,YTIME) * 1000 * imCGI(allCy,YTIME)
     * 
     (
 $ifthen.curves "%Curves%" == "LearningCurves" 
@@ -109,20 +109,7 @@ Q04CostHourProdInvDec(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
 Q04IndxEndogScrap(allCy,PGALL,YTIME)$(TIME(YTIME) $(not PGSCRN(PGALL)) $runCy(allCy))..
     V04IndxEndogScrap(allCy,PGALL,YTIME)
         =E=
-    1 - V04CostVarTech(allCy,PGALL,YTIME-1)**(-2) /
-    (
-      V04CostVarTech(allCy,PGALL,YTIME-1)**(-2) +
-      i04ScaleEndogScrap(allCy,PGALL,YTIME) *
-      sum(PGALL2$(not sameas(PGALL,PGALL2)),
-        (
-          i04AvailRate(allCy,PGALL2,YTIME) / i04AvailRate(allCy,PGALL,YTIME) * 
-          V04CostHourProdInvDec(allCy,PGALL2,YTIME-1) 
-        ) ** (-2)
-        !!+
-        !!(1-i04AvailRate(allCy,PGALL2,YTIME) / i04AvailRate(allCy,PGALL,YTIME)) *
-        !!V04CostVarTech(allCy,PGALL2,YTIME)
-      )
-    );
+    0;
 
 *' The equation calculates the total electricity generation capacity excluding Combined Heat and Power plants for a specified year .
 *' It is derived by subtracting the sum of the capacities of CHP plants multiplied by a factor of 0.85 (assuming an efficiency of 85%) from the
@@ -168,16 +155,6 @@ Q04ShareMixWndSol(allCy,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
         =E=
     sum(PGALL$PGRENSW(PGALL), VmCapElec(allCy,PGALL,YTIME)) /
     sum(PGALL, VmCapElec(allCy,PGALL,YTIME));
- 
-*' The equation calculates a temporary variable which is used to facilitate scaling in the Weibull equation. The scaling is influenced by three main factors:
-*' Maturity Factor for Planned Available Capacity : This factor represents the material-specific influence on the planned available capacity for a power
-*' plant. It accounts for the capacity planning aspect of the power generation technology.
-*' Renewable Technologies Maturity Multiplier: This multiplier reflects the maturity level of renewable technologies. It adjusts the scaling based on how
-*' mature and established the renewable technology is, with a higher maturity leading to a larger multiplier.
-*' Hourly Production Costs : The summation involves the hourly production costs of the technology raised to the power of -6. This suggests that higher
-*' production costs contribute less to the overall scaling, emphasizing the importance of cost efficiency in the scaling process.
-*' The result is a combined measure that takes into account material factors, technology maturity, and cost efficiency in the context of the Weibull
-*' equation, providing a comprehensive basis for scaling considerations.
 
 *' The equation calculates the variable  representing the power plant share in new equipment for a specific power plant  in a given country 
 *' and time period . The calculation depends on whether the power plant has carbon capture and storage technology .
@@ -189,11 +166,9 @@ Q04SharePowPlaNewEq(allCy,PGALL,YTIME)$(TIME(YTIME)$runCy(allCy)) ..
     V04SharePowPlaNewEq(allCy,PGALL,YTIME)
         =E=
     i04MatFacPlaAvailCap(allCy,PGALL,YTIME) *
-    !!V04ShareSatPG(allCy,PGALL,YTIME-1) *
     V04CostHourProdInvDec(allCy,PGALL,YTIME-1) ** (-2) /
     SUM(PGALL2,
       i04MatFacPlaAvailCap(allCy,PGALL2,YTIME) *
-      !!V04ShareSatPG(allCy,PGALL2,YTIME-1) *
       V04CostHourProdInvDec(allCy,PGALL2,YTIME-1) ** (-2)
     );
 
@@ -206,11 +181,6 @@ Q04CapElec(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     VmCapElec(allCy,PGALL,YTIME-1) * (1 - V04ScrpRate(allCy,PGALL,YTIME)) +
     V04NewCapElec(allCy,PGALL,YTIME) -
     i04PlantDecomSched(allCy,PGALL,YTIME) * i04AvailRate(allCy,PGALL,YTIME);
-
-Q04CapElecNominal(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
-    V04CapElecNominal(allCy,PGALL,YTIME)
-        =E=
-    VmCapElec(allCy,PGALL,YTIME) / i04AvailRate(allCy,PGALL,YTIME);
          
 Q04NewCapElec(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V04NewCapElec(allCy,PGALL,YTIME)
@@ -219,16 +189,7 @@ Q04NewCapElec(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     i04DecInvPlantSched(allCy,PGALL,YTIME) * i04AvailRate(allCy,PGALL,YTIME) +
     SUM(PGALL2$CCS_NOCCS(PGALL,PGALL2),
       (1 - V04CCSRetroFit(allCy,PGALL2,YTIME)) * VmCapElec(allCy,PGALL2,YTIME-1)
-    );
-
-*' This equation calculates the variable representing the newly added electricity generation capacity for a specific renewable power plant 
-*' in a given country and time period. The calculation involves subtracting the planned electricity generation capacity in the current time period
-*' from the planned capacity in the previous time period. The purpose of this equation is to quantify the increase in electricity generation capacity for renewable
-*' power plants on a yearly basis.
-Q04NetNewCapElec(allCy,PGALL,YTIME)$(PGREN(PGALL)$TIME(YTIME)$runCy(allCy))..
-    V04NetNewCapElec(allCy,PGALL,YTIME) 
-        =E=
-    VmCapElec(allCy,PGALL,YTIME) - VmCapElec(allCy,PGALL,YTIME-1);                       
+    );                      
 
 *' This equation calculates the electricity production from power generation plants for a specific country ,
 *' power generation plant type , and time period . The electricity production is determined based on the overall electricity
@@ -250,12 +211,6 @@ Q04ShareTechPG(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
         =E=
     VmCapElec(allCy,PGALL,YTIME) /
     sum(PGALL2, VmCapElec(allCy,PGALL2,YTIME));
-
-*'Sigmoid function used as a saturation mechanism for electricity mixture penetration of RES technologies.
-Q04ShareSatPG(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy))$(PGREN(PGALL)))..
-    V04ShareSatPG(allCy,PGALL,YTIME)
-        =E=
-    2 / (1+exp(9*V04ShareTechPG(allCy,PGALL,YTIME)));
 
 *' This equation computes the long-term average power generation cost. It involves summing the long-term average power generation costs for different power generation
 *' plants and energy forms, considering the specific characteristics and costs associated with each. The result is the average power generation cost per unit of
@@ -296,19 +251,12 @@ Q04CO2CaptRate(allCy,PGALL,YTIME)$(TIME(YTIME) $(runCy(allCy)))..
 Q04CCSRetroFit(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy))$(NOCCS(PGALL)))..
     V04CCSRetroFit(allCy,PGALL,YTIME)
         =E=
-    V04CostVarTech(allCy,PGALL,YTIME-1)** (-2) /
-    (
-      V04CostVarTech(allCy,PGALL,YTIME-1)** (-2) +
-      0.002 *
-      SUM(PGALL2$CCS_NOCCS(PGALL2,PGALL),
-        (
-          V04CostCapTech(allCy,PGALL2,YTIME-1) +
-          !! - i04AvailRate(allCy,PGALL,YTIME) / i04AvailRate(allCy,PGALL2,YTIME) *
-          !!V04CostCapTech(allCy,PGALL,YTIME-1) +
-          V04CostVarTech(allCy,PGALL2,YTIME-1)
-        ) ** (-2)
-      )
-    );
+    0;
+
+Q04ScrpRateLft(allCy,PGALL,VINTAGES,YTIME)$(TIME(YTIME)$runCy(allCy)$(YTIME.val > vintage_mid_time(VINTAGES)))..
+    V04ScrpRateLft(allCy,PGALL,VINTAGES,YTIME)
+      =E=
+    0;
 
 Q04ScrpRate(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V04ScrpRate(allCy,PGALL,YTIME)
@@ -316,61 +264,87 @@ Q04ScrpRate(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     1 - (1 - 1 / i04TechLftPlaType(allCy,PGALL)) * 
     (1 - V04IndxEndogScrap(allCy,PGALL,YTIME)) *
     V04CCSRetroFit(allCy,PGALL,YTIME);
-
-
-$ontext
-*' The equation computes the electricity production cost per Combined Heat and Power plant for a specific demand sector within a given subsector.
-*' The cost is determined based on various factors, including the discount rate, technical lifetime of CHP plants, capital cost (EUR/kW), fixed O&M cost (EUR/kW), availability rate,
-*' variable cost(EUR/MWh), and fuel-related costs. The equation provides a comprehensive assessment of the overall expenses associated with electricity production from CHP
-*' plants, considering both the fixed and variable components, as well as factors such as carbon prices and CO2 emission factors.
-*' The resulting variable represents the electricity production cost per CHP plant and demand sector, expressed in Euro per kilowatt-hour (Euro/KWh).
-Q09CostElecProdCHP(allCy,DSBS,TCHP,YTIME)$(TIME(YTIME) $INDDOM(DSBS) $runCy(allCy))..
-    V09CostElecProdCHP(allCy,DSBS,TCHP,YTIME)
+    
+Q04Capacity(allCy,PGALL,VINTAGES,YTIME)$(TIME(YTIME)$runCy(allCy))..
+    V04Capacity(allCy,PGALL,VINTAGES,YTIME)
         =E=
-    ( 
-      imDisc(allCy,"PG",YTIME) * 
-      exp(imDisc(allCy,"PG",YTIME) * i02LifChpPla(allCy,DSBS,TCHP)) /
-      (exp(imDisc(allCy,"PG",YTIME) * i02LifChpPla(allCy,DSBS,TCHP)) -1) *
-      i02InvCostChp(allCy,DSBS,TCHP,YTIME) * imCGI(allCy,YTIME) + 
-      i02FixOMCostPerChp(allCy,DSBS,TCHP,YTIME)
-    ) /
-    (i02AvailRateChp(allCy,DSBS,TCHP) * (smGwToTwhPerYear(YTIME)) * 1000) +
-    i02VarCostChp(allCy,DSBS,TCHP,YTIME) / 1000
-
-
-!! FIXME
-    sum(PGEF$CHPtoEF(TCHP,PGEF),
-      (
-        VmPriceFuelSubsecCarVal(allCy,"PG",PGEF,YTIME) +
-        1e-3 * imCo2EmiFac(allCy,"PG",PGEF,YTIME) *
-        sum(NAP$NAPtoALLSBS(NAP,"PG"),VmCarVal(allCy,NAP,YTIME))
-      ) * smTWhToMtoe /
-      (i02BoiEffChp(allCy,CHP,YTIME) * (VmPriceElecInd(allCy,CHP,YTIME)) + 1e-4)
-    )  
-
-;
-*' The equation calculates the average electricity production cost per Combined Heat and Power plant .
-*' It involves a summation over demand subsectors . The average electricity production cost is determined by considering the electricity
-*' production cost per CHP plant for each demand subsector. The result is expressed in Euro per kilowatt-hour (Euro/KWh).
-Q09CostElcAvgProdCHP(allCy,TCHP,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
-    VmCostElcAvgProdCHP(allCy,TCHP,YTIME)
-      =E=
-    (
-      sum(INDDOM, 
-        VmConsFuel(allCy,INDDOM,"STE",YTIME-1) /
-        SUM(INDDOM2,VmConsFuel(allCy,INDDOM2,"STE",YTIME-1)) *
-        V02CostElecProdCHP(allCy,INDDOM,TCHP,YTIME)
-      )
-    )$SUM(INDDOM2,VmConsFuel.L(allCy,INDDOM2,"STE",YTIME-1))+0$(NOT SUM(INDDOM2,VmConsFuel.L(allCy,INDDOM2,"STE",YTIME-1)));
-$offtext
-
-Q04Capacity(allCy,PGALL,YTIME)$(TIME(YTIME)$runCy(allCy))..
-    V04Capacity(allCy,PGALL,YTIME)
-          =E=
-    V04Capacity(allCy,PGALL,YTIME-1) * (1 - V04ScrpRate(allCy,PGALL,YTIME)) +
+    V04Capacity(allCy,PGALL,VINTAGES,YTIME-1) * (1 - i04ScrpRateLft(PGALL,VINTAGES,YTIME)) +
     SUM(PGALL2$CCS_NOCCS(PGALL,PGALL2),
       V04CCSRetroFit(allCy,PGALL2,YTIME) * 
-      V04Capacity(allCy,PGALL2,YTIME-1)
+      V04Capacity(allCy,PGALL2,VINTAGES,YTIME-1)
+    ) + 
+    (
+      V04SharePowPlaNewEq(allCy,PGALL,YTIME) * V04GapGenCapPowerDiff(allCy,YTIME) / (i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME))
+    )$(ord(VINTAGES) = floor((ord(YTIME)-2)/10 + 2));
+  
+Q04Production(allCy,PGALL,YTIME)$(TIME(YTIME)$runCy(allCy))..
+    V04Production(allCy,PGALL,YTIME)
+      =E=
+    SUM(VINTAGES,
+      i04AvailRate(allCy,PGALL,YTIME) *
+      V04Capacity(allCy,PGALL,VINTAGES,YTIME) * 
+      smGwToTwhPerYear(YTIME)
+    );
+
+Q04GapCapacity(allCy,YTIME)$(TIME(YTIME)$runCy(allCy))..
+  V04GapCapacity(allCy,YTIME)
+    =E=
+  (
+    V04DemElecTot(allCy,YTIME) - 
+    SUM(TCHP,V04ProdElecEstCHP(allCy,TCHP,YTIME)) -
+    SUM((PGALL,VINTAGES),
+      V04Capacity(allCy,PGALL,VINTAGES,YTIME-1) * 
+      (1-i04ScrpRateLft(PGALL,VINTAGES,YTIME)) *
+      i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME) +
+      SUM(PGALL2$CCS_NOCCS(PGALL,PGALL2),
+        V04CCSRetroFit(allCy,PGALL2,YTIME) * 
+        V04Capacity(allCy,PGALL2,VINTAGES,YTIME-1)
+      ) *
+      i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME)
     ) +
-    V04SharePowPlaNewEq(allCy,PGALL,YTIME) * V04GapGenCapPowerDiff(allCy,YTIME) !!/ (CF_k_t * H)
-    ;
+    SQRT(SQR(
+      V04DemElecTot(allCy,YTIME) - 
+      SUM(TCHP,V04ProdElecEstCHP(allCy,TCHP,YTIME)) -
+      SUM((PGALL,VINTAGES),
+        V04Capacity(allCy,PGALL,VINTAGES,YTIME-1) * 
+        (1-i04ScrpRateLft(PGALL,VINTAGES,YTIME)) *
+        i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME) +
+        SUM(PGALL2$CCS_NOCCS(PGALL,PGALL2),
+          V04CCSRetroFit(allCy,PGALL2,YTIME) * 
+          V04Capacity(allCy,PGALL2,VINTAGES,YTIME-1)
+        ) *
+        i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME)
+      )
+    ))
+  ) / 2 + 1e-6;
+
+Q04CostVariable(allCy,PGALL,VINTAGES,YTIME)$(TIME(YTIME)$runCy(allCy)$(YTIME.val > vintage_lower_time(VINTAGES)))..
+  V04CostVariable(allCy,PGALL,VINTAGES,YTIME)
+    =E=
+  i04VarCost(PGALL,YTIME) / 1e3 + 
+  sum(PGEF$PGALLtoEF(PGALL,PGEF), 
+    i04ShareFuels(allCy,PGALL,PGEF) * 
+    (
+      VmPriceFuelSubsecCarVal(allCy,"PG",PGEF,YTIME) +
+      V04CO2CaptRate(allCy,PGALL,YTIME) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 * (imCo2EmiFac(allCy,"PG",PGEF,YTIME) + 4.17$sameas("BMSWAS", PGEF)) +
+      (1-V04CO2CaptRate(allCy,PGALL,YTIME)) * 1e-3 * imCo2EmiFac(allCy,"PG",PGEF,YTIME) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME))
+      !!-V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME))
+    ) * smTWhToMtoe / imPlantEffByType(allCy,PGALL,"effELC",YTIME)
+  );
+
+Q04CostCapital(allCy,PGALL,YTIME)$(TIME(YTIME)$runCy(allCy))..
+  V04CostCapital(allCy,PGALL,YTIME)
+    =E=
+  (
+    imDisc(allCy,"PG",YTIME) * exp(imDisc(allCy,"PG",YTIME) * i04TechLftPlaType(allCy,PGALL)) /
+    (exp(imDisc(allCy,"PG",YTIME) * i04TechLftPlaType(allCy,PGALL)) -1) *
+    i04GrossCapCosSubRen(allCy,PGALL,YTIME) * imCGI(allCy,YTIME) +
+    i04FixOandMCost(allCy,PGALL,YTIME) / 1000
+  ) /
+  (i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME));
+
+Q04CostTotal(allCy,PGALL,YTIME)$(TIME(YTIME)$runCy(allCy))..
+  V04CostTotal(allCy,PGALL,YTIME)
+    =E=
+  !!V04CostVariable(allCy,PGALL,YTIME) +
+  V04CostCapital(allCy,PGALL,YTIME);

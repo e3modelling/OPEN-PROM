@@ -7,11 +7,12 @@ i04DecInvPlantSched(allCy,PGALL,YTIME)             "Decided plant investment sch
 i04MxmShareChpElec(allCy,YTIME)	                   "Maximum share of CHP electricity in a country (1)"
 i04ShareFuels(allCy,PGALL,EFS)
 i04Util(allCy,PGALL,YTIME)                         "Utilisation rate of power plants"
+i04LftParams(PGALL,*)
+i04ScrpRateLft(PGALL,VINTAGES,YTIME)
 ;
 
 Equations
 *' *** Power Generation
-Q04CapElecNominal(allCy,PGALL,YTIME)	                   "Compute nominal electricity generation capacity"
 Q04ShareTechPG(allCy,PGALL,YTIME)                          "Share of all technologies in the electricity mixture"
 Q04CostHourProdInvDec(allCy,PGALL,YTIME)                    "Compute production cost used in investment decisions"
 Q04CostVarTech(allCy,PGALL,YTIME)	                       "Compute variable cost of technology" 	
@@ -19,10 +20,8 @@ Q04IndxEndogScrap(allCy,PGALL,YTIME)	                   "Compute endogenous scra
 Q04CapElecNonCHP(allCy,YTIME)	                           "Compute total electricity generation capacity excluding CHP plants"
 Q04GapGenCapPowerDiff(allCy,YTIME)	                       "Compute the gap in power generation capacity"		
 *q04PotRenMinAllow(allCy,PGRENEF,YTIME)	                   "Compute minimum allowed renewable potential" 
-Q04ShareSatPG(allCy,PGALL,YTIME)	                       "Saturation mechanism for electricity mixture penetration of RES technologies"		 	
 Q04SharePowPlaNewEq(allCy,PGALL,YTIME)	                   "Compute the power plant share in new equipment"	
 Q04NewCapElec(allCy,PGALL,YTIME)	                       "Compute the new capacity added every year"
-Q04NetNewCapElec(allCy,PGALL,YTIME)	                       "Compute the yearly difference in installed capacity"		
 *q04SecContrTotCHPProd(allCy,SBS,CHP,YTIME)                "Compute sector contribution to total CHP production"		
 *q04CostPowGenLonMin(allCy,PGALL,YTIME)	                   "Long-term minimum power generation cost"	
 *q04CostPowGenLongIntPri(allCy,PGALL,ESET,YTIME)           "Compute long term power generation cost of technologies including international Prices of main fuels"
@@ -41,12 +40,17 @@ Q04ScrpRate(allCy,PGALL,YTIME)
 Q04ProdElec(allCy,PGALL,YTIME)                             "Compute electricity production from power generation plants"
 Q04CostPowGenAvgLng(allCy,YTIME)	                   "Compute long term power generation cost"
 Q04CapElec(allCy,PGALL,YTIME)	                           "Compute electricity generation capacity"
-Q04Capacity(allCy,PGALL,YTIME)
+Q04Capacity(allCy,PGALL,VINTAGES,YTIME)
+Q04Production(allCy,PGALL,YTIME)
+Q04ScrpRateLft(allCy,PGALL,VINTAGES,YTIME)
+Q04GapCapacity(allCy,YTIME)
+Q04CostVariable(allCy,PGALL,VINTAGES,YTIME)
+Q04CostCapital(allCy,PGALL,YTIME)
+Q04CostTotal(allCy,PGALL,YTIME)
 ;
 
 Variables
 *' *** Power Generation Variables
-V04CapElecNominal(allCy,PGALL,YTIME)	                   "Nominal electricity generation plants capacity (GW)"
 V04ShareTechPG(allCy,PGALL,YTIME)                          "Share of all technologies in the electricity mixture"
 V04CostHourProdInvDec(allCy,PGALL,YTIME)                    "Production cost of technology (US$2015/KWh)"
 V04CostVarTech(allCy,PGALL,YTIME)	                       "Variable cost of technology (US$2015/KWh)"	
@@ -54,11 +58,9 @@ V04IndxEndogScrap(allCy,PGALL,YTIME)	                   "Index used for endogeno
 V04CapElecNonCHP(allCy,YTIME)	                           "Total electricity generation capacity excluding CHP (GW)"	
 V04GapGenCapPowerDiff(allCy,YTIME)	                       "Gap in total generation capacity to be filled by new equipment (GW)"		
 *v04PotRenMinAllow(allCy,PGRENEF,YTIME)	                   "Minimum allowed renewable potential (GW)"		
-V04ShareSatPG(allCy,PGALL,YTIME)	                           "Saturation for electricity mixture penetration of RES technologies"	
 V04SharePowPlaNewEq(allCy,PGALL,YTIME)	                   "Power plant share in new equipment (1)"			
 V04SortPlantDispatch(allCy,PGALL,YTIME)	                   "Power plants sorting according to variable cost to decide the plant dispatching (1)"
 V04NewCapElec(allCy,PGALL,YTIME)	                       "The new capacity added every year (GW)"	
-V04NetNewCapElec(allCy,PGALL,YTIME)	                       "Yearly difference in installed capacity (MW)"	
 *v04SecContrTotCHPProd(allCy,SBS,CHP,YTIME)                "Contribution of each sector in total CHP production (1)"	
 *v04CostPowGenLonMin(allCy,PGALL,YTIME)	                   "Long-term minimum power generation cost (US$2015/kWh)"		
 *v04CostPowGenLongIntPri(allCy,PGALL,ESET,YTIME)           "Long term power generation cost of technologies including international prices of main fuels (kUS$2015/toe)"
@@ -77,7 +79,13 @@ V04ScrpRate(allCy,PGALL,YTIME)
 VmProdElec(allCy,PGALL,YTIME)                              "Electricity production (TWh)"	
 VmCostPowGenAvgLng(allCy,YTIME)	                   "Long-term average power generation cost (US$2015/kWh)"
 VmCapElec(allCy,PGALL,YTIME)	                           "Electricity generation plants capacity (GW)"
-V04Capacity(allCy,PGALL,YTIME)                        "Electricity generation plants capacity (GW)"
+V04Capacity(allCy,PGALL,VINTAGES,YTIME)                        "Electricity generation plants capacity (GW)"
+V04Production(allCy,PGALL,YTIME)
+V04ScrpRateLft(allCy,PGALL,VINTAGES,YTIME)
+V04GapCapacity(allCy,YTIME)
+V04CostVariable(allCy,PGALL,VINTAGES,YTIME)
+V04CostCapital(allCy,PGALL,YTIME)
+V04CostTotal(allCy,PGALL,YTIME)
 ;
 
 Scalars

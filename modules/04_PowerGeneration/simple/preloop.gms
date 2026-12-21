@@ -42,9 +42,6 @@ V04CostVarTech.FX(runCy,PGALL,YTIME)$DATAY(YTIME) =
 *---
 V04CapexRESRate.L(runCy,PGALL,YTIME) = 1;
 *---
-V04NetNewCapElec.L(runCy,PGALL,YTIME) = 1;
-V04NetNewCapElec.FX(runCy,PGALL,YTIME)$DATAY(YTIME) = imInstCapPastNonCHP(runCy,PGALL,YTIME) - imInstCapPastNonCHP(runCy,PGALL,YTIME-1);
-*---
 V04CapexFixCostPG.FX(runCy,PGALL,YTIME)$DATAY(YTIME) = (imDisc(runCy,"PG",YTIME) * exp(imDisc(runCy,"PG",YTIME) * i04TechLftPlaType(runCy,PGALL))
           / (exp(imDisc(runCy,"PG",YTIME) * i04TechLftPlaType(runCy,PGALL)) -1))
           * i04GrossCapCosSubRen(runCY,PGALL,YTIME) * 1000
@@ -88,16 +85,9 @@ V04NewCapElec.LO(runCy,PGALL,YTIME) = 0;
 V04NewCapElec.L(runCy,PGALL,YTIME) = 1;
 V04NewCapElec.FX(runCy,PGALL,YTIME)$DATAY(YTIME) = 0;
 *---
-V04CapElecNominal.LO(runCy,PGALL,YTIME) = 0;
-V04CapElecNominal.FX(runCy,PGALL,YTIME)$DATAY(YTIME) = imInstCapPastNonCHP(runCy,PGALL,YTIME);
-*---
 V04ShareTechPG.LO(runCy,PGALL,YTIME) = 0;
 V04ShareTechPG.UP(runCy,PGALL,YTIME) = 1; 
 V04ShareTechPG.FX(runCy,PGALL,YTIME)$DATAY(YTIME) = imInstCapPastNonCHP(runCy,PGALL,YTIME) / sum(PGALL2, imInstCapPastNonCHP(runCy,PGALL2,YTIME));
-*---
-V04ShareSatPG.LO(runCy,PGALL,YTIME) = 0;
-V04ShareSatPG.L(runCy,PGALL,YTIME)$(not PGREN(PGALL)) = 1;
-V04ShareSatPG.FX(runCy,PGALL,YTIME)$(not PGREN(PGALL) or DATAY(YTIME)) = 1;
 *---
 V04IndxEndogScrap.LO(runCy,PGALL,YTIME) = 0;
 V04IndxEndogScrap.UP(runCy,PGALL,YTIME) = 1;
@@ -140,4 +130,8 @@ V04SharePowPlaNewEq.LO(runCy,PGALL,YTIME) = 0;
 V04SharePowPlaNewEq.UP(runCy,PGALL,YTIME) = 1;
 V04SharePowPlaNewEq.L(runCy,PGALL,YTIME)$AN(YTIME) = t04SharePowPlaNewEq(runCy,PGALL,YTIME);
 *---
-V04Capacity.LO(runCy,PGALL,YTIME) = 0;
+V04Capacity.LO(runCy,PGALL,VINTAGES,YTIME) = 0;
+V04Capacity.FX(runCy,PGALL,"v1",YTIME)$DATAY(YTIME) = 0.4 * imInstCapPastNonCHP(runCy,PGALL,YTIME);
+V04Capacity.FX(runCy,PGALL,"v2",YTIME)$DATAY(YTIME) = 0.6 * imInstCapPastNonCHP(runCy,PGALL,YTIME);
+*---
+V04GapCapacity.LO(allCy,YTIME) = 0;

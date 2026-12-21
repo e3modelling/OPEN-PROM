@@ -841,3 +841,5 @@ imFactorEmissProcessesCO2(allCy,SBS,EF,YTIME) = 0;
 *---
 imFactorEmissEnergyCO2(allCy,SBS,EF) = iCo2EmiFacAllSbs(EF);
 *---
+vintage_mid_time(VINTAGES) = 2005.5 + 10 * (ORD(VINTAGES)-1);
+vintage_lower_time(VINTAGES) = 2001 + 10 * (ORD(VINTAGES)-1);
