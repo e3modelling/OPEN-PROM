@@ -27,7 +27,7 @@ Q06CO2CaptureCCS(allCy,SBS,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy))$SECtoEF(SBS,EF
       )$sameas("H2P", SBS) +
       sum((INDDOM,IND_SERVS,INDITECH)$(sameas(INDDOM,SBS) and INDDOMtoSERVS(INDDOM,IND_SERVS) and SERVStoTECH(IND_SERVS,INDITECH)),
         i02SFC(allCy,INDDOM,IND_SERVS,INDITECH,EFS,"%fBaseY%") *
-        V02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME) *
+        V02Capacity(allCy,IND_SERVS,INDITECH,YTIME) *
         imCO2CaptRateIndustry(allCy,INDITECH,YTIME)
       )$INDSE1(SBS) +
       (

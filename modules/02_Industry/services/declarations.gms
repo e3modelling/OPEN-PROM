@@ -20,11 +20,11 @@ i02BlendNgas(allCy,EF,YTIME)
 Equations
 *' ***  INDUSTRY  - DOMESTIC - NON ENERGY USES - BUNKERS EQUATIONS
 Q02EnergyService(allCy,INDDOM,IND_SERVS,YTIME)
-Q02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
+Q02Capacity(allCy,IND_SERVS,INDITECH,YTIME)
 Q02GapCapacity(allCy,INDDOM,IND_SERVS,YTIME)
 Q02CostVariable(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
 Q02CostTotal(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
-Q02ScrpRate(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
+Q02ScrpRate(allCy,IND_SERVS,INDITECH,YTIME)
 Q02ShareTech(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
 Q02ConsFuel(allCy,INDDOM,IND_SERVS,EF,YTIME)
 Q02CostCapital(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
@@ -41,11 +41,11 @@ Q02ScaleDisp(allCy,IND_SERVS,YTIME)
 Variables
 *' ***  INDUSTRY  - DOMESTIC - NON ENERGY USES - BUNKERS VARIABLES
 V02EnergyService(allCy,INDDOM,IND_SERVS,YTIME)
-V02Capacity(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)         "Capacity of technologies in the industry sector (Million tonnes of steel for IS)"
+V02Capacity(allCy,IND_SERVS,INDITECH,YTIME)         "Capacity of technologies in the industry sector (Million tonnes of steel for IS)"
 V02GapCapacity(allCy,INDDOM,IND_SERVS,YTIME)
 V02CostVariable(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)     "Variable cost of technologies in the industry sector (k$/Million tonnes of steel for IS)"
 V02CostTotal(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)        "Total cost of technologies in the industry sector (k$/Million tonnes for IS)"
-V02ScrpRate(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
+V02ScrpRate(allCy,IND_SERVS,INDITECH,YTIME)
 V02ShareTech(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
 V02ConsFuel(allCy,INDDOM,IND_SERVS,EF,YTIME)               "Fuel consumption in the industry sector (Mtoe)"
 V02CostCapital(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)      "Capital cost of technologies in the industry sector (k$/Million tonnes for IS)"

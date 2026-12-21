@@ -109,7 +109,7 @@ Q04CostHourProdInvDec(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
 Q04IndxEndogScrap(allCy,PGALL,YTIME)$(TIME(YTIME) $(not PGSCRN(PGALL)) $runCy(allCy))..
     V04IndxEndogScrap(allCy,PGALL,YTIME)
         =E=
-    V04CostVarTech(allCy,PGALL,YTIME-1)**(-2) /
+    1 - V04CostVarTech(allCy,PGALL,YTIME-1)**(-2) /
     (
       V04CostVarTech(allCy,PGALL,YTIME-1)**(-2) +
       i04ScaleEndogScrap(allCy,PGALL,YTIME) *
@@ -314,7 +314,7 @@ Q04ScrpRate(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V04ScrpRate(allCy,PGALL,YTIME)
         =E=
     1 - (1 - 1 / i04TechLftPlaType(allCy,PGALL)) * 
-    V04IndxEndogScrap(allCy,PGALL,YTIME) *
+    (1 - V04IndxEndogScrap(allCy,PGALL,YTIME)) *
     V04CCSRetroFit(allCy,PGALL,YTIME);
 
 
@@ -363,3 +363,14 @@ Q09CostElcAvgProdCHP(allCy,TCHP,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
       )
     )$SUM(INDDOM2,VmConsFuel.L(allCy,INDDOM2,"STE",YTIME-1))+0$(NOT SUM(INDDOM2,VmConsFuel.L(allCy,INDDOM2,"STE",YTIME-1)));
 $offtext
+
+Q04Capacity(allCy,PGALL,YTIME)$(TIME(YTIME)$runCy(allCy))..
+    V04Capacity(allCy,PGALL,YTIME)
+          =E=
+    V04Capacity(allCy,PGALL,YTIME-1) * (1 - V04ScrpRate(allCy,PGALL,YTIME)) +
+    SUM(PGALL2$CCS_NOCCS(PGALL,PGALL2),
+      V04CCSRetroFit(allCy,PGALL2,YTIME) * 
+      V04Capacity(allCy,PGALL2,YTIME-1)
+    ) +
+    V04SharePowPlaNewEq(allCy,PGALL,YTIME) * V04GapGenCapPowerDiff(allCy,YTIME) !!/ (CF_k_t * H)
+    ;
