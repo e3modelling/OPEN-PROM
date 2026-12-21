@@ -28,3 +28,8 @@ modelstat.txt
 docs/_build/
 git_diff.txt
 scenarios.csv
+
+# Company root certificates for the climate Docker image (per user, not shared)
+docker/certs/*.crt
+docker/certs/*.pem
+docker/certs/*.cer
