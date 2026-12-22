@@ -54,6 +54,8 @@ $ENDIF.calibCheck
     ) = 0)
     "ERROR: iElastA.csv contains no nonzero activity elasticities. Execution stopped.";
 *---
+imVintageCard = 100 / card(VINTAGES);
+*---
 parameter iDiscData(SBS) "Discount rates per subsector ()" /
 IS      0.12
 NF      0.12
@@ -843,3 +845,4 @@ imFactorEmissEnergyCO2(allCy,SBS,EF) = iCo2EmiFacAllSbs(EF);
 *---
 vintage_mid_time(VINTAGES) = 2005.5 + 10 * (ORD(VINTAGES)-1);
 vintage_lower_time(VINTAGES) = 2001 + 10 * (ORD(VINTAGES)-1);
+vintage_upper_time(VINTAGES) = 2010 + 10 * (ORD(VINTAGES)-1);

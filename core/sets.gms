@@ -1303,7 +1303,7 @@ alias(ITECH,ITECH2)
 
 * This alias is used in tech share equation
 alias(TTECH2,TTECH)
-
+alias(VINTAGES2,VINTAGES)
 *---
 
 

@@ -256,7 +256,7 @@ Q04CCSRetroFit(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy))$(NOCCS(PGALL)))..
 Q04ScrpRateLft(allCy,PGALL,VINTAGES,YTIME)$(TIME(YTIME)$runCy(allCy)$(YTIME.val > vintage_mid_time(VINTAGES)))..
     V04ScrpRateLft(allCy,PGALL,VINTAGES,YTIME)
       =E=
-    0;
+    1/40 * log(SUM(PGALL2,exp(-40 * V04CostTotal(allCy,PGALL2,YTIME))));
 
 Q04ScrpRate(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V04ScrpRate(allCy,PGALL,YTIME)
@@ -274,17 +274,15 @@ Q04Capacity(allCy,PGALL,VINTAGES,YTIME)$(TIME(YTIME)$runCy(allCy))..
       V04Capacity(allCy,PGALL2,VINTAGES,YTIME-1)
     ) + 
     (
-      V04SharePowPlaNewEq(allCy,PGALL,YTIME) * V04GapGenCapPowerDiff(allCy,YTIME) / (i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME))
+      V04SharePowPlaNewEq(allCy,PGALL,YTIME) * V04GapCapacity(allCy,YTIME) / (i04AvailRate(allCy,PGALL,YTIME) * smGwToTwhPerYear(YTIME))
     )$(ord(VINTAGES) = floor((ord(YTIME)-2)/10 + 2));
   
-Q04Production(allCy,PGALL,YTIME)$(TIME(YTIME)$runCy(allCy))..
-    V04Production(allCy,PGALL,YTIME)
+Q04Production(allCy,PGALL,VINTAGES,YTIME)$(TIME(YTIME)$runCy(allCy))..
+    V04Production(allCy,PGALL,VINTAGES,YTIME)
       =E=
-    SUM(VINTAGES,
-      i04AvailRate(allCy,PGALL,YTIME) *
-      V04Capacity(allCy,PGALL,VINTAGES,YTIME) * 
-      smGwToTwhPerYear(YTIME)
-    );
+    i04AvailRate(allCy,PGALL,YTIME) *
+    V04Capacity(allCy,PGALL,VINTAGES,YTIME) * 
+    smGwToTwhPerYear(YTIME);
 
 Q04GapCapacity(allCy,YTIME)$(TIME(YTIME)$runCy(allCy))..
   V04GapCapacity(allCy,YTIME)
@@ -318,7 +316,7 @@ Q04GapCapacity(allCy,YTIME)$(TIME(YTIME)$runCy(allCy))..
     ))
   ) / 2 + 1e-6;
 
-Q04CostVariable(allCy,PGALL,VINTAGES,YTIME)$(TIME(YTIME)$runCy(allCy)$(YTIME.val > vintage_lower_time(VINTAGES)))..
+Q04CostVariable(allCy,PGALL,VINTAGES,YTIME)$(TIME(YTIME)$runCy(allCy)$(YTIME.val >= vintage_lower_time(VINTAGES)))..
   V04CostVariable(allCy,PGALL,VINTAGES,YTIME)
     =E=
   i04VarCost(PGALL,YTIME) / 1e3 + 
@@ -329,7 +327,7 @@ Q04CostVariable(allCy,PGALL,VINTAGES,YTIME)$(TIME(YTIME)$runCy(allCy)$(YTIME.val
       V04CO2CaptRate(allCy,PGALL,YTIME) * VmCstCO2SeqCsts(allCy,YTIME) * 1e-3 * (imCo2EmiFac(allCy,"PG",PGEF,YTIME) + 4.17$sameas("BMSWAS", PGEF)) +
       (1-V04CO2CaptRate(allCy,PGALL,YTIME)) * 1e-3 * imCo2EmiFac(allCy,"PG",PGEF,YTIME) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME))
       !!-V04CO2CaptRate(allCy,PGALL,YTIME) * 1e-3 * (4.17$sameas("BMSWAS", PGEF)) * sum(NAP$NAPtoALLSBS(NAP,"PG"), VmCarVal(allCy,NAP,YTIME))
-    ) * smTWhToMtoe / imPlantEffByType(allCy,PGALL,"effELC",YTIME)
+    ) * smTWhToMtoe / i04Eff(allCy,PGALL,VINTAGES,YTIME)
   );
 
 Q04CostCapital(allCy,PGALL,YTIME)$(TIME(YTIME)$runCy(allCy))..
@@ -346,5 +344,13 @@ Q04CostCapital(allCy,PGALL,YTIME)$(TIME(YTIME)$runCy(allCy))..
 Q04CostTotal(allCy,PGALL,YTIME)$(TIME(YTIME)$runCy(allCy))..
   V04CostTotal(allCy,PGALL,YTIME)
     =E=
-  !!V04CostVariable(allCy,PGALL,YTIME) +
+  SUM(VINTAGES$(YTIME.val >= vintage_lower_time(VINTAGES) and YTIME.val <= vintage_upper_time(VINTAGES)),
+    V04CostVariable(allCy,PGALL,VINTAGES,YTIME)
+  ) +
   V04CostCapital(allCy,PGALL,YTIME);
+
+Q04Profitability(allCy,PGALL,VINTAGES,YTIME)$(TIME(YTIME)$runCy(allCy)$(YTIME.val >= vintage_lower_time(VINTAGES)))..
+  V04Profitability(allCy,PGALL,VINTAGES,YTIME)
+    =E=
+  (V04Production(allCy,PGALL,VINTAGES,YTIME) * (VmPriceFinal(allCy,"IS","ELC",YTIME) - V04CostVariable(allCy,PGALL,VINTAGES,YTIME)) * smTWhToMtoe) /
+  (V04Capacity(allCy,PGALL,VINTAGES,YTIME) + 1E-6);

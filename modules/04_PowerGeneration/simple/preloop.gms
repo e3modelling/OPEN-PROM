@@ -131,7 +131,7 @@ V04SharePowPlaNewEq.UP(runCy,PGALL,YTIME) = 1;
 V04SharePowPlaNewEq.L(runCy,PGALL,YTIME)$AN(YTIME) = t04SharePowPlaNewEq(runCy,PGALL,YTIME);
 *---
 V04Capacity.LO(runCy,PGALL,VINTAGES,YTIME) = 0;
-V04Capacity.FX(runCy,PGALL,"v1",YTIME)$DATAY(YTIME) = 0.4 * imInstCapPastNonCHP(runCy,PGALL,YTIME);
-V04Capacity.FX(runCy,PGALL,"v2",YTIME)$DATAY(YTIME) = 0.6 * imInstCapPastNonCHP(runCy,PGALL,YTIME);
+V04Capacity.L(runCy,PGALL,VINTAGES,YTIME) = i04CapacityVintagesShares(runCy,PGALL,VINTAGES,"%fBaseY%") * imInstCapPastNonCHP(runCy,PGALL,"%fBaseY%") + 0.1;
+V04Capacity.FX(runCy,PGALL,VINTAGES,YTIME)$DATAY(YTIME) = i04CapacityVintagesShares(runCy,PGALL,VINTAGES,YTIME) * imInstCapPastNonCHP(runCy,PGALL,YTIME);
 *---
 V04GapCapacity.LO(allCy,YTIME) = 0;

@@ -17,7 +17,8 @@ ODummyObjINDDOMShares                                       "Parameter saving ob
 ODummyObjINDDOMFinalEnergy                                  "Parameter saving objective function for INDDOM final energy"
 pSolveHandle(allCy)                                      "Asynchronous solve handle by country"
 vintage_mid_time(VINTAGES)                                      "Representative vintage year (midpoint)"
-vintage_lower_time(VINTAGES)                                      "Representative vintage year (midpoint)"
+vintage_lower_time(VINTAGES)                                      "Vintage lower year"
+vintage_upper_time(VINTAGES)   
 
 *'                **Interdependent Parameters**
 imCGI(allCy,YTIME)                                         "Capital Goods Index (defined as CGI(Scenario)/CGI(Baseline)) (1)"
@@ -60,6 +61,7 @@ imFactorEmissEnergyCO2(allCy,SBS,EF)
 i03DataCap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)
 smGwToTwhPerYear(YTIME)                                    "convert GW mean power into TWh/y, depending on whether it's a leap year"
 iPriceMaterial(allCy,MATERIALS,YTIME)                             "Price of input materials (k$2025/tonne)"
+imVintageCard
 ;
 Equations
 *' *** Miscellaneous'

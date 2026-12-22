@@ -101,6 +101,19 @@ $include"./iMatFacMultSupplyCy.csv"
 $offdelim
 ;
 *---
+parameter i04EffDegradation(PGALL)                  "Fuel conversion efficiency degradation per year (%)"
+/
+ATHCOAL 0.004
+ATHCOALCCS 0.004
+ATHGAS 0.003
+ATHGASCCS 0.003
+ATHLGN 0.004
+ATHLGNCCS 0.004
+ATHOIL 0.004
+PGANUC 0.001
+PGH2F 0.002
+/;
+*---
 $IFTHEN.calib %Calibration% == MatCalibration
 variable i04MatFacPlaAvailCap(allCy,PGALL,YTIME)   "Maturity factor related to plant available capacity (1)";
 variable i04ScaleEndogScrap(allCy,PGALL,YTIME)     "Scale parameter for endogenous scrapping applied to the sum of full costs (1)";
@@ -158,13 +171,24 @@ i04ShareFuels(runCy,PGALL,PGEF)$PGALLTOEF(PGALL,PGEF) =
   1 / CARD(PGALL)
 )$(not SUM(PGEF2$PGALLTOEF(PGALL,PGEF2),i03InpTotTransfProcess(runCy,"PG",PGEF2,"%fBaseY%")));
 *---
-i04LftParams(PGALL,"b") = 8;
-i04LftParams(PGALL,"eta") = i04DataTechLftPlaType(PGALL, "LFT") / (-log(1-0.7)) ** (1 / i04LftParams(PGALL,"b"));
+i04WeibLftParams(PGALL,"b") = 8;
+i04WeibLftParams(PGALL,"eta") = i04DataTechLftPlaType(PGALL, "LFT") / (-log(1-0.7)) ** (1 / i04WeibLftParams(PGALL,"b"));
 *---
 i04ScrpRateLft(PGALL,VINTAGES,YTIME)$(YTIME.val > vintage_mid_time(VINTAGES) + 1 and not DATAY(YTIME)) = 
 1 - 
 ( 
-  EXP(-((YTIME.val - vintage_mid_time(VINTAGES)) / i04LftParams(PGALL,"eta")) ** i04LftParams(PGALL,"b")) / 
-  EXP(-((YTIME.val - vintage_mid_time(VINTAGES) - 1) / i04LftParams(PGALL,"eta")) ** i04LftParams(PGALL,"b"))
-)$(EXP(-((YTIME.val - vintage_mid_time(VINTAGES) - 1) / i04LftParams(PGALL,"eta")) ** i04LftParams(PGALL,"b")) > 1e-3)
+  EXP(-((YTIME.val - vintage_mid_time(VINTAGES)) / i04WeibLftParams(PGALL,"eta")) ** i04WeibLftParams(PGALL,"b")) / 
+  EXP(-((YTIME.val - vintage_mid_time(VINTAGES) - 1) / i04WeibLftParams(PGALL,"eta")) ** i04WeibLftParams(PGALL,"b"))
+)$(EXP(-((YTIME.val - vintage_mid_time(VINTAGES) - 1) / i04WeibLftParams(PGALL,"eta")) ** i04WeibLftParams(PGALL,"b")) > 1e-3)
 ;
+*---
+i04CapacityVintagesShares(runCy,PGALL,"v1",YTIME) = 0.4;
+i04CapacityVintagesShares(runCy,PGALL,"v2",YTIME) = 0.6;
+*---
+i04Eff(runCy,PGALL,VINTAGES,YTIME)$DATAY(YTIME) = 
+imPlantEffByType(runCy,PGALL,"effELC",YTIME) * (1 + imVintageCard * 0.001) ** (ord(VINTAGES) - 1) *
+SUM(VINTAGES2,i04CapacityVintagesShares(runCy,PGALL,VINTAGES2,YTIME) * (imInstCapPastNonCHP(runCy,PGALL,YTIME) + 1e-3) * i04AvailRate(runCy,PGALL,YTIME) / (1 + 0.01) ** (ord(VINTAGES2) - 1)) /
+SUM(VINTAGES2,i04CapacityVintagesShares(runCy,PGALL,VINTAGES2,YTIME) * (imInstCapPastNonCHP(runCy,PGALL,YTIME) + 1e-3) * i04AvailRate(runCy,PGALL,YTIME));
+
+*Eff degradation
+i04Eff(runCy,PGALL,VINTAGES,YTIME)$(not DATAY(YTIME) and YTIME.val >= vintage_lower_time(VINTAGES)) = i04Eff(runCy,PGALL,VINTAGES,"%fBaseY%") * (1-i04EffDegradation(PGALL)) ** (YTIME.val - vintage_lower_time(VINTAGES));

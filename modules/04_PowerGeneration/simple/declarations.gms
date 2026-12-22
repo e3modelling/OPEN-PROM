@@ -7,8 +7,11 @@ i04DecInvPlantSched(allCy,PGALL,YTIME)             "Decided plant investment sch
 i04MxmShareChpElec(allCy,YTIME)	                   "Maximum share of CHP electricity in a country (1)"
 i04ShareFuels(allCy,PGALL,EFS)
 i04Util(allCy,PGALL,YTIME)                         "Utilisation rate of power plants"
-i04LftParams(PGALL,*)
+i04WeibLftParams(PGALL,*)
 i04ScrpRateLft(PGALL,VINTAGES,YTIME)
+i04Eff(allCy,PGALL,VINTAGES,YTIME)
+*i04EffImprovements(PGALL,VINTAGES)
+i04CapacityVintagesShares(allCy,PGALL,VINTAGES,YTIME)
 ;
 
 Equations
@@ -41,12 +44,13 @@ Q04ProdElec(allCy,PGALL,YTIME)                             "Compute electricity 
 Q04CostPowGenAvgLng(allCy,YTIME)	                   "Compute long term power generation cost"
 Q04CapElec(allCy,PGALL,YTIME)	                           "Compute electricity generation capacity"
 Q04Capacity(allCy,PGALL,VINTAGES,YTIME)
-Q04Production(allCy,PGALL,YTIME)
+Q04Production(allCy,PGALL,VINTAGES,YTIME)
 Q04ScrpRateLft(allCy,PGALL,VINTAGES,YTIME)
 Q04GapCapacity(allCy,YTIME)
 Q04CostVariable(allCy,PGALL,VINTAGES,YTIME)
 Q04CostCapital(allCy,PGALL,YTIME)
 Q04CostTotal(allCy,PGALL,YTIME)
+Q04Profitability(allCy,PGALL,VINTAGES,YTIME)
 ;
 
 Variables
@@ -80,12 +84,13 @@ VmProdElec(allCy,PGALL,YTIME)                              "Electricity producti
 VmCostPowGenAvgLng(allCy,YTIME)	                   "Long-term average power generation cost (US$2015/kWh)"
 VmCapElec(allCy,PGALL,YTIME)	                           "Electricity generation plants capacity (GW)"
 V04Capacity(allCy,PGALL,VINTAGES,YTIME)                        "Electricity generation plants capacity (GW)"
-V04Production(allCy,PGALL,YTIME)
+V04Production(allCy,PGALL,VINTAGES,YTIME)
 V04ScrpRateLft(allCy,PGALL,VINTAGES,YTIME)
 V04GapCapacity(allCy,YTIME)
 V04CostVariable(allCy,PGALL,VINTAGES,YTIME)
 V04CostCapital(allCy,PGALL,YTIME)
 V04CostTotal(allCy,PGALL,YTIME)
+V04Profitability(allCy,PGALL,VINTAGES,YTIME)
 ;
 
 Scalars
