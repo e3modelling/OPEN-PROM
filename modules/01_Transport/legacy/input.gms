@@ -4,7 +4,7 @@
 *---
 table i01GDP(YTIME,allCy) "GDP (billion US$2015)"
 $ondelim
-$include "./iGDP.csvr"
+$include "./%fGDPFile%"
 $offdelim
 ;
 *---

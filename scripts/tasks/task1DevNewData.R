@@ -5,6 +5,7 @@
 runTask1 <- function() {
   scn <- jsonlite::fromJSON(Sys.getenv("OPENPROM_SCENARIO"))
   land_use_extra <- Sys.getenv("OPENPROM_LAND_USE_FLAGS")
+  input_file_flags <- Sys.getenv("OPENPROM_INPUT_FILE_FLAGS")
 
   if (withRunFolder) createRunFolder(scn$scenario_name)
   saveMetadata(DevMode = 1)
@@ -17,6 +18,7 @@ runTask1 <- function() {
       gams,
       "main.gms -o mainCalib.lst --WriteGDX=off --DevMode=1 --fScenario=4 --GenerateInput=on --Calibration=MatCalibration --CountrySolveMode=parallel",
       land_use_extra,
+      input_file_flags,
       "-logOption 4 -AsyncSolLst 1 -Idir=./data 2>&1"
     )
     exit_code <- system(calib_cmd)
@@ -25,6 +27,7 @@ runTask1 <- function() {
       gams,
       "main.gms -o mainCalib.lst --WriteGDX=off --DevMode=1 --fScenario=4 --GenerateInput=on --Calibration=MatCalibration --CountrySolveMode=parallel",
       land_use_extra,
+      input_file_flags,
       "-logOption 4 -AsyncSolLst 1 -Idir=./data 2>&1 | tee fullCalib.log"
     )
     exit_code <- shell(calib_cmd)

@@ -11,12 +11,13 @@ $ondelim
 $include "./iActvOPGEM.csvr"
 $offdelim
 $ELSE.opengem
+$if not setglobal fActvFile $setglobal fActvFile iActv.csvr
 table imActv(YTIME,allCy,DSBS) "Sector activity (various)"
                               !! main sectors (Billion US$2015) 
                               !! bunkers and households (1)
                               !! transport (Gpkm, or Gvehkm or Gtkm)
 $ondelim
-$include "./iActv.csvr"
+$include "./%fActvFile%"
 $offdelim
 $ENDIF.opengem
 ;
@@ -25,7 +26,7 @@ imActv(YTIME,allCy,"PN")$DATAY(YTIME) = 1;
 *---
 table i01GDP(YTIME,allCy) "GDP (billion US$2015)"
 $ondelim
-$include "./iGDP.csvr"
+$include "./%fGDPFile%"
 $offdelim
 ;
 *---

@@ -188,6 +188,15 @@ runScenario <- function(scn) {
   } else {
     extra <- ""
   }
+  input_files <- (scn$gams_flags %||% list())[c("fActvFile", "fGDPFile")]
+  input_files <- input_files[vapply(input_files, function(value) {
+    length(value) == 1L && !is.na(value) && nzchar(trimws(as.character(value)))
+  }, logical(1))]
+  input_file_flags <- if (length(input_files)) {
+    paste(sprintf("--%s=%s", names(input_files), unlist(input_files)), collapse = " ")
+  } else {
+    ""
+  }
   # Land-use emulator config group -> GAMS flags (the soft_link_magpie group is
   # consumed by task7, which passes --softLinkMAgPIE itself).
   lue <- scn$land_use_emulator
@@ -223,6 +232,7 @@ runScenario <- function(scn) {
     }
   }
   Sys.setenv(OPENPROM_EXTRA_FLAGS          = extra)
+  Sys.setenv(OPENPROM_INPUT_FILE_FLAGS     = input_file_flags)
   Sys.setenv(OPENPROM_LAND_USE_FLAGS       = trimws(land_use_extra))
   Sys.setenv(OPENPROM_SCENARIO             = toJSON(scn, auto_unbox = TRUE))
   Sys.setenv(OPENPROM_SCENARIO_DESCRIPTION = scn$description %||% "")

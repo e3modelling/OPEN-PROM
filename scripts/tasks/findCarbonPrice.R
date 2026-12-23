@@ -392,6 +392,10 @@ GAMSCmdArgs <- c("--DevMode=0", "--GenerateInput=off", "lo=4", "idir=./data",
                  "--CountrySolveMode=parallel",
                  paste0("--fEndY=", selectedYear),
                  paste0("--fScenario=", selectedScenario))
+input_file_flags <- Sys.getenv("OPENPROM_INPUT_FILE_FLAGS", unset = "")
+if (nzchar(trimws(input_file_flags))) {
+  GAMSCmdArgs <- c(GAMSCmdArgs, strsplit(trimws(input_file_flags), "\\s+")[[1]])
+}
 
 # Keep an unmodified template of the GAMS args so we can substitute per-region end years
 GAMSCmdArgsTemplate <- GAMSCmdArgs

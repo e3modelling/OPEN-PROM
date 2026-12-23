@@ -294,6 +294,14 @@ $evalGlobal fEndY 2060
 $evalGlobal fStartY 2024
 $evalGlobal fBaseY %fStartY% - %fPeriodOfYears%
 $evalGlobal fScenario 3 !! Setting the model scenario: 0 is No carbon price, 1 is NPi_Default, 2 is 1.5C and 3 is 2C
+*' *** Activity and GDP input files. Override with --fActvFile=<file> and --fGDPFile=<file>
+*' *** on the GAMS command line, or set gams_flags.fActvFile and gams_flags.fGDPFile in config.json.
+*' *** Activity files: iActv.csvr (default), iActv_Baseline.csvr, iActv_GreenGrowth.csvr,
+*' *** iActv_MissionEconomy.csvr, iActv_PostGrowth.csvr, iActv_GreatMindshift.csvr.
+*' *** GDP files: iGDP.csvr (default), iGDP_Baseline.csvr, iGDP_GreenGrowth.csvr,
+*' *** iGDP_MissionEconomy.csvr, iGDP_PostGrowth.csvr, iGDP_GreatMindshift.csvr.
+$if not setglobal fActvFile $setglobal fActvFile iActv.csvr
+$if not setglobal fGDPFile $setglobal fGDPFile iGDP.csvr
 
 *** end of dollar commands section, no further flag definitions allowed 
 
