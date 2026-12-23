@@ -109,7 +109,7 @@ Q04CostHourProdInvDec(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
 Q04IndxEndogScrap(allCy,PGALL,YTIME)$(TIME(YTIME) $(not PGSCRN(PGALL)) $runCy(allCy))..
     V04IndxEndogScrap(allCy,PGALL,YTIME)
         =E=
-    1 - V04CostVarTech(allCy,PGALL,YTIME-1)**(-2) /
+    V04CostVarTech(allCy,PGALL,YTIME-1)**(-2) /
     (
       V04CostVarTech(allCy,PGALL,YTIME-1)**(-2) +
       i04ScaleEndogScrap(allCy,PGALL,YTIME) *
@@ -314,7 +314,7 @@ Q04ScrpRate(allCy,PGALL,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     V04ScrpRate(allCy,PGALL,YTIME)
         =E=
     1 - (1 - 1 / i04TechLftPlaType(allCy,PGALL)) * 
-    (1 - V04IndxEndogScrap(allCy,PGALL,YTIME)) *
+    (V04IndxEndogScrap(allCy,PGALL,YTIME)) *
     V04CCSRetroFit(allCy,PGALL,YTIME);
 
 
