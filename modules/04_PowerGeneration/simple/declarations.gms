@@ -51,6 +51,7 @@ Q04CostVariable(allCy,PGALL,VINTAGES,YTIME)
 Q04CostCapital(allCy,PGALL,YTIME)
 Q04CostTotal(allCy,PGALL,YTIME)
 Q04Profitability(allCy,PGALL,VINTAGES,YTIME)
+Q04Utilisation(allCy,PGALL,VINTAGES,YTIME)
 ;
 
 Variables
@@ -79,6 +80,7 @@ V04CO2CaptRate(allCy,PGALL,YTIME)
 V04CostCapTech(allCy,PGALL,YTIME)
 V04CCSRetroFit(allCy,PGALL,YTIME)
 V04ScrpRate(allCy,PGALL,YTIME)
+V04Utilisation(allCy,PGALL,VINTAGES,YTIME)
 *'                **Interdependent Variables**	
 VmProdElec(allCy,PGALL,YTIME)                              "Electricity production (TWh)"	
 VmCostPowGenAvgLng(allCy,YTIME)	                   "Long-term average power generation cost (US$2015/kWh)"

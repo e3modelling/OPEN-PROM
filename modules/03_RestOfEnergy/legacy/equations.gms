@@ -54,10 +54,10 @@ $offtext
 Q03InpTotTransf(allCy,SSBS,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy))$SECtoEF(SSBS,EFS))..
     V03InpTotTransf(allCy,SSBS,EFS,YTIME)
         =E=
-    SUM(PGALL$PGALLTOEF(PGALL,EFS),
+    SUM((PGALL,VINTAGES)$(PGALLTOEF(PGALL,EFS) and YTIME.val >= vintage_lower_time(VINTAGES)),
       i04ShareFuels(allCy,PGALL,EFS) *
-      VmProdElec(allCy,PGALL,YTIME) * smTWhToMtoe / 
-      imPlantEffByType(allCy,PGALL,"effELC",YTIME)
+      V04Production(allCy,PGALL,VINTAGES,YTIME) * smTWhToMtoe / 
+      i04Eff(allCy,PGALL,VINTAGES,YTIME)
     )$sameas("PG",SSBS) + 
     SUM(TCHP$(TSTEAMTOEF(TCHP,EFS)),
       VmProdSte(allCy,TCHP,YTIME) * i09ShareFuel(allCy,TCHP,EFS,"%fBaseY%") / 

@@ -179,8 +179,8 @@ i04ScrpRateLft(PGALL,VINTAGES,YTIME)$(YTIME.val > vintage_mid_time(VINTAGES) + 1
 ( 
   EXP(-((YTIME.val - vintage_mid_time(VINTAGES)) / i04WeibLftParams(PGALL,"eta")) ** i04WeibLftParams(PGALL,"b")) / 
   EXP(-((YTIME.val - vintage_mid_time(VINTAGES) - 1) / i04WeibLftParams(PGALL,"eta")) ** i04WeibLftParams(PGALL,"b"))
-)$(EXP(-((YTIME.val - vintage_mid_time(VINTAGES) - 1) / i04WeibLftParams(PGALL,"eta")) ** i04WeibLftParams(PGALL,"b")) > 1e-3)
-;
+)$(EXP(-((YTIME.val - vintage_mid_time(VINTAGES) - 1) / i04WeibLftParams(PGALL,"eta")) ** i04WeibLftParams(PGALL,"b")) > 1e-3);
+i04ScrpRateLft(PGALL,VINTAGES,YTIME)$(i04ScrpRateLft(PGALL,VINTAGES,YTIME) < 1e-3) = 0;
 *---
 i04CapacityVintagesShares(runCy,PGALL,"v1",YTIME) = 0.4;
 i04CapacityVintagesShares(runCy,PGALL,"v2",YTIME) = 0.6;

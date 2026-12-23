@@ -135,3 +135,11 @@ V04Capacity.L(runCy,PGALL,VINTAGES,YTIME) = i04CapacityVintagesShares(runCy,PGAL
 V04Capacity.FX(runCy,PGALL,VINTAGES,YTIME)$DATAY(YTIME) = i04CapacityVintagesShares(runCy,PGALL,VINTAGES,YTIME) * imInstCapPastNonCHP(runCy,PGALL,YTIME);
 *---
 V04GapCapacity.LO(allCy,YTIME) = 0;
+*---
+V04Utilisation.LO(runCy,PGALL,VINTAGES,YTIME) = 0;
+V04Utilisation.FX(runCy,PGALL,VINTAGES,YTIME)$DATAY(YTIME) = i04AvailRate(runCy,PGALL,YTIME);
+*---
+V04Production.LO(runCy,PGALL,VINTAGES,YTIME) = 0;
+V04Production.FX(runCy,PGALL,VINTAGES,YTIME)$DATAY(YTIME) = 
+(V04DemElecTot.L(runCy,YTIME) - SUM(TCHP,V04ProdElecEstCHP.L(runCy,TCHP,YTIME))) / (SUM(PGALL2,i04DataElecProdNonCHP(runCy,PGALL2,YTIME))) * 
+i04CapacityVintagesShares(runCy,PGALL,VINTAGES,YTIME) * i04DataElecProdNonCHP(runCy,PGALL,YTIME);

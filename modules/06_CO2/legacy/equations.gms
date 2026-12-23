@@ -14,10 +14,10 @@ Q06CO2CaptureCCS(allCy,SBS,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy))$SECtoEF(SBS,EF
     V06CO2CaptureCCS(allCy,SBS,EFS,YTIME)
       =E=
     (
-      sum(PGALL$(PGALLtoEF(PGALL,EFS) and CCS(PGALL)),
+      sum((PGALL,VINTAGES)$(PGALLtoEF(PGALL,EFS) and CCS(PGALL) and YTIME.val >= vintage_lower_time(VINTAGES)),
         i04ShareFuels(allCy,PGALL,EFS) *
-        VmProdElec(allCy,PGALL,YTIME)* smTWhToMtoe /
-        imPlantEffByType(allCy,PGALL,"effELC",YTIME) *
+        V04Production(allCy,PGALL,VINTAGES,YTIME) * smTWhToMtoe /
+        i04Eff(allCy,PGALL,VINTAGES,YTIME) *
         V04CO2CaptRate(allCy,PGALL,YTIME)
       )$sameas("PG", SBS) +
       sum(H2TECH$(H2TECHtoFEEDSTOCK(H2TECH,EFS) or H2TECHtoENERGY(H2TECH,EFS)),
