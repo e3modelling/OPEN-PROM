@@ -34,6 +34,7 @@ imAnnCons(allCy,DSBS,conSet)                               "Annual consumption o
 *imCumDistrFuncConsSize(allCy,DSBS)                         "Cummulative distribution function of consumer size groups (1)"
 imRateLossesFinCons(allCy,EF,YTIME)                        "Rate of losses over Available for Final Consumption (1)"  
 imCO2CaptRate(PGALL)	                                    "Plant CO2 capture rate (1)"		
+imCaptRateCO2(TECH)	                                    "Plant CO2 capture rate (1)"		
 imEffValueInDollars(allCy,SBS,YTIME)	                   "Efficiency value (US$2015/toe)" 	
 imShrNonSubElecInTotElecDem(allCy,SBS)	                   "Share of non substitutable electricity in total electricity demand per subsector (1)"		
 imDistrLosses(allCy,EF,YTIME)	                           "Distribution Losses (Mtoe)"		
@@ -56,7 +57,9 @@ imCapCostTech(allCy,SBS,TECH,YTIME)                          "Capital Cost of te
 imCapCostTechMin(allCy,DSBS,TECH,YTIME)                    !!Factor for the minimum capex of a demand technology after the state subsidy
 imFactorEmissProcessesCO2(allCy,SBS,EF,YTIME)
 imFactorEmissEnergyCO2(allCy,SBS,EF)
+i03DataCap(allCy,IS_TRANSF,IS_TRANSF_TECH,YTIME)
 smGwToTwhPerYear(YTIME)                                    "convert GW mean power into TWh/y, depending on whether it's a leap year"
+iPriceMaterial(allCy,MATERIALS,YTIME)                             "Price of input materials (k$2025/tonne)"
 ;
 Equations
 *' *** Miscellaneous'

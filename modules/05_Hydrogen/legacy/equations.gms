@@ -306,6 +306,12 @@ Q05CostTotH2(allCy,SBS,YTIME)$(TIME(YTIME) $SECTTECH(SBS,"H2F") $(runCy(allCy)))
 ;
 $offtext
 
+Q05CostTotH2(allCy,YTIME)$(TIME(YTIME)$runCy(allCy))..
+    V05CostTotH2(allCy,YTIME)
+      =E=
+    700 +
+    VmCostAvgProdH2(allCy,YTIME);
+
 Q05CaptRateH2(allCy,H2TECH,YTIME)$(TIME(YTIME) $(runCy(allCy)))..
     V05CaptRateH2(allCy,H2TECH,YTIME)
         =E=

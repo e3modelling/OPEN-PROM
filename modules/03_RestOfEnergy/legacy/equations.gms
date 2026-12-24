@@ -77,7 +77,7 @@ Q03InpTotTransf(allCy,SSBS,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy))$SECtoEF(SSBS,E
 *' The result is obtained by summing the transformation outputs from different sources, including thermal power stations, District Heating Plants,
 *' nuclear plants, patent fuel and briquetting plants, coke-oven plants, blast furnace plants, and gas works
 *' as well as refineries. The outcome represents the total transformation output in million tons of oil equivalent.
-Q03OutTotTransf(allCy,SSBS,EFS,YTIME)$(TIME(YTIME)$runCy(allCy))..
+Q03OutTotTransf(allCy,SSBS,EFS,YTIME)$(TIME(YTIME)$runCy(allCy)$SECtoEFPROD(SSBS,EFS))..
     V03OutTotTransf(allCy,SSBS,EFS,YTIME)
         =E=
     smTWhToMtoe * 
@@ -117,6 +117,10 @@ Q03ConsGrssInl(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
       VmConsFiEneSec(allCy,SSBS,EFS,YTIME) +
       V03InpTotTransf(allCy,SSBS,EFS,YTIME)
     ) +
+    SUM(IS_TRANSF,
+      V03ISTransfInEF(allCy,IS_TRANSF,EFS,YTIME) +
+      V03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)
+    ) +
     VmLossesDistr(allCy,EFS,YTIME) - 
     V03Transfers(allCy,EFS,YTIME); 
 
@@ -135,7 +139,8 @@ Q03ProdPrimary(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
         =E=  
     V03ConsGrssInl(allCy,EFS,YTIME) - 
     VmImpNetEneBrnch(allCy,EFS,YTIME) -
-    SUM(SSBS,V03OutTotTransf(allCy,SSBS,EFS,YTIME));   
+    SUM(SSBS,V03OutTotTransf(allCy,SSBS,EFS,YTIME)) -
+    SUM(IS_TRANSF,V03OutputByproductEF(allCy,IS_TRANSF,EFS,YTIME));   
 
 *' The equation calculates the fake exports for a specific energy branch
 *' in a given scenario and year. The computation is based on the fuel exports for
@@ -183,11 +188,32 @@ Q03ConsFiEneSec(allCy,SSBS,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     )$(not sameas("H2P",SSBS)) +
     (SUM(H2TECH$H2TECHtoENERGY(H2TECH,EFS),VmProdH2(allCy,H2TECH,YTIME) * i05InputOverOutH2ProdEnergy(allCy,H2TECH,EFS,YTIME)))$sameas("H2P",SSBS);                               
 
-Q03FinalEnergy(allCy,DSBS,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy))$(SECtoEF(DSBS,EFS))$(not sameas("ICT",DSBS)))..
+Q03FinalEnergy(allCy,DSBS,EFS,YTIME)$(TIME(YTIME)$runCy(allCy)$SECtoEF(DSBS,EFS)$(not sameas("ICT",DSBS)))..
     VmFinalEnergy(allCy,DSBS,EFS,YTIME)
         =E= 
     SUM(TRANSE$sameas(TRANSE,DSBS),V01ConsFuelTransport(allCy,TRANSE,EFS,YTIME)) +
-    VmConsFuel(allCy,DSBS,EFS,YTIME) + 
+    SUM((INDDOM,IND_SERVS)$(sameas(INDDOM,DSBS) and INDDOMtoSERVS(INDDOM,IND_SERVS)),V02ConsFuel(allCy,INDDOM,IND_SERVS,EFS,YTIME)) +
     SUM(AGRI_MODES,V12ConsFuel(allCy,AGRI_MODES,EFS,YTIME))$sameas("AG",DSBS) +
     sum(DACTECH$TECHtoEF(DACTECH,EFS),VmConsFuelTechCDRProd(allCy,DACTECH,EFS,YTIME))$sameas(DSBS,"DAC") +
     VmConsFuelTechCDRProd(allCy,"TEW",EFS,YTIME)$sameas(DSBS,"EW");   
+
+* ====================== Supplementary transformation sectors (IS) =============================
+
+
+* fix me: Output should be related to v03activity. And should be coupled with autoproducers.
+Q03OutputByproductEF(allCy,IS_TRANSF,EFS,YTIME)$(TIME(YTIME)$runCy(allCy)$IS_TRANSF_OUT(IS_TRANSF,EFS)) ..
+    V03OutputByproductEF(allCy,IS_TRANSF,EFS,YTIME)
+        =E=
+    V03ConsGrssInl(allCy,EFS,YTIME) - VmImpNetEneBrnch(allCy,EFS,YTIME);
+
+Q03ISTransfInEF(allCy,IS_TRANSF,EFS,YTIME)$(TIME(YTIME) and runCy(allCy))..
+  V03ISTransfInEF(allCy,IS_TRANSF,EFS,YTIME)
+      =E=
+  i03ratioTransfInputIS_TRANSF(allCy,IS_TRANSF,EFS,"%fBaseY%") *
+  SUM(EFS2,V03OutputByproductEF(allCy,IS_TRANSF,EFS2,YTIME));
+
+Q03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)$(TIME(YTIME) and runCy(allCy))..
+  V03ISownEnergyTransf(allCy,IS_TRANSF,EFS,YTIME)
+    =E=
+  i03ratioOwnEnergyIS_TRANSF(allCy,IS_TRANSF,EFS,"%fBaseY%") *
+  SUM(EFS2,V03OutputByproductEF(allCy,IS_TRANSF,EFS2,YTIME));

@@ -18,7 +18,6 @@ display imDisc;
 display TF;
 display TFIRST;
 display runCy;
-display i08WgtSecAvgPriFueCons;
 display imVarCostTech;
 
 *'                *VARIABLE INITIALISATION*
@@ -41,7 +40,7 @@ VmPriceCarbon.FX(runCy,SBS,EFS,YTIME)$DATAY(YTIME) = 1e-3 * iCarbValYrExog(runCy
 *---
 VmPriceFinal.LO(runCy,DSBS,EFS,YTIME) = 0;
 VmPriceFinal.L(runCy,DSBS,EFS,YTIME) = 1;
-VmPriceFinal.FX(runCy,DSBS,EFS,YTIME)$(DATAY(YTIME) and SECtoEF(DSBS,EFS))= imFuelPrice(runCy,DSBS,EFS,YTIME);
+VmPriceFinal.FX(runCy,DSBS,EFS,YTIME)$(DATAY(YTIME) and SECtoEF(DSBS,EFS)) = imFuelPrice(runCy,DSBS,EFS,YTIME);
 VmPriceFinal.FX(runCy,DSBS,EFS,YTIME)$(not SECtoEF(DSBS,EFS)) = 0;
 *---
 VmPriceSecondary.LO(runCy,EFS,YTIME) = 0;
@@ -75,7 +74,7 @@ VmPriceElecInd.L(runCy,TCHP,YTIME) = imPriceElecInd(runCy,TCHP,"%fBaseY%");
 VmPriceElecInd.FX(runCy,TCHP,YTIME)$DATAY(YTIME) = imPriceElecInd(runCy,TCHP,YTIME);
 *---
 VmLft.FX(runCy,DSBS,TECH,YTIME)$SECTTECH(DSBS,TECH) = i01TechLft(runCy,DSBS,TECH,YTIME);
-VmLft.FX(runCy,DSBS,TECH,YTIME)$(not SECTTECH(DSBS,TECH)) = 0;
+*VmLft.FX(runCy,DSBS,TECH,YTIME)$(not SECTTECH(DSBS,TECH)) = 0;
 *---
 openprom.optfile=1;
 *---
@@ -83,3 +82,7 @@ openprom.scaleopt=1;
 *---
 VmGDPPartGlob.L(runCy,YTIME) = 0.1;
 VmGDPPartGlob.FX(runCy,YTIME)$(DATAY(YTIME)) = i01GDP(YTIME,runCy) / sum(runCy2, i01GDP(YTIME,runCy2));
+*---
+VmPriceMaterials.LO(runCy,MATERIALS,YTIME) = 0;
+VmPriceMaterials.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = iPriceMaterial(runCy,MATERIALS,YTIME);
+VmPriceMaterials.FX(runCy,MATERIALS,YTIME)$(not ENDGMATERIALS(MATERIALS)) = iPriceMaterial(runCy,MATERIALS,"%fBaseY%");

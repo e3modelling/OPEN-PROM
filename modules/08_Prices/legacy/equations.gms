@@ -96,9 +96,11 @@ Q08PriceSecondary(allCy,EFS,YTIME)$(TIME(YTIME) and runCy(allCy))..
 Q08PriceFinal(allCy,DSBS,EFS,YTIME)$(TIME(YTIME) and runCy(allCy) and SECtoEF(DSBS,EFS))..
     VmPriceFinal(allCy,DSBS,EFS,YTIME)
       =E=
-    VmPriceFinal(allCy,DSBS,EFS,YTIME-1) *
+    (VmPriceFinal(allCy,DSBS,EFS,YTIME-1) *
     (VmCostAvgProd(allCy,EFS,YTIME) / VmCostAvgProd(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) *
-    (1 + ((V08PricePrimary(allCy,EFS,YTIME) / V08PricePrimary(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) - 1)$PRIM_PRICES(EFS));
+    (1 + ((V08PricePrimary(allCy,EFS,YTIME) / V08PricePrimary(allCy,EFS,YTIME-1)) ** i08ElastPriceFinal(EFS) - 1)$PRIM_PRICES(EFS)))$(not sameas("BFG",EFS)) +
+    0*0.9*VmPriceFinal(allCy,DSBS,'HCL',YTIME-1)$(sameas("BFG",EFS)) !!this is an assumption to define a BFG price based on HCL price as it is used in other subsectors
+    ;
 
 Q08PriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME)$(SECtoEF(SBS,EFS) $(not sameas("CRO",EFS))
    $(not sameas("BMSWAS",EFS)) $TIME(YTIME)
@@ -109,13 +111,13 @@ Q08PriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME)$(SECtoEF(SBS,EFS) $(not sameas("CR
 *' crude-oil pass-through, and the change in carbon cost.
     VmPriceFuelSubsecCarVal(allCy,SBS,EFS,YTIME-1) *
     (1 + (VmCostPowGenAvgLng(allCy,YTIME-1) / VmCostPowGenAvgLng(allCy,YTIME-2) - 1)$sameas("ELC",EFS)) *
-    (1 + ((VmCostAvgProdH2(allCy,YTIME-1) / VmCostAvgProdH2(allCy,YTIME-2)) ** 0.7 - 1)$sameas("H2F",EFS)) * 
+    (1 + ((V05CostTotH2(allCy,YTIME-1) / V05CostTotH2(allCy,YTIME-2)) - 1)$sameas("H2F",EFS)) * 
     (1 + (VmCostAvgProdSte(allCy,YTIME-1) / VmCostAvgProdSte(allCy,YTIME-2) - 1)$sameas("STE",EFS)) *
     (1 + (V08BmswasPriceFactor(allCy,YTIME) ** i08PriceTransElast(EFS,"BMSWAS") - 1)$BIOFUELS(EFS)) *
     (1 + ((VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME) / VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME-1)) ** i08PriceTransElast(EFS,"CRO") - 1)$sameas("NGS",EFS)) *
     (1 + ((VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME) / VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME-1)) ** i08PriceTransElast(EFS,"CRO") - 1)$SECtoEFPROD("LQD",EFS)) *
     (1 + ((VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME) / VmPriceFuelSubsecCarVal(allCy,SBS,"CRO",YTIME-1)) ** i08PriceTransElast(EFS,"CRO") - 1)$(sameas("HCL",EFS) or sameas("LGN",EFS))) +
-    VmPriceCarbon(allCy,SBS,EFS,YTIME) - VmPriceCarbon(allCy,SBS,EFS,YTIME-1);
+    (VmPriceCarbon(allCy,SBS,EFS,YTIME) - VmPriceCarbon(allCy,SBS,EFS,YTIME-1))$(not sameas("BFG",EFS));
 
 * Select the land-use backend price, then apply the global sustainability tax once.
 Q08PriceBmswas(allCy,SBS,YTIME)$(
@@ -156,8 +158,8 @@ Q08PriceFuelSepCarbonWght(allCy,DSBS,EF,YTIME)$(SECtoEF(DSBS,EF) $TIME(YTIME) $r
 V08PriceFuelSepCarbonWght(allCy,DSBS,EF,YTIME)
       =E=
     SUM(EFS$sameas(EF,EFS),
-      (VmFinalEnergy(allCy,DSBS,EFS,YTIME) - V02FinalElecNonSubIndTert(allCy,DSBS,YTIME)$ELCEF(EFS) + 1e-6) /
-      SUM(EFS2$SECtoEF(DSBS,EFS2), (VmFinalEnergy(allCy,DSBS,EFS2,YTIME) - V02FinalElecNonSubIndTert(allCy,DSBS,YTIME)$ELCEF(EFS2)) + 1e-6)
+      (VmFinalEnergy(allCy,DSBS,EFS,YTIME) + 1e-6) /
+      SUM(EFS2$SECtoEF(DSBS,EFS2), VmFinalEnergy(allCy,DSBS,EFS2,YTIME) + 1e-6)
     );
   
 Q08PriceCarbon(allCy,SBS,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
@@ -177,6 +179,20 @@ Q08PriceFuelAvgSub(allCy,DSBS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
       V08PriceFuelSepCarbonWght(allCy,DSBS,EF,YTIME-1) *
       VmPriceFuelSubsecCarVal(allCy,DSBS,EF,YTIME-1));         
 
+*' This equation calculates the estimated electricity index of the industry price for a given year. The estimated index is derived by considering the historical
+*' trend of the electricity index, with a focus on the fuel prices in the industrial subsector. The equation utilizes the fuel prices for electricity generation,
+*' both in the current and past years, and computes a weighted average based on the historical pattern. The estimated electricity index is influenced by the ratio
+*' of fuel prices in the current and previous years, with a power of 0.3 applied to each ratio. This weighting factor introduces a gradual adjustment to reflect the
+*' historical changes in fuel prices, providing a more dynamic estimation of the electricity index. This equation provides a method to estimate the electricity index
+*' based on historical fuel price trends, allowing for a more flexible and responsive representation of industry price dynamics.
+Q08IndxElecIndPrices(allCy,TCHP,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
+    V08IndxElecIndPrices(allCy,TCHP,YTIME)
+        =E=
+    VmPriceElecInd(allCy,TCHP,YTIME-1);
+    !!(VmPriceFuelSubsecCarVal(allCy,"OI","ELC",YTIME-1)/VmPriceFuelAvgSub(allCy,"OI",YTIME-1)) ** (-0.01) *
+    !!(VmPriceFuelSubsecCarVal(allCy,"OI","ELC",YTIME-2)/VmPriceFuelAvgSub(allCy,"OI",YTIME-2)) ** (-0.005) *
+    !!(VmPriceFuelSubsecCarVal(allCy,"OI","ELC",YTIME-3)/VmPriceFuelAvgSub(allCy,"OI",YTIME-3)) ** (-0.005);
+
 *' This equation determines the electricity industry prices based on an estimated electricity index and a technical maximum of the electricity to steam ratio
 *' in Combined Heat and Power plants. The industry prices are calculated as a function of the estimated electricity index and the specified maximum
 *' electricity to steam ratio. The equation ensures that the electricity industry prices remain within a realistic range, considering the technical constraints
@@ -187,14 +203,15 @@ Q08PriceElecInd(allCy,TCHP,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     VmPriceElecInd(allCy,TCHP,YTIME) 
         =E=
     (
-      V02IndxElecIndPrices(allCy,TCHP,YTIME) + smElecToSteRatioChp - SQRT( SQR(V02IndxElecIndPrices(allCy,TCHP,YTIME)-smElecToSteRatioChp))
-    )/2;
+      V08IndxElecIndPrices(allCy,TCHP,YTIME) + smElecToSteRatioChp - 
+      SQRT( SQR(V08IndxElecIndPrices(allCy,TCHP,YTIME)-smElecToSteRatioChp))
+    ) / 2;
 
 Q08CostAvgProd(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
     VmCostAvgProd(allCy,EFS,YTIME)
       =E=
     VmCostPowGenAvgLng(allCy,YTIME)$sameas("ELC",EFS) +
-    VmCostAvgProdH2(allCy,YTIME)$sameas("H2F",EFS) +
+    V05CostTotH2(allCy,YTIME)$sameas("H2F",EFS) +
     VmCostAvgProdSte(allCy,YTIME)$sameas("STE",EFS) +
     (
       SUM((SSBS,EFS2)$(SECtoEFPROD(SSBS,EFS) and SECtoEF(SSBS,EFS2)),
@@ -204,7 +221,21 @@ Q08CostAvgProd(allCy,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
       ) / SUM((SSBS,EFS2)$(SECtoEFPROD(SSBS,EFS) and SECtoEF(SSBS,EFS2)), V03OutTotTransf(allCy,SSBS,EFS2,YTIME) + 1e-3)
     )$(sameas("GSL",EFS) or sameas("GDO",EFS)) +
     (
+      (i02IndCosts("COKEOV",'Capex',YTIME) + i02IndCosts("COKEOV",'Fix',YTIME) + i02IndCosts("COKEOV",'Opex',YTIME)) / 0.83 + !! FIXME: Estimation for t output/toe of output for coke ovens
+      SUM(EFS2, 
+        (i03ratioTransfInputIS_TRANSF(allCy,"COKEOVS",EFS2,"%fBaseY%") + i03ratioOwnEnergyIS_TRANSF(allCy,"COKEOVS",EFS2,"%fBaseY%")) * VmPriceFinal(allCy,"IS",EFS2,YTIME) +
+        i03ratioOwnEnergyIS_TRANSF(allCy,"COKEOVS",EFS2,"%fBaseY%") * VmPriceCarbon(allCy,"IS",EFS2,YTIME)
+      )
+    )$(sameas("COKE",EFS) or sameas("COG",EFS)) +
+    (
       VmCostAvgProd(allCy,EFS,YTIME-1) *
       (1 + (V08SupplyCurves(allCy,"BMSWAS",YTIME) / V08SupplyCurves(allCy,"BMSWAS",YTIME) - 1)$BIOFUELS(EFS)) *
-      (1 - 0.008$BIOFUELS(EFS))
-    )$(not (sameas(EFS,"STE") or sameas(EFS,"H2F") or sameas(EFS,"ELC") or sameas("GSL",EFS) or sameas("GDO",EFS)));
+      (1 - 0.005$BIOFUELS(EFS))
+    )$(not (sameas(EFS,"STE") or sameas(EFS,"H2F") or sameas(EFS,"ELC") or sameas("GSL",EFS) or sameas("GDO",EFS) or sameas("COKE",EFS) or sameas("COG",EFS)));
+
+Q08PriceMaterials(allCy,MATERIALS,YTIME)$(TIME(YTIME)$runCy(allCy)$ENDGMATERIALS(MATERIALS))..
+    VmPriceMaterials(allCy,MATERIALS,YTIME)
+      =E=
+    VmPriceMaterials(allCy,MATERIALS,YTIME-1) *
+    ((1-V14ratioImportsMaterial(allCy,MATERIALS,YTIME)) * V14CostAvgCommodities(allCy,MATERIALS,YTIME) + V14ratioImportsMaterial(allCy,MATERIALS,YTIME) * V14CostGlobalAvgMaterial(MATERIALS,YTIME)) / 
+    ((1-V14ratioImportsMaterial(allCy,MATERIALS,YTIME-1)) * V14CostAvgCommodities(allCy,MATERIALS,YTIME-1) + V14ratioImportsMaterial(allCy,MATERIALS,YTIME-1) * V14CostGlobalAvgMaterial(MATERIALS,YTIME-1));

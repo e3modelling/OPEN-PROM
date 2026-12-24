@@ -32,9 +32,11 @@ Q08PriceElecInd(allCy,TCHP,YTIME)                               "Compute electri
 Q08SupplyCurves(allCy,EFS,YTIME)
 Q08PricePrimary(allCy,EFS,YTIME)
 Q08PriceSecondary(allCy,EFS,YTIME)
-Q08PriceFinal(allCy,DSBS,EFS,YTIME)
+Q08PriceFinal(allCy,DSBS,EF,YTIME)
 Q08PriceCarbon(allCy,SBS,EFS,YTIME)
 Q08CostAvgProd(allCy,EFS,YTIME)
+Q08IndxElecIndPrices(allCy,TCHP,YTIME)
+Q08PriceMaterials(allCy,MATERIALS,YTIME)
 ;
 
 Parameters
@@ -65,11 +67,13 @@ VmPriceFuelAvgSub(allCy,DSBS,YTIME)                        "Average fuel prices 
 * VmPriceFuelSubsecCHP(allCy,DSBS,EF,YTIME)                  "Fuel prices per subsector and fuel for CHP plants (kUS$2015/toe)"
 VmPriceElecInd(allCy,TCHP,YTIME)                           "Electricity index - a function of industry price (1)"
 
+V08IndxElecIndPrices(allCy,TCHP,YTIME)
 V08SupplyCurves(allCy,EFS,YTIME)
 V08PricePrimary(allCy,EFS,YTIME)
 VmPriceSecondary(allCy,EFS,YTIME)
-VmPriceFinal(allCy,DSBS,EFS,YTIME)                          "End-user price of final energy, excluding carbon taxes (k$2015/toe)"
+VmPriceFinal(allCy,DSBS,EF,YTIME)                          "End-user price of final energy, excluding carbon taxes (k$2015/toe)"
 VmCostAvgProd(allCy,EFS,YTIME)
+VmPriceMaterials(allCy,MATERIALS,YTIME)
 *' *** Miscellaneous
 *V08FuelPriSubNoCarb(allCy,SBS,EF,YTIME)	                   "Fuel prices per subsector and fuel  without carbon value (kUS$2015/toe)"
 ;

@@ -139,3 +139,5 @@ SUM(PGALL,VmProdElec.L(runCy,PGALL,YTIME) + 1e-6);
 V04SharePowPlaNewEq.LO(runCy,PGALL,YTIME) = 0;
 V04SharePowPlaNewEq.UP(runCy,PGALL,YTIME) = 1;
 V04SharePowPlaNewEq.L(runCy,PGALL,YTIME)$AN(YTIME) = t04SharePowPlaNewEq(runCy,PGALL,YTIME);
+*---
+V04Capacity.LO(runCy,PGALL,YTIME) = 0;

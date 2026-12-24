@@ -25,14 +25,16 @@ Q06CO2CaptureCCS(allCy,SBS,EFS,YTIME)$(TIME(YTIME)$(runCy(allCy))$SECtoEF(SBS,EF
         (i05InputOverOutH2ProdFeed(allCy,H2TECH,EFS,YTIME) + i05InputOverOutH2ProdEnergy(allCy,H2TECH,EFS,YTIME)) *
         V05CaptRateH2(allCy,H2TECH,YTIME)
       )$sameas("H2P", SBS) +
-      sum(DSBS$sameas(DSBS,SBS),
-        sum(CCSTECH$SECTTECH(DSBS,CCSTECH),
-            i02ShareBlend(allCy,DSBS,CCSTECH,EFS,YTIME) *
-            V02EquipCapTechSubsec(allcy,DSBS,CCSTECH,YTIME) * 
-            i02util(allCy,DSBS,CCSTECH,YTIME) * 
-            imCO2CaptRateIndustry(allCy,CCSTECH,YTIME)
-        )
-      )$INDSE1(SBS)
+      sum((INDDOM,IND_SERVS,INDITECH)$(sameas(INDDOM,SBS) and INDDOMtoSERVS(INDDOM,IND_SERVS) and SERVStoTECH(IND_SERVS,INDITECH)),
+        i02SFC(allCy,INDDOM,IND_SERVS,INDITECH,EFS,"%fBaseY%") *
+        V02Capacity(allCy,IND_SERVS,INDITECH,YTIME) *
+        imCO2CaptRateIndustry(allCy,INDITECH,YTIME)
+      )$INDSE1(SBS) +
+      (
+        !!i02ratioTransfInputIS(allCy,"DRI","CONVDRICCS",EFS,YTIME) *
+        !!V03Cap(allCy,"DRI","CONVDRICCS",YTIME) * 
+        0!!0.9
+      )$sameas("IS",SBS)
     ) *
     (imCo2EmiFac(allCy,SBS,EFS,YTIME) + 4.17$sameas("BMSWAS",EFS));
 

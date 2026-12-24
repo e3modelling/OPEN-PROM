@@ -12,6 +12,7 @@ V05CostVarProdH2Tech(allCy, H2TECH, YTIME)        "Variable cost (including fuel
 VmCostAvgProdH2(allCy, YTIME)                    "Average production cost of hydrogen in Euro per toe"
 V05CaptRateH2(allCy,H2TECH,YTIME)
 V05UtilRate(allCy,H2TECH,YTIME)
+V05CostTotH2(allCy,YTIME)
 $ontext
 *'                **Infrastructure Variables**
 V05H2InfrArea(allCy, YTIME)                       "Number of stylised areas covered by H2 infrastructure"
@@ -49,6 +50,7 @@ Q05CostVarProdH2Tech(allCy, H2TECH, YTIME)        "Equation for variable cost (i
 Q05CostAvgProdH2(allCy, YTIME)                    "Equation for average production cost of hydrogen in Euro per toe"
 Q05CaptRateH2(allCy,H2TECH,YTIME)
 Q05UtilRate(allCy,H2TECH,YTIME)
+Q05CostTotH2(allCy,YTIME)
 $ontext
 *'                **Infrastructure Equations**
 Q05H2InfrArea(allCy, YTIME)                       "Equation for infrastructure area"

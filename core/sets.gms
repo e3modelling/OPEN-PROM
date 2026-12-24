@@ -208,8 +208,6 @@ GT    "Goods Transport - Rail"
 GN    "Goods Transport - Inland Navigation"
 BAV    "Bunkers"
 BMAR
-PCH   "Petrochemicals Industry"
-NEN   "Other Non Energy Uses"
 ICT   "Data centers and Networks"
 PG    "Power and Steam Generation"
 H2P   "Hydrogen Production"
@@ -264,8 +262,6 @@ GT    "Goods Transport - Rail"
 GN    "Goods Transport - Inland Navigation"
 BAV    "Bunkers"
 BMAR
-PCH   "Petrochemicals Industry"
-NEN   "Other Non Energy Uses"
 ICT   "Data centers and Networks"
 PG    "Power and Steam Generation"
 H2P   "Hydrogen production"
@@ -349,6 +345,7 @@ exogCV_2C
 exogCV_Calib
 UPT_100
 UPT_200
+UPT_300
 UPT_400
 UPT_600
 UPT_800
@@ -373,7 +370,7 @@ NoTrade  Carbon Value for non-trading sectors
 NAPtoALLSBS(NAP,ALLSBS) Energy sectors corresponding to NAP sectors
 /
 Trade.(FD,EN,TX,OE,OI,NF,CH,IS,BM,PP,PG,BM_CO2,H2P,STEAMP,DAC,EW)
-NoTrade.(SE,AG,HOU,PC,PB,PT,PN,PA,GU,GT,GN,BAV,BMAR,PCH,NEN,LGN_PRD_CH4,HCL_PRD_CH4,GAS_PRD_CH4,TERT_CH4,TRAN_CH4,AG_CH4,SE_CH4,TRAN_N2O,TX_N2O,AG_N2O,OI_HFC,OI_PFC,NF_PFC,PG_SF6,OI_SF6)
+NoTrade.(SE,AG,HOU,PC,PB,PT,PN,PA,GU,GT,GN,BAV,BMAR,LGN_PRD_CH4,HCL_PRD_CH4,GAS_PRD_CH4,TERT_CH4,TRAN_CH4,AG_CH4,SE_CH4,TRAN_N2O,TX_N2O,AG_N2O,OI_HFC,OI_PFC,NF_PFC,PG_SF6,OI_SF6)
 /
 
 *' Emission species shared by the land-use emulator reporting interface:
@@ -414,8 +411,6 @@ GT    "Goods Transport - Rail"
 GN    "Goods Transport - Inland Navigation"
 BAV    "Bunkers aviation"
 BMAR   "Bunkers maritime"
-PCH   "Petrochemicals Industry"
-NEN   "Other Non Energy Uses"
 ICT   "Data centers and Networks"
 DAC   "Direct Air Capture"
 EW    "Enhanced Weathering"
@@ -434,9 +429,6 @@ INDSE1(SBS)       Industrial SubSectors         /IS,NF,CH,BM,PP,FD,EN,TX,OE,OI/
 DOMSE1(SBS)       Tertiary SubSectors           /SE,HOU/
 HOU(DSBS)         Households                    /HOU/
 CDR(DSBS)         Carbon Dioxide Removal         /DAC,EW/
-
-NENSE(DSBS)       Non Energy                    /PCH,NEN/
-NENSE1(SBS)       Non Energy                    /PCH,NEN/
 
 INDDOM(DSBS)      Industry and Tertiary         /IS,NF,CH,BM,PP,FD,EN,TX,OE,OI,SE,HOU/
 
@@ -486,6 +478,9 @@ BKRS    "Biokerosene"
 BGAS    "Biogas"
 H2F     "Hydrogen"
 ELC     "Electricity"
+BFG     "Blast furnace gas"
+COKE    "Coke for Iron and Steel"
+COG     "Coke oven gas"
 /
 
 REFORM(EF) FUELS CONSIDERED IN PRICE REFORM
@@ -561,6 +556,9 @@ ELC     "Electricity"
 *EGSL    "Synthetic Gasoline"
 *EBGDO   "Synthetic Diesel"
 *EKRS    "Synthetic Kerosene"
+BFG     "Blast furnace gas"
+COKE    "Coke"
+COG     "Coke oven gas"
 /
 
 EFtoEFS(EF,EFS)    Fuel Aggregation for Supply Side
@@ -682,6 +680,14 @@ TEW
 *HPTSOL
 *HPTWND
 *HPTELC
+BOF       "Blast furnace basic oxygen furnace for primary steel production"
+EAF     "Direct reduction electric arc furnace for primary steel production"
+BF
+BFCCS
+COKEOV
+CONVDRI
+GREENDRI
+CONVDRICCS
 /
 
 TTECH(TECH)      Transport Technologies
@@ -740,12 +746,6 @@ TBMSWAS
 THEATPUMP
 TSOL
 TGEO
-/
-
-CCSTECH(ITECH)
-/
-TNGSCCS
-THCLCCS
 /
 
 effSET "PG and thermal plants efficiencies"  /effElc, effHeat/
@@ -907,6 +907,8 @@ TCHEVGSL
 TCHEVGDO
 /
 
+CALIB_DSBS(DSBS) "Calibrated demand sectors" /PC,PB,GU,NF,CH,BM,PP,FD,EN,TX,OE,OI,SE,HOU/
+
 IMPEXP "Imports/Exports" /IMPORTS,EXPORTS/
 
 SSECTTECH(SSBS,STECH) "Link between Model Supply Subsectors and Technologies"
@@ -927,12 +929,12 @@ PA.(TKRS,TH2F)
 (PN,GN).(TGDO,TH2F,TRFO)
 BAV.(TKRS,TH2F)
 BMAR.(TGDO,TRFO,TH2F)
-(IS,NF,CH,BM,PP,FD,EN,TX,OE,OI).(TLGN,THCL,TGDO,TGSL,TRFO,TLPG,TKRS,TOLQ,TNGS,TOGS,
+(NF,CH,BM,PP,FD,EN,TX,OE,OI).(TLGN,THCL,TGDO,TGSL,TRFO,TLPG,TKRS,TOLQ,TNGS,TOGS,
                                 TELC,TBMSWAS,TSTE,TH2F)
-(IS,BM,CH).(TNGSCCS,THCLCCS)
+(BM,CH).(TNGSCCS,THCLCCS)
+IS.(BOF,EAF)
 (HOU,SE).(THCL,TLPG,TKRS,TGDO,TNGS,TOGS,TBMSWAS,TELC,TSTE,TGSL,TLGN,TOLQ,TRFO,TSOL,TGEO)
 (HOU,SE).(THEATPUMP)
-(PCH,NEN).(TLGN,THCL,TGDO,TRFO,TLPG,TOLQ,TNGS,TOGS)
 ICT.TELC
 DAC.(HTDAC,H2DAC,LTDAC)
 EW.TEW
@@ -940,13 +942,13 @@ EW.TEW
 
 SECtoEF(SBS,EF) Link between Model Subsectors and Energy Forms consumed
 /
-PG.(LGN,HCL,CRO,GSL,BGSL,KRS,BKRS,GDO,BGDO,RFO,LPG,OLQ,NGS,OGS,NUC,HYD,BMSWAS,SOL,GEO,WND,H2F)
-CHP.(LGN,HCL,GDO,RFO,NGS,OGS,NUC,HYD,BMSWAS,SOL,GEO,WND)
+PG.(LGN,HCL,CRO,GSL,BGSL,KRS,BKRS,GDO,BGDO,RFO,LPG,OLQ,NGS,OGS,NUC,HYD,BMSWAS,SOL,GEO,WND,H2F,BFG,COG,COKE)
+CHP.(LGN,HCL,GDO,RFO,NGS,OGS,NUC,HYD,BMSWAS,SOL,GEO,WND,BFG,COG,COKE)
 H2P.(HCL,LGN,RFO,GDO,NGS,OGS,NUC,BMSWAS,SOL,WND,ELC)
-STEAMP.(HCL,LGN,CRO,GDO,BGDO,GSL,BGSL,KRS,BKRS,RFO,LPG,NGS,OGS,OLQ,NUC,GEO,BMSWAS,ELC,H2F)
+STEAMP.(HCL,LGN,CRO,GDO,BGDO,GSL,BGSL,KRS,BKRS,RFO,LPG,NGS,OGS,OLQ,NUC,GEO,BMSWAS,ELC,H2F,BFG,COG,COKE)
 SLD.(LGN,HCL,GSL,GDO,BGDO,RFO,OLQ,NGS,OGS,BMSWAS,SOL,CRO,LPG,KRS,ELC,STE)
 LQD.(LGN,HCL,GSL,GDO,BGDO,RFO,OLQ,NGS,OGS,BMSWAS,SOL,CRO,LPG,KRS,ELC,STE)
-GAS.(HCL,GSL,GDO,BGDO,RFO,OLQ,NGS,OGS,BMSWAS,SOL,CRO,LPG,KRS,ELC,STE)
+GAS.(HCL,GSL,GDO,BGDO,RFO,OLQ,NGS,OGS,BMSWAS,SOL,CRO,LPG,KRS,ELC,STE,BFG,COG,COKE)
 /
 
 PGALL(STECH)     Power Generation Plant Types
@@ -1037,11 +1039,11 @@ PGRENEF          Renewable energy forms in power generation  /HYD,WND,SOL,BMSWAS
 PGALLtoEF(PGALL,EFS)     Correspondence between plants and energy forms
 /
 (ATHLGN,ATHLGNCCS).LGN
-(ATHCOAL,ATHCOALCCS).HCL
+(ATHCOAL,ATHCOALCCS).(HCL,COKE)
 *(ATHOIL).GDO
 *(ATHGAS,ATHGASCCS).NGS
 ATHOIL.(GSL,BGSL,GDO,BGDO,KRS,BKRS,CRO,OLQ,RFO,LPG)
-(ATHGAS,ATHGASCCS).(NGS,OGS)
+(ATHGAS,ATHGASCCS).(NGS,OGS,COG,BFG)
 (ATHBMSWAS,ATHBMSCCS).BMSWAS
 PGANUC.NUC
 (PGLHYD,PGSHYD).HYD
