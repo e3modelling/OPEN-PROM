@@ -23,6 +23,7 @@ V14ratioImportsMaterial.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) =
 )$SUM(IND_SERVS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS), i02Activity(runCy,"IS",IND_SERVS,YTIME));
 *---
 V14Imp.LO(runCy,MATERIALS,YTIME) = 0;
+V14Imp.L(runCy,MATERIALS,YTIME) = i12MaterialsTrade(runCy,"Import",MATERIALS,"%fBaseY%");
 V14Imp.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME);
 *---
 V14NetTradeMaterials.FX(runCy,MATERIALS,YTIME)$DATAY(YTIME) = i12MaterialsTrade(runCy,"Import",MATERIALS,YTIME) - i12MaterialsTrade(runCy,"Export",MATERIALS,YTIME);

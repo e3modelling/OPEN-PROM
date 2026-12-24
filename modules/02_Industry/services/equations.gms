@@ -32,7 +32,7 @@ Q02EnergyService(allCy,INDDOM,IND_SERVS,YTIME)$(TIME(YTIME) and runCy(allCy) and
   V02Activity(allCy,INDDOM,IND_SERVS,YTIME) -
   SUM(MATERIALS$IND_SERVStoMATERIAL(IND_SERVS,MATERIALS),
     V14NetTradeMaterials(allCy,MATERIALS,YTIME)
-  ) + 1e-4;
+  ) + 1e-3;
 
 Q02Capacity(allCy,IND_SERVS,INDITECH,YTIME)$(TIME(YTIME) and runCy(allCy) and SERVStoTECH(IND_SERVS,INDITECH))..
   V02Capacity(allCy,IND_SERVS,INDITECH,YTIME)
@@ -94,7 +94,7 @@ Q02GapCapacity(allCy,INDDOM,IND_SERVS,YTIME)$(TIME(YTIME)$runCy(allCy)$INDDOMtoS
         V02Utilisation(allCy,IND_SERVS,INDITECH,YTIME)
       )
     ))
-  ) / 2 + 1e-4;
+  ) / 2 + 1e-3;
 
 Q02CostCapital(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)$(TIME(YTIME) and INDDOMtoSERVS(INDDOM,IND_SERVS) and SERVStoTECH(IND_SERVS,INDITECH) and runCy(allCy))..
   V02CostCapital(allCy,INDDOM,IND_SERVS,INDITECH,YTIME)
