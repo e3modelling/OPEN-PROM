@@ -63,7 +63,7 @@ Q06CstCO2SeqCsts(allCy,YTIME)$(TIME(YTIME)$(runCy(allCy)))..
    i06CO2SeqData("seq_min") + 
    (i06CO2SeqData("seq_max") - i06CO2SeqData("seq_min")) *
     (
-      (exp(V06CaptCummCO2Glob.L(YTIME-1) * 1e-3 * i06CO2SeqData("slope") / i06CO2SeqData("POT")) - 1) /
+      (exp(V06CaptCummCO2Glob(YTIME-1) * 1e-3 * i06CO2SeqData("slope") / i06CO2SeqData("POT")) - 1) /
       (exp(i06CO2SeqData("slope") * i06CO2SeqData("POT")) - 1)
     );
 

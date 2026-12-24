@@ -5,7 +5,7 @@
 parameter i06CO2SeqData(CO2SEQELAST)	        "Data for CO2 sequestration (1)"
 /
 POT	1445,
-slope 5,
+slope 4,
 seq_min 20,
 seq_max 900
 / ;
