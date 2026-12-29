@@ -349,6 +349,7 @@ exogCV_2C
 exogCV_Calib
 UPT_100
 UPT_200
+UPT_300
 UPT_400
 UPT_600
 UPT_800
@@ -1111,8 +1112,7 @@ BM_CO2.CO2
 CO2SEQELAST Elasticities for CO2 sequestration cost curve
 /
 POT      MAXIMUM POTENTIAL
-sig_a     "sigmoid a parameter (steepness of the curve)"
-sig_b     "sigmoid b parameter (position of the curve)"
+slope    SLOPE OF THE CURVE
 seq_min   "Minimum sequestration cost"
 seq_max   "Maximum sequestration cost"
 /
