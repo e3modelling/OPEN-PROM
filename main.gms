@@ -93,8 +93,6 @@
 *'   08_Prices
 *'   09_Heat
 *'   11_Economy
-*'   12_Agriculture
-*'
 *' Prefixes (V01, i01, etc.) map directly to these numbers.
 *'----------------------------------------
 *' 5. INTERDEPENDENT VARIABLE/INPUT USAGE
@@ -295,7 +293,7 @@ $evalGlobal fEndHorizon 2100
 $evalGlobal fEndY 2100
 $evalGlobal fStartY 2024
 $evalGlobal fBaseY %fStartY% - %fPeriodOfYears%
-$evalGlobal fScenario 1 !! Setting the model scenario: 0 is No carbon price, 1 is NPi_Default, 2 is 1.5C and 3 is 2C
+$evalGlobal fScenario 9 !! Setting the model scenario: 0 is No carbon price, 1 is NPi_Default, 2 is 1.5C and 3 is 2C
 
 *** end of dollar commands section, no further flag definitions allowed 
 
@@ -329,7 +327,6 @@ $setGlobal Prices           legacy
 $setGlobal Heat             heat
 $setGlobal Curves           off
 $setGlobal Economy          economy
-$setGlobal Agriculture      agriculture
 *' To disable learning curves module, use: $setGlobal Curves off
 
 ** CORE MODEL FILES **

@@ -15,6 +15,8 @@ imTotFinEneDemSubBaseYr(runCy,INDSE,YTIME)   = SUM(EF$SECtoEF(INDSE,EF),imFuelCo
 imTotFinEneDemSubBaseYr(runCy,DOMSE,YTIME)   = SUM(EF$SECtoEF(DOMSE,EF),imFuelCons(runCy,DOMSE,EF,YTIME));
 imTotFinEneDemSubBaseYr(runCy,NENSE,YTIME)   = SUM(EF$SECtoEF(NENSE,EF),imFuelCons(runCy,NENSE,EF,YTIME));
 *---
+i02ExogDemOfBiomass(runCy,DOMSE,YTIME) = 0;
+*---
 i02util(runCy,DSBS,ITECH,YTIME)$SECTTECH(DSBS,ITECH) = 1;
 *' Intermittent heat sources deliver far less than their rated output over a year (MIP_REVIEW F36). With utilisation 1
 *' and no fuel cost, solar thermal cost ~0.1 k$/toe useful, 5-20x cheaper than heat pumps or gas, and took up to
@@ -35,6 +37,19 @@ $ondelim
 $include"./iCalibUsefulEnergy.csv"
 $offdelim
 ;
+* i02CalibUsefulEnergy("SSA","HOU",YTIME)$(YTIME.val > 2030) = 0;
+* imMatrFactor("SSA","HOU","THEATPUMP",YTIME)$(YTIME.val > 2030 and YTIME.val < 2051) = 0.01;
+* imMatrFactor("SSA","HOU","TELC",YTIME)$(YTIME.val > 2030 and YTIME.val < 2051) = 0.2;
+
+*' SSA HOU: neutral calibration term and constant maturity/scrapping factors after 2030
+i02CalibUsefulEnergy("SSA","HOU",YTIME)$(YTIME.val > 2030) = 0;
+imMatrFactor("SSA","HOU","THEATPUMP",YTIME)$(YTIME.val > 2030) = 0.01;
+imMatrFactor("SSA","HOU","TELC",YTIME)$(YTIME.val > 2030) = 0.2;
+*' All other technologies except biomass (stays 1) and geothermal (stays 0.02)
+imMatrFactor("SSA","HOU",ITECH,YTIME)$(YTIME.val > 2030 and SECTTECH("HOU",ITECH)
+  and not (sameas(ITECH,"TBMSWAS") or sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP") or sameas(ITECH,"TGEO"))) = 0.01;
+i02ScaleEndogScrap("SSA","HOU",ITECH,YTIME)$(YTIME.val > 2030 and SECTTECH("HOU",ITECH)
+  and not (sameas(ITECH,"TBMSWAS") or sameas(ITECH,"TELC") or sameas(ITECH,"THEATPUMP"))) = 1;
 *---
 $ELSE.calib
 variable i02ScaleEndogScrap(allCy,DSBS,ITECH,YTIME)        "Scale parameter for endogenous scrapping applied to the sum of full costs (1)";
