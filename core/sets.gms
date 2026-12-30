@@ -443,6 +443,15 @@ INDDOM(DSBS)      Industry and Tertiary         /IS,NF,CH,BM,PP,FD,EN,TX,OE,OI,S
 HOU1(SBS)         Households                     /HOU/
 SERV(SBS)         Services                       /SE,AG/
 
+DLSSECTOR "DESIRE final-energy aggregates" /Industry, ResidentialCommercial, Transportation/
+DLSVARIANT "DESIRE DLS variants" /DLS, DLS_RI1, DLS_RI2/
+DLS2DSBS(DLSSECTOR,DSBS) "Model demand subsectors represented by DESIRE aggregates"
+/
+Industry.(IS,NF,CH,BM,PP,FD,EN,TX,OE,OI)
+ResidentialCommercial.(SE,HOU,ICT)
+Transportation.(PC,PT,PA,PB,PN,GU,GT,GN)
+/
+
 SSBS(SBS)     All Supply Subsectors    
 /
 PG      "Electricity"

@@ -12,6 +12,13 @@ endloop;
 
 model openprom / all /;
 
+imDlsDemandRatio(allCy,DLSSECTOR,YTIME) = 1;
+$ifthen.dlsRatio %dlsEnabled% == on
+imDlsDemandRatio(runCy,DLSSECTOR,YTIME)$(AN(YTIME)) =
+  imDlsMultiplier(runCy,DLSSECTOR,YTIME,"%dlsVariant%")
+  / imDlsMultiplier(runCy,DLSSECTOR,YTIME-1,"%dlsVariant%");
+$endif.dlsRatio
+
 option i01Pop:2:0:6;
 display i01Pop;
 display imDisc;

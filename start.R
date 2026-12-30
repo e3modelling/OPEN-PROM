@@ -180,6 +180,28 @@ nestDottedKeys <- function(flat) {
 runScenario <- function(scn) {
   if (is.null(scn$task_id)) stop("task_id is missing in the scenario.")
 
+  dls <- scn$dls %||% list()
+  dls_enabled <- isTRUE(dls$enabled) ||
+    (length(dls$enabled) == 1L &&
+       tolower(as.character(dls$enabled)) %in% c("true", "on", "1"))
+  if (dls_enabled) {
+    if (!identical(as.integer(scn$task_id), 2L)) {
+      stop("DLS scenarios currently require task_id=2.")
+    }
+    dls_variant <- as.character(dls$variant %||% "")
+    if (!dls_variant %in% c("DLS", "DLS_RI1", "DLS_RI2")) {
+      stop("dls.variant must be DLS, DLS_RI1, or DLS_RI2.")
+    }
+    dls_input_file <- as.character(dls$input_file %||% "")
+    if (!nzchar(dls_input_file) || !file.exists(dls_input_file)) {
+      stop("dls.input_file must identify an existing DESIRE CSV.")
+    }
+    Sys.setenv(OPENPROM_DLS_INPUT_FILE =
+                 normalizePath(dls_input_file, winslash = "/", mustWork = TRUE))
+  } else {
+    Sys.unsetenv("OPENPROM_DLS_INPUT_FILE")
+  }
+
   land_use_extra <- ""
   if (length(scn$gams_flags)) {
     extra <- paste(sprintf("--%s=%s", names(scn$gams_flags),
@@ -187,6 +209,10 @@ runScenario <- function(scn) {
                    collapse = " ")
   } else {
     extra <- ""
+  }
+  if (dls_enabled) {
+    extra <- paste(extra, "--dlsEnabled=on",
+                   sprintf("--dlsVariant=%s", dls$variant))
   }
   # Land-use emulator config group -> GAMS flags (the soft_link_magpie group is
   # consumed by task7, which passes --softLinkMAgPIE itself).

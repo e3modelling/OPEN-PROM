@@ -294,6 +294,8 @@ $evalGlobal fEndY 2100
 $evalGlobal fStartY 2024
 $evalGlobal fBaseY %fStartY% - %fPeriodOfYears%
 $evalGlobal fScenario 9 !! Setting the model scenario: 0 is No carbon price, 1 is NPi_Default, 2 is 1.5C and 3 is 2C
+$setGlobal dlsEnabled off
+$setGlobal dlsVariant DLS
 
 *** end of dollar commands section, no further flag definitions allowed 
 

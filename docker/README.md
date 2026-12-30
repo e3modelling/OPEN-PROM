@@ -299,6 +299,14 @@ docker compose --env-file docker/.env -f docker/docker-compose.yml run --rm open
 
 The CSV must be available inside the project tree used by the container. `start.R` supports batch execution only for tasks that are batch-compatible.
 
+For DLS runs (`task_id=2`), set `dls.enabled=true`,
+`dls.reference_scenario` (`SSP1_800f` or `SSP2_800f`),
+`dls.input_file`, and `dls.variant` (`DLS`, `DLS_RI1`, or `DLS_RI2`) in the
+scenario CSV. The input path can be replaced in the scenario configuration;
+GAMS reads a generated include, so replacing the DESIRE CSV does not require
+GAMS source changes. The loader selects closure year 2040 and linearly
+interpolates between input years for the annual model horizon.
+
 ## Outputs
 
 When `withRunFolder=true`, run folders are written under:

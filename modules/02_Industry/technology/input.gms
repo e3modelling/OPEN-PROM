@@ -112,6 +112,11 @@ loop YTIME$(YTIME.val > S02ICTSatStartY) do
     (i02FuelConsICTRaw(allCy,ICTSCEN,SSPSCEN,YTIME) / i02FuelConsICTRaw(allCy,ICTSCEN,SSPSCEN,YTIME-1)) **
     max(0, (%fEndHorizon% - YTIME.val) / (%fEndHorizon% - S02ICTSatStartY));
 endloop;
+* ICT has no recursive useful-energy equation; scale its exogenous demand driver once.
+i02FuelConsICT(runCy,"%ICT%","%SSP%",YTIME)$AN(YTIME) =
+  i02FuelConsICT(runCy,"%ICT%","%SSP%",YTIME)
+  * imDlsMultiplier(runCy,"ResidentialCommercial",YTIME,"%dlsVariant%")
+  / imDlsMultiplier(runCy,"ResidentialCommercial",YTIME-1,"%dlsVariant%");
 *---
 $IFTHEN.calib %Calibration% == MatCalibration
 table t02SharesFuelBuildings(allCy,DSBS,EFS,YTIME)    "Targets for share of new passenger cars"

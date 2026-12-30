@@ -1,6 +1,9 @@
-scenario_name,start,task_id,description,gams_flags.fScenario,soft_link_magpie.project,soft_link_magpie.existing_prom_run,soft_link_magpie.max_iter,soft_link_magpie.price_tol,soft_link_magpie.quant_tol,maturity_factors.changes.solar.mult,maturity_factors.changes.bmsccsLate.mult,maturity_factors.levels.high
-C200_biolim100,1,2,UPTAKE C200 biolim100,200,uptake,,,,,,,
-C200_landHigh,1,2,UPTAKE C200 landHigh,200,uptake,,,,,,,
-C600_biolim100,0,7,UPTAKE C600 biolim100 single round (max_iter=1),600,uptake,,1,,,,,
-C600_landHigh,1,7,UPTAKE C600 landHigh iterated to convergence (5% tol),600,uptake,,5,0.05,0.05,,,
-C200_resume_from_existing,1,7,resume coupled iteration from a previously interrupted run,200,uptake,/absolute/path/to/runs/C600_landHigh_<timestamp>,5,0.05,0.05,,,
+scenario_name,start,task_id,description,gams_flags.fScenario,dls.enabled,dls.reference_scenario,dls.input_file,dls.variant,soft_link_magpie.project,soft_link_magpie.existing_prom_run,soft_link_magpie.max_iter,soft_link_magpie.price_tol,soft_link_magpie.quant_tol,maturity_factors.changes.solar.mult,maturity_factors.changes.bmsccsLate.mult,maturity_factors.levels.high
+C200_biolim100,1,2,UPTAKE C200 biolim100,200,,,,,uptake,,,,,,,
+C200_landHigh,1,2,UPTAKE C200 landHigh,200,,,,,uptake,,,,,,,
+C600_biolim100,0,7,UPTAKE C600 biolim100 single round (max_iter=1),600,,,,,uptake,,1,,,,,
+C600_landHigh,1,7,UPTAKE C600 landHigh iterated to convergence (5% tol),600,,,,,uptake,,5,0.05,0.05,,,
+C200_resume_from_existing,1,7,resume coupled iteration from a previously interrupted run,200,,,,,uptake,/absolute/path/to/runs/C600_landHigh_<timestamp>,5,0.05,0.05,,,
+SSP2_dls1,1,2,SSP2_800f with DESIRE DLS,7,true,SSP2_800f,multiplicationfactors_justmip_OPEN-PROM 2.2_SSP1_SSP2_allvariants_2026-11-25.csv,DLS,,,,,,,,
+SSP2_dls2,1,2,SSP2_800f with DESIRE DLS_RI1,7,true,SSP2_800f,multiplicationfactors_justmip_OPEN-PROM 2.2_SSP1_SSP2_allvariants_2026-11-25.csv,DLS_RI1,,,,,,,,
+SSP2_dls3,1,2,SSP2_800f with DESIRE DLS_RI2,7,true,SSP2_800f,multiplicationfactors_justmip_OPEN-PROM 2.2_SSP1_SSP2_allvariants_2026-11-25.csv,DLS_RI2,,,,,,,,

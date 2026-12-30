@@ -1,6 +1,11 @@
 *' @title Core Inputs
 *' @code
 
+imDlsMultiplier(allCy,DLSSECTOR,YTIME,DLSVARIANT) = 1;
+$ifthen.dlsInput %dlsEnabled% == on
+$include "./dlsFactors.gms"
+$endif.dlsInput
+
 *---
 $IFTHEN.opengem %OPENGEM% == on
 table imActv(YTIME,allCy,DSBS) "Sector activity (various)"
